@@ -1,0 +1,21 @@
+{
+  "sourceId": "SYN",
+  "done": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "partial": [],
+  "blocked": [],
+  "pending": [],
+  "units": {
+    "S01": "done",
+    "S02": "done"
+  },
+  "previous": null,
+  "following": null,
+  "unresolved": [],
+  "next": null,
+  "dictionaryVersion": "1"
+}

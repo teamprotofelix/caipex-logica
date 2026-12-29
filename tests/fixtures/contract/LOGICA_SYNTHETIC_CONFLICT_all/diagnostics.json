@@ -1,0 +1,27 @@
+[
+  {
+    "findingId": "D1",
+    "code": "LOG-001",
+    "layer": "model",
+    "severity": "high",
+    "questionId": "Q1",
+    "unitIds": [
+      "S01",
+      "S02"
+    ],
+    "ruleIds": [
+      "R1",
+      "R2"
+    ],
+    "interpretationId": "A",
+    "claim": "기록 의무와 금지가 동시에 발동하는 사건이 있다.",
+    "evidenceIds": [
+      "W1"
+    ],
+    "verification": "COUNTEREXAMPLE",
+    "interpretationStatus": "SUSPECTED",
+    "expertStatus": "UNCONFIRMED",
+    "improvement": "R1에서 철회 사건을 제외하는 가설 검토",
+    "impact": "철회 사건에서 기록 의무가 사라진다."
+  }
+]

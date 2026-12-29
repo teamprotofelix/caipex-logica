@@ -1,0 +1,38 @@
+{
+  "version": "0.1",
+  "facts": {
+    "접수": "사건이 접수됨",
+    "철회": "같은 사건이 철회됨"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "scope": "사건",
+      "actor": "담당자",
+      "when": "접수",
+      "unless": null,
+      "mode": "의무",
+      "action": "기록",
+      "source": "S01 가상 원칙",
+      "line": 4
+    },
+    {
+      "id": "R2",
+      "scope": "사건",
+      "actor": "담당자",
+      "when": {
+        "ALL": [
+          "접수",
+          "철회"
+        ]
+      },
+      "unless": null,
+      "mode": "금지",
+      "action": "기록",
+      "source": "S02 가상 단서",
+      "line": 5
+    }
+  ],
+  "constraints": [],
+  "edition": "SYNTHETIC_CONFLICT"
+}
