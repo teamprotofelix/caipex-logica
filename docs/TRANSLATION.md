@@ -37,7 +37,7 @@ EGL 0.1 접수예제
 {"sourceId":"접수예제","done":[{"start":1,"end":1}],"partial":[],"blocked":[],"pending":[],"units":{"S01":"done"},"previous":null,"following":null,"unresolved":[],"next":null,"dictionaryVersion":"1"}
 ```
 
-저장소 루트에서 Python 3.10 이상과 jsonschema 4.18 이상을 사용한다. 설치는 가상환경에서 한 번만 한다.
+저장소 루트에서 Python 3.10 이상을 사용한다. jsonschema 설치는 개발 환경용이며 키트에서는 생략한다.
 
 ```sh
 python3 -m pip install -r schema/requirements-test.txt

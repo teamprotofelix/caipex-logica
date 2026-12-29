@@ -1,9 +1,7 @@
 # LOGICA 0.2 · 분석 묶음 실행
 
 [ChatGPT 작성 절차](TRANSLATION.md)로 만든 파일을 검토한다. PDF 판독, 자연어 해석, 원문 진위 확인, 법률 판단은 수행하지 않는다.
-Python 3.10 이상에서 저장소 루트로 이동한다. 가상환경에서 기존 원문 대조와 같은 JSON Schema 2020-12 검증기 jsonschema(MIT)를 설치한다.
-표준 라이브러리만 있는 환경에서는 tools/egl.py의 기본 열거·IR·비교를 실행하고 대응표와 보고서를 수동으로 작성한다.
-이 경우 통합 검증·재생은 미실시로 기록한다.
+Python 3.10 이상에서 저장소 루트로 이동한다. 개발 환경에서는 jsonschema(MIT)를 설치한다. 오프라인 키트에서는 설치 명령을 생략한다. 동봉한 전용 검증기로 같은 예제를 실행할 수 있다.
 
 ~~~sh
 python3 -m pip install -r schema/requirements-test.txt

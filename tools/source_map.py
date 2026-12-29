@@ -5,7 +5,10 @@ import re
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+if __package__:
+    from .schema_support import Draft202012Validator
+else:
+    from schema_support import Draft202012Validator
 
 if __package__:
     from .egl import load

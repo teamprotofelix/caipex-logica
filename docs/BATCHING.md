@@ -4,7 +4,7 @@
 
 ## 중단과 재개 실습
 
-Python 3.10 이상과 기존 검사 의존성(jsonschema)이 필요하다. 저장소 루트에서 가상환경에 설치한 다음 [가상 발췌문](../tests/fixtures/resume/source.txt)을 사용한다. 각 명령의 출력 경로는 새 이름이어야 한다.
+Python 3.10 이상에서 실행한다. 오프라인 키트에서는 pip 설치를 건너뛴다. 저장소 또는 키트 루트에서 [가상 발췌문](../tests/fixtures/resume/source.txt)을 사용한다. 각 명령의 출력 경로는 새 이름이어야 한다.
 
 ~~~sh
 python3 -m pip install -r schema/requirements-test.txt

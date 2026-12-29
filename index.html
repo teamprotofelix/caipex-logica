@@ -1,33 +1,144 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="특허·실용신안 심사기준을 한국어 EGL로 옮기고 규칙의 충돌과 판단 공백을 검토합니다.">
 <title>CAIPEX LOGICA · 심사기준 논리 검증</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#f6f6ef;color:#142f30;font:16px/1.75 system-ui,sans-serif;word-break:keep-all}main,nav,footer{width:min(1120px,90%);margin:auto}nav,footer,.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}nav,footer{padding:23px 0;border-bottom:1px solid #bed0c7}nav b{margin-right:auto;font-size:19px;letter-spacing:.06em}a{color:inherit;text-underline-offset:5px}nav a{text-decoration:none}header{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%;padding:78px 0}small,summary{font:600 13px monospace;color:#146455;letter-spacing:.06em}h1{font-size:clamp(36px,4vw,57px);line-height:1.26;letter-spacing:-.055em;margin:20px 0}h2{font-size:28px;letter-spacing:-.04em}p{color:#456460}button,.cta{cursor:pointer;border:none;border-radius:8px;padding:12px 18px;background:#146455;color:white;font:bold 15px system-ui;text-decoration:none}button:hover,.cta:hover{background:#0c4b42}article{background:#103b39;color:#fff;padding:30px;border-radius:18px;box-shadow:0 15px 35px #20403920}article small,output{color:#b7ef92}article h2{font-size:21px}label{display:block;padding:10px 0;border-bottom:1px solid #48706c;cursor:pointer}input{accent-color:#a6d95f;width:17px;height:17px;vertical-align:middle}output{display:block;font-weight:bold;margin-top:18px}pre{font:14px/1.8 monospace;white-space:pre-wrap;color:#dcebe5}section{padding:32px 0 44px;border-top:1px solid #bed0c7}textarea{font:inherit;width:100%;resize:vertical;border:1px solid #99b7af;background:white;padding:18px;border-radius:10px;color:inherit;display:block;margin:15px 0}footer{font-size:14px;border-top:1px solid #bed0c7}#msg{color:#146455}select{font:inherit;padding:6px;background:white;color:inherit;border-radius:5px}nav b:before{content:"∴";color:#147561;margin-right:9px;font-size:26px}@media(max-width:800px){header{display:block;padding:36px 0}article{margin-top:32px;padding:22px}nav{gap:12px;font-size:14px}nav b{font-size:16px}textarea{height:235px}.row{gap:12px}}
+*{box-sizing:border-box}
+:root{--ink:#102f32;--teal:#046754;--line:#cedbd4;--muted:#496361;--paper:#f6f8f3;--lime:#caf68b}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 system-ui,"Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+a{color:inherit;text-underline-offset:4px}button,textarea{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #d88021;outline-offset:3px}
+nav,main,footer{width:min(1160px,92%);margin:auto}
+nav,.row,footer,.brand{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav{min-height:78px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+nav a,.brand,.download{text-decoration:none}
+.brand{margin-right:auto;gap:10px;font-size:19px;letter-spacing:.04em;font-weight:800}
+nav a:hover,.links a:hover{color:var(--teal);text-decoration:underline}
+.icon{width:20px;height:20px;vertical-align:middle;flex:none}
+header{display:grid;grid-template-columns: .84fr 1.23fr;align-items:center;gap:5%;padding:58px 0}
+.tag{display:flex;align-items:center;gap:10px;color:var(--teal);font:bold 12px/1.5 ui-monospace,monospace;letter-spacing:.07em}
+.tag:before{content:"";display:inline-block;width:24px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4vw,54px);line-height:1.24;font-weight:750;letter-spacing:-.065em;margin:17px 0}
+h1 span{color:var(--teal)}h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.045em;line-height:1.35}h3{font-size:18px;letter-spacing:-.04em}
+p{color:var(--muted)}.lead{max-width:425px;font-size:17px;line-height:1.8}
+ol{list-style:none;padding:0;counter-reset:step;margin:28px 0 0;display:grid;gap:13px}
+li{display:flex;align-items:baseline;gap:12px;counter-increment:step;font-size:15px}
+li:before{content:counter(step);display:grid;place-items:center;flex:none;width:24px;height:24px;background:#dfede3;color:var(--teal);border-radius:50%;font:bold 13px monospace}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 12px 30px #193f3510}
+.label{display:block;font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 7px}
+.choices{display:grid;grid-template-columns:1.45fr .9fr 1.15fr .89fr;gap:4px;padding:4px;background:#eef3ef;border-radius:10px;margin-top:20px}
+.choices button{font-size:14px;background:none;padding:10px 2px;border:0;border-radius:7px;letter-spacing:-.04em}
+.choices [aria-pressed=true]{background:var(--ink);color:white;font-weight:650}
+.choices button:hover:not([aria-pressed=true]){background:#dbe9e1}
+textarea{display:block;background:#fbfcfa;border:1px solid #baccc2;border-radius:9px;padding:14px;width:100%;height:215px;font-size:15px;line-height:1.75;resize:vertical;overflow-wrap:anywhere;word-break:normal}
+.actions{margin-top:15px;gap:10px}
+#copy,.download{display:inline-flex;align-items:center;justify-content:center;font-weight:650;border-radius:8px;gap:9px;font-size:15px;padding:12px 18px}
+#copy{background:var(--teal);border:0;color:white;margin-left:auto}
+#copy:hover{background:#004739}
+#reset{padding:9px 2px;background:none;border:0;color:var(--muted);font-size:14px}
+#msg{font-size:13px;color:var(--teal)}
+#hint{font-size:13px;margin-top:13px;line-height:1.6}
+section{padding:38px 0;border-top:1px solid var(--line)}
+#docs{display:grid;grid-template-columns:.86fr 1fr 1fr;gap:18px;align-items:center}
+#docs p{margin-top:9px;font-size:14px}
+.download{gap:16px;background:white;border:1px solid var(--line);justify-content:start;padding:20px;border-radius:13px}
+.download:hover{border-color:var(--teal);background:#eff7ef}
+.download small{display:block;color:var(--muted);font-weight:400;margin-top:3px}
+.download .icon:last-child{margin-left:auto;color:var(--teal)}
+.file{display:grid;place-items:center;min-width:46px;height:56px;border-radius:6px;background:#e5f2e9;color:var(--teal);font:bold 14px monospace;clip-path:polygon(0 0,70% 0,100% 23%,100% 100%,0 100%)}
+#example{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.demo{background:#123b39;border-radius:16px;padding:26px;color:white}
+.demo label{cursor:pointer;display:block;padding:11px 0;border-bottom:1px solid #41605c}
+input{accent-color:var(--lime);width:17px;height:17px;vertical-align:middle;margin-right:8px}
+code{font:14px/1.75 ui-monospace,monospace}
+.demo code{display:block;color:#c4e4d8;margin:12px 0}
+output{display:block;color:var(--lime);margin-top:14px;font-weight:bold}
+#example p{margin:14px 0}.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0}
+.counts div{border-left:2px solid #a3c8b3;padding-left:12px;font-size:14px}
+.counts b{display:block;font:bold 25px monospace;color:var(--teal)}
+.links{font-size:14px;gap:16px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:13px;color:var(--muted)}
+footer code{font-size:12px;max-width:100%;word-break:break-all}
+@media(max-width:950px){header{grid-template-columns:1fr 1.5fr;gap:3%}.panel{padding:19px}.choices{grid-template-columns:1fr 1fr}#docs{grid-template-columns:1fr 1fr}#docs>div{grid-column:1/-1}.lead{font-size:16px}}
+@media(max-width:760px){nav{gap:13px;min-height:62px;font-size:13px}.brand{font-size:16px;gap:6px}.brand svg{width:24px}header{display:block;padding:25px 0}.panel{margin-top:20px}h1{font-size:34px;margin:9px 0}.lead{font-size:15px;max-width:none;line-height:1.6}ol{margin-top:14px;gap:6px}li{font-size:14px;gap:8px}#example,#docs{grid-template-columns:1fr}.choices{margin-top:13px}.label{margin-top:10px}textarea{height:194px;font-size:16px;line-height:1.55}.actions{margin-top:10px}#msg{order:3;width:100%}#msg:empty{display:none}section{padding:25px 0}.demo{padding:20px}.download{padding:14px}footer{gap:9px}nav a[href="#example"]{display:none}}
+@media(max-width:390px){.panel{padding:14px}.brand{font-size:14px}nav{gap:9px}.choices button{font-size:13px}#copy{font-size:14px;padding:11px 13px}h1{font-size:30px}}
 </style>
-<nav><b>CAIPEX LOGICA</b><a href="#start">시작하기</a><a href="#docs">자료실</a><a href="https://github.com/teamprotofelix/caipex-logica">GitHub ↗</a></nav>
-<main><header><div><small>RESEARCH EDITION　/　EGL 0.1</small><h1>조건 하나를 지우면<br>어떤 판단이 달라질까?</h1>
-<p>특허·실용신안 심사기준을 한국어 규칙 언어 EGL로 옮깁니다. 원문과 코드를 대조하고, 예외가 빠졌을 때 결론이 바뀌는 사건을 찾습니다.</p>
-<div class="row"><a class="cta" href="#start">ChatGPT로 시작하기 ↓</a><a href="LOGICA.txt" download>지침 모음 받기</a></div></div>
-<article><small>01　/　조건 바꾸기 · 가상 사례</small><h2>접수된 사건은 기록한다. 다만 철회한 사건은 제외한다.</h2>
-<pre>규칙 R1 사건 담당자
-  | 접수 | 철회 | 의무 기록 | S01</pre>
-<label><input id="a" type="checkbox" checked> 사건이 접수됨</label><label><input id="b" type="checkbox" checked> 사건이 철회됨</label>
-<output id="result" aria-live="polite"></output></article></header>
-<section id="start"><small>02　/　CHATGPT</small><h2>분석할 작업을 선택하세요</h2>
-<p>명령문을 복사해 심사기준 PDF와 함께 ChatGPT에 보내세요. GitHub를 읽을 수 없다면 지침 모음도 첨부하세요. 이 페이지는 문서를 수집하지 않습니다.</p>
-<select id="task" aria-label="작업 선택"><option>재통지 사례 실습</option><option>전권 순차 변환</option><option>오류 검토</option><option>개정안 비교</option></select>
-<textarea rows="5" id="prompt" aria-label="편집 가능한 명령문"></textarea>
-<div class="row"><button id="copy">명령문 복사</button><span id="msg" role="status"></span></div></section>
-<section id="docs"><small>03　/　LIBRARY</small><h2>연구 자료와 검증 도구</h2>
-<div class="row" id="links"></div>
-<p>현재는 ChatGPT와 Python 참조 검사기를 사용합니다. Node.js Studio는 개발 예정입니다. 분석 결과는 진단관의 검토를 위한 연구 자료입니다.</p></section></main>
-<footer>CAIPEX LOGICA　/　From Natural Language to Verifiable Logic.</footer>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+<nav aria-label="주요 메뉴"><a class="brand" href="#start"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#046754"/><g fill="#caf68b"><circle cx="16" cy="9" r="3.3"/><circle cx="9" cy="22" r="3.3"/><circle cx="23" cy="22" r="3.3"/></g></svg>CAIPEX LOGICA</a><a href="#docs">자료실</a><a href="#example">진단 예시</a><a href="https://github.com/teamprotofelix/caipex-logica">GitHub ↗</a></nav>
+<main>
+<header id="start">
+<div>
+<div class="tag">LOGICA {{VERSION}}　/　EGL 0.1</div>
+<h1>심사기준의 조건을<br><span>논리로 검토하세요</span></h1>
+<p class="lead">한국어 심사기준을 EGL 규칙으로 옮기고, 판단이 충돌하거나 빠지는 사건을 원문과 함께 확인합니다.</p>
+<ol><li>작업을 선택하고 명령문을 복사하세요.</li><li>ChatGPT에 심사기준 PDF를 첨부하세요.</li><li>명령문을 붙여넣고 전송하세요.</li></ol>
+</div>
+<div class="panel">
+<h2>ChatGPT 명령문 만들기</h2>
+<div class="choices" role="group" aria-label="작업 선택">
+<button aria-pressed="true">심사기준 변환·진단</button><button aria-pressed="false">일부 범위</button><button aria-pressed="false">삭제·개정 비교</button><button aria-pressed="false">이어하기</button>
+</div>
+<label class="label" for="prompt">필요한 부분을 직접 수정할 수 있습니다</label>
+<textarea id="prompt" spellcheck="false"></textarea>
+<div class="row actions"><button id="reset">원문 복원</button><span id="msg" role="status"></span><button id="copy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>명령문 복사</button></div>
+<p id="hint"></p>
+<noscript>JavaScript를 켜거나 아래 단일 지침을 내려받아 ChatGPT에 첨부하세요.</noscript>
+</div>
+</header>
+<section id="docs">
+<div><h2>분석 자료 받기</h2><p>분석은 ChatGPT 또는 로컬 Python에서 실행합니다. 이 페이지는 파일을 받지 않습니다.</p></div>
+<a class="download" href="LOGICA.txt" download><span class="file">TXT</span><span>단일 지침<small>LOGICA.txt · 대화에 첨부</small></span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+<a class="download" href="LOGICA-kit.zip" download><span class="file">ZIP</span><span>오프라인 실행 키트<small>LOGICA-kit.zip · Python 3.10+</small></span><svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+</section>
+<section id="example">
+<div class="demo"><h3>가상 사례 · 철회한 사건도 기록할까요?</h3>
+<code>규칙 R1 사건 담당자 | 접수 | 철회 | 의무 기록 | S01</code>
+<label><input type="checkbox" id="a" checked>사건이 접수됨</label><label><input type="checkbox" id="b" checked>접수 후 철회됨</label><output id="result" aria-live="polite"></output></div>
+<div><h2>진단 코드 {{TOTAL}}종의 검토 범위</h2>
+<div class="counts"><div><b>{{자동}}</b>자동</div><div><b>{{후보}}</b>후보</div><div><b>{{수동}}</b>수동</div><div><b>{{미지원}}</b>미지원</div></div>
+<p>자동 검사는 작성된 모델의 조건과 문법을 확인합니다. 충돌 후보와 원문의 법적 의미는 전문가가 검토해야 합니다.</p>
+<div class="row links"><a href="https://github.com/teamprotofelix/caipex-logica/blob/main/docs/DIAGNOSTICS.md">진단 기준표 ↗</a><a href="CHATGPT.md">ChatGPT 지침 원문</a><a href="release.json">배포 정보·해시</a></div>
+</div>
+</section>
+</main>
+<footer><b>CAIPEX LOGICA · 연구용 후보판 {{VERSION}}</b><code>{{COMMIT}}</code></footer>
 <script>
-const by=id=>document.getElementById(id),root='https://github.com/teamprotofelix/caipex-logica',box=by('prompt')
-function demo(){const a=by('a').checked,b=by('b').checked
-by('result').textContent=!a?'두 규칙 모두 미발동 · 접수 요건 미충족':b?'원문 미발동 → 예외 삭제 시 기록 의무 발생':'두 규칙 모두 기록 의무 발생'}
-by('a').onchange=by('b').onchange=demo;demo()
-function promptText(){box.value=root+' 의 CHATGPT.md와 docs/EGL.md 또는 첨부 지침을 읽고 '+['첨부 심사기준 PDF 801쪽 (인쇄 8301)의 (1)과 (3)을 EGL과 IR로 옮겨 줘. (3) 삭제 전후 판단과 근거를 비교해 줘.','첨부 심사기준을 docs/batches.csv 순서로 전권 EGL과 JSON IR로 변환해 줘. 구간별 원문 대응표와 이어하기 기록을 남겨 줘.','첨부 심사기준을 EGL로 변환하고 번역 누락, 규칙 충돌, 판단 공백과 불필요한 조건을 검토해 줘.','첨부 구판과 개정안을 EGL로 변환하고 판단·재량·절차·근거가 달라지는 사건을 찾아 줘.'][by('task').selectedIndex]+' 처리 범위와 미검증 부분, 반례와 해석 가정을 구분해 줘.';by('msg').textContent=''}
-by('task').onchange=promptText;promptText()
-by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);by('msg').textContent='복사했습니다.'}catch{box.select();by('msg').textContent='선택한 내용을 직접 복사하세요.'}}
-for(const [title,path] of Object.entries({'실행 지침':'CHATGPT.md','EGL 문법':'docs/EGL.md','진단 59종':'docs/DIAGNOSTICS.md','854쪽 색인':'docs/batches.csv','예제 규칙':'examples/notice.egl','참조 검사기':'tools/egl.py','연구보고서':'docs/LITERATURE_REVIEW.md'})){const link=document.createElement('a');link.href=root+'/blob/main/'+path;link.textContent=title+' ↗';by('links').append(link)}
-</script></html>
+const el=id=>document.getElementById(id), box=el('prompt'), msg=el('msg')
+const prefix='https://github.com/teamprotofelix/caipex-logica 의 README.md와 CHATGPT.md를 읽어 줘. 저장소가 열리지 않으면 첨부한 LOGICA 지침을 사용해 줘. '
+const jobs=[
+'첨부 심사기준을 전권 순서대로 EGL로 변환하고 코드에서 논리 오류와 문제점을 찾아 줘. 원문 대응표, EGL, IR, 진단보고서와 반례를 제공하고 미처리 범위와 다음 시작점을 밝혀 줘.',
+'첨부 PDF 785쪽 (1)만 EGL로 변환하고 괄호 속 예외의 영향을 검토해 줘. 앞뒤 쪽은 문맥으로 사용하고 원문 대응표, 코드, 반례와 진단보고서를 제공해 줘.',
+'첨부 원문 제2항 단서 삭제 전후를 같은 사건으로 비교해 줘. 두 판을 첨부했다면 개정 전후를 비교해 줘. 결론·양태·절차·근거의 차이와 반례를 파일로 제공해 줘.',
+'원문과 이전 진행표의 판본·해시·사전 버전을 대조한 뒤 첫 미완료 구간부터 계속해 줘. 기존 규칙 ID를 보존하고 갱신한 EGL, 보고서, 진행표를 제공해 줘.'
+].map(job=>prefix+job+' 실행한 검사와 미검증 항목을 구분해 줘.')
+const hints=['GitHub에 접근할 수 없으면 PDF 다음에 단일 지침이나 실행 키트를 첨부하세요.','쪽과 항목을 수정하세요. 발췌본이면 원래 쪽 번호도 알려 주세요.','원문을 먼저, 개정본을 다음에 첨부하세요. 삭제 실험은 원문만 있어도 됩니다.','원문 다음에 이전 결과 ZIP과 구간 진행표를 첨부하세요.']
+const drafts=jobs.slice(), buttons=[...document.querySelectorAll('.choices button')]
+let current=0
+function choose(i){
+  current=i
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  box.value=drafts[i]; el('hint').textContent=hints[i]; msg.textContent=''
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i))
+box.oninput=()=>{drafts[current]=box.value; msg.textContent=''}
+el('reset').onclick=()=>{drafts[current]=jobs[current]; choose(current)}
+el('copy').onclick=async()=>{
+  const value=box.value
+  if(!value.trim()){msg.textContent='명령문을 입력하세요.';box.focus();return}
+  try{await navigator.clipboard.writeText(value);msg.textContent='복사했습니다.'}
+  catch{box.focus();box.select();msg.textContent='선택한 문장을 직접 복사하세요.'}
+}
+function demo(){
+  el('result').textContent=!el('a').checked?'미발동 · 접수 요건이 충족되지 않았습니다.':el('b').checked?'미발동 · 철회 예외가 적용됩니다.':'발동 · 담당자에게 기록 의무가 있습니다.'
+}
+el('a').onchange=el('b').onchange=demo
+choose(0);demo()
+</script>
+</body></html>

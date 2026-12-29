@@ -9,7 +9,10 @@ import re
 import sys
 import tempfile
 
-from jsonschema import Draft202012Validator
+if __package__:
+    from .schema_support import Draft202012Validator
+else:
+    from schema_support import Draft202012Validator
 
 if __package__:
     from .egl import MODES, check, name, observations, parse, truth, unique_keys

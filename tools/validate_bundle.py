@@ -6,7 +6,10 @@ import re
 import stat
 import zipfile
 
-from jsonschema import Draft202012Validator, FormatChecker
+if __package__:
+    from .schema_support import Draft202012Validator, FormatChecker
+else:
+    from schema_support import Draft202012Validator, FormatChecker
 
 if __package__:
     from .review import completion

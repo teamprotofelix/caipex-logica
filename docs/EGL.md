@@ -47,7 +47,7 @@ python3 tools/egl.py examples/amend.egl --checks examples/amend.checks.json
 보정검토가 거짓인 사건도 여기에 나타나지만 공백으로 집계하지 않는다.
 
 --checks는 [질문 배열](../examples/amend.checks.json)을 [묶음 스키마](../schema/bundle.schema.json)의 question 정의로 검사한다.
-Python 가상환경에서 jsonschema를 설치한다. 일반 파일은 확장자를 뺀 모델명, models/A/main.egl은 A/main과 interpretationId A를 쓴다.
+개발용 Python 가상환경에서 jsonschema를 설치한다. 오프라인 키트에서는 생략한다. 일반 파일은 확장자를 뺀 모델명, models/A/main.egl은 A/main과 interpretationId A를 쓴다.
 한 파일의 모든 질문은 같은 모델을 대상으로 하고 questionId가 달라야 한다. compare는 null을 쓴다.
 unitIds와 rationale에 판단 의무의 독립적 근거와 해석 가정을 기록한다. 검사기는 근거의 법적 타당성을 확인하지 않는다.
 

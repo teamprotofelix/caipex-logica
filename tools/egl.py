@@ -24,8 +24,11 @@ def unique_keys(pairs):
 
 
 def run_questions(model, file, path):
-    # Only this new mode requires the P01 schema validator.
-    from jsonschema import Draft202012Validator
+    # Keep plain EGL parsing independent of schema libraries.
+    if __package__:
+        from .schema_support import Draft202012Validator
+    else:
+        from schema_support import Draft202012Validator
 
     schema_path = Path(__file__).resolve().parents[1] / "schema/bundle.schema.json"
     defs = json.loads(schema_path.read_text(encoding="utf-8"))["$defs"]
