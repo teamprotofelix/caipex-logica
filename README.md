@@ -34,6 +34,17 @@ python tools/build.py
 
 두 번째 명령은 의도적으로 N3를 제거한 변이와 원모델을 비교합니다. 독립 사실 9개, 512개 이진 조합에서 effect와 basisOnly 양쪽 증거가 나옵니다. 이는 특정 해석에서의 모델 차이입니다. 세 번째는 출력이 없는 사건을 탐색합니다. 다섯 번째는 [보정 검증 가정](examples/amend.checks.json)에 따라 32개 사건 중 불가 판단을 요구한 8개에서만 공백을 검사합니다.
 
+## 번역 결과를 진단보고서로 만들기
+
+[통합 실행 안내](docs/REVIEW.md)의 가상 예제로 시작할 수 있습니다. ChatGPT가 준비한 원문 대응표, 사실 사전, EGL, 질문, 진행표를 입력합니다. PDF 판독과 자연어 해석은 실행기 밖에서 수행합니다.
+
+~~~sh
+python3 tools/logica.py review --input tests/fixtures/review/basic --out private/run01
+python3 tools/logica.py validate --bundle private/run01
+python3 tools/logica.py replay --bundle private/run01
+python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
+~~~
+
 ## 자료 지도
 
 | 작업 | 자료 |

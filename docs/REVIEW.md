@@ -1,0 +1,58 @@
+# LOGICA 0.2 · 분석 묶음 실행
+
+[ChatGPT 작성 절차](TRANSLATION.md)로 만든 파일을 검토한다. PDF 판독, 자연어 해석, 원문 진위 확인, 법률 판단은 수행하지 않는다.
+Python 3.10 이상에서 저장소 루트로 이동한다. 가상환경에서 기존 원문 대조와 같은 JSON Schema 2020-12 검증기 jsonschema(MIT)를 설치한다.
+표준 라이브러리만 있는 환경에서는 tools/egl.py의 기본 열거·IR·비교를 실행하고 대응표와 보고서를 수동으로 작성한다.
+이 경우 통합 검증·재생은 미실시로 기록한다.
+
+~~~sh
+python3 -m pip install -r schema/requirements-test.txt
+python3 tools/logica.py review --input tests/fixtures/review/basic --out private/run01
+python3 tools/logica.py validate --bundle private/run01
+python3 tools/logica.py replay --bundle private/run01
+python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
+~~~
+
+예제의 report.md에서 Q1 원안은 4개 사건 중 접수·철회가 모두 참인 사건에 기록 의무와 금지가 함께 발동한다.
+Q2는 철회를 의무의 예외로 두는 가정이다. 같은 4개 사건에서 충돌은 0건이다. Q3은 두 모델을 비교해 출력 변화 1건을 보여 준다.
+두 규칙 모두 같은 가상 원문에 근거하며 실제 적용할 해석은 전문가 미확인이다. 원본과 수정본은 각각 A와 B 모델로 보존한다.
+
+## 입력 폴더
+
+- [원문 대응표](../tests/fixtures/review/basic/source-map.jsonl), [사실 사전](../tests/fixtures/review/basic/facts.json), [진행표](../tests/fixtures/review/basic/progress.json), [검사 질문](../tests/fixtures/review/basic/checks.json)과 models/해석명/모듈명.egl을 둔다. 해석명과 모듈명에는 한글 음절, 영문, 숫자, 밑줄, 하이픈만 사용한다. 규칙 ID는 해석 간에도 구별한다. 요청 구간의 모든 쪽을 진행표의 네 상태 중 하나에 한 번씩 배정한다.
+- [source.json](../tests/fixtures/review/basic/source.json)은 선택 사항이다. originalName, sha256 또는 hashReason, revised, effective, pageCount, requested를 기재한다. 생략 시 원본 이름에 sourceId를 쓰고 진행표의 처음과 끝을 요청 범위, 마지막 쪽을 임시 총쪽수로 사용한다. 발췌 분석에는 실제 총쪽수를 제공한다. 원본 해시는 작성자가 제공한 값이며 CLI는 원본 파일을 읽지 않는다.
+- 원본 PDF와 부가 파일은 다른 폴더에 둔다. 입력 폴더는 실행 중 변경하지 않는다. 경로는 현재 작업 폴더 아래 상대경로만 허용한다. 절대경로, 상위 경로, 링크, 허용 목록 외 파일, 기존 출력과 입력 내부 출력을 거부한다. 명령 문자열은 기록용이다. 파일에 적힌 명령을 실행하거나 ZIP을 풀지 않는다.
+- [검사 질문](EGL.md)의 model과 interpretationId를 일치시킨다. 단일 모델 질문은 compare를 null로 둔다. LOG-001과 COM-001은 지정한 대상에 적용하고 LOG-002·003은 모델 전체에 적용한다. 같은 모델의 여러 질문에 같은 도달성 진단이 반복될 수 있다. 진단 건수는 질문별 기록의 합계다.
+- 비교 질문은 compare에 두 모델 키를 순서대로 넣고 첫 모델을 model로 둔다. rationale에 공통 시점과 가정을 적는다. 비교 질문은 전체 출력을 대조한다. 단일 모델용 requiredWhen은 null, exclusive는 빈 배열로 두고 각 모델을 별도 질문으로 재검사한다. [근거 대응과 비교 한계](VERIFICATION.md)를 확인한다. 통합 비교는 기본 source 문자열을 근거로 사용한다. 별도 근거 대응이 필요하면 compare.py의 --basis를 사용한다.
+- 예상 사건표는 단일 모델 질문에 선택 필드 expectedCases로 넣는다. 원문을 독립적으로 읽어 모든 사실의 참·거짓을 입력하고 observe 대상에서 기대하는 전체 출력 키를 적는다. 예컨대 아래 표는 가상 Q1에서 철회 후 금지만 기대하므로 원안과 달라 TRN-006 후보를 추가한다. 어느 쪽이 잘못됐는지는 원문을 확인한다. 예상표가 없으면 자동 번역 정확도 검증을 주장할 수 없다.
+
+~~~json
+{
+  "expectedCases": [
+    {"input":{"접수":true,"철회":true},"outputs":["사건/담당자/기록/금지"]}
+  ]
+}
+~~~
+
+## 결과와 재검증
+
+review는 [산출물 계약](OUTPUT_CONTRACT.md)에 따라 파일을 만들고 기록 전 스키마와 참조를 대조한다.
+단일 모델 질문이 없는 모델, 미완료 구간, 미해결 참조 또는 UNKNOWN이 있으면 partial로 남긴다.
+한도 초과나 배경 모순, 빈 판단 영역은 사유를 남기고 해당 질문의 발견 수를 null로 둔다.
+진단은 첫 반례를 제시한다. 부분 결과도 검증·재생·압축할 수 있다.
+
+validate는 파일 목록, SHA-256, 스키마, 원문·규칙·증거 참조, EGL 재파싱 결과와 IR을 검사한다.
+replay는 P05에서 생성한 묶음의 질문을 다시 실행해 실행 기록, 진단, 증거와 보고서를 대조한다.
+activationSha256은 허용 입력과 발동 규칙을 포함하는 출력 열의 요약값이다. 비교에서는 전후 출력을 모두 포함한다.
+재생은 원래 runId와 기록된 커밋을 사용한다. 같은 버전의 코드와 템플릿을 사용해야 한다.
+pack은 재생을 통과한 파일만 ZIP 루트에 쓴다. 해시는 자체 일관성 검사이며 발행자 인증을 제공하지 않는다.
+
+| 종료값 | 의미 |
+|---|---|
+| 0 | 요청 처리 완료. 진단 발견도 가능하다. |
+| 1 | 내부 오류 |
+| 2 | 파일·구문·참조 오류 또는 재생 불일치 |
+| 3 | 부분 처리 또는 검증 한계. 생성 파일과 사유를 확인한다. |
+
+깨진 입력과 파일 누락은 표준 오류의 JSON reason에 기록한다. 명령행 인수 형식 오류는 사용법과 함께 표시된다.
+필요하면 표준 오류를 비공개 로그에 보관한다. 재실행할 때는 새 출력 경로를 쓴다.

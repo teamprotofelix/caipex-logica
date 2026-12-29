@@ -1,0 +1,132 @@
+"""LOGICA v0.2 review, validate, replay and pack. Accept only prepared translation files."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sys
+import uuid
+
+if __package__:
+    from .report import render
+    from .review import analyze, VERSION
+    from .validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
+                                  encode, decode, hashes, require, validate_manifest)
+else:
+    from report import render
+    from review import analyze, VERSION
+    from validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
+                                 encode, decode, hashes, require, validate_manifest)
+
+
+def revision():
+    """Best effort for local Git checkouts, without starting a subprocess."""
+    git = ROOT / ".git"
+    try:
+        head = (git / "HEAD").read_text().strip()
+        if head.startswith("ref: refs/heads/") and ".." not in head:
+            head = (git / head[5:]).read_text().strip()
+        if re.fullmatch(r"[a-f0-9]{40}([a-f0-9]{24})?", head):
+            return head
+    except OSError:
+        pass
+    return None
+
+
+def metadata(files, source, models):
+    progress = source["progress"]
+    spans = [p for key in ("done", "partial", "blocked", "pending") for p in progress[key]]
+    first, last = min(p["start"] for p in spans), max(p["end"] for p in spans)
+    info = decode(files, "source.json") if "source.json" in files else {}
+    require(isinstance(info, dict) and info.keys() <=
+            {"originalName", "sha256", "hashReason", "revised", "effective", "pageCount", "requested"},
+            "source.json 필드 오류")
+    commit = revision()
+    manifest = dict(formatVersion="0.2", runId=uuid.uuid4().hex, sourceId=progress["sourceId"],
+                    originalName=progress["sourceId"], sha256=None, hashReason="원본 파일 미제공",
+                    edition=next(iter(models.values()))["edition"], revised=None, effective=None,
+                    pageCount=last, requested=dict(start=first, end=last), toolVersion=VERSION,
+                    commit=commit, irOrigin="parser", missing={})
+    manifest.update(info)
+    if info.get("sha256") and "hashReason" not in info:
+        manifest["hashReason"] = None
+    if not commit:
+        manifest["commitReason"] = "로컬 커밋 확인 불가"
+    validate_manifest(dict(manifest, status="partial", files={}), progress)
+    return manifest
+
+
+def generate(files, source, models, manifest):
+    result, details, status = analyze(source, models, manifest["runId"])
+    output = {k: v for k, v in files.items() if k != "source.json"}
+    for key, model in models.items():
+        output[f"ir/{key}.json"] = encode(model)
+    for key, value in result.items():
+        is_lines = key == "witnesses"
+        output[key + (".jsonl" if is_lines else ".json")] = encode(value, is_lines)
+    manifest = dict(manifest, status=status)
+    output["report.md"] = render(manifest, source, result, details, output).encode("utf-8")
+    manifest["files"] = hashes(output)
+    output["manifest.json"] = encode(manifest)
+    return output
+
+
+def review(root, out):
+    require(not out.exists() and not out.is_relative_to(root), "새 출력 폴더를 입력 밖에 지정하세요")
+    files = snapshot(root)
+    source, models = inputs(files)
+    manifest = metadata(files, source, models)
+    output = generate(files, source, models, manifest)
+    checked, _, _ = validate(output)
+    out.mkdir(mode=0o700, parents=True)
+    for name, content in output.items():
+        file = out / name
+        file.parent.mkdir(parents=True, exist_ok=True)
+        with file.open("xb") as stream:
+            stream.write(content)
+    return checked
+
+
+def verify(root, replay):
+    data = snapshot(root, bundle=True)
+    manifest, source, models = validate(data)
+    if replay:
+        require(manifest["toolVersion"] == VERSION, "도구 버전 불일치")
+        expected = generate(data, source, models, manifest)
+        for key in ("run.json", "diagnostics.json", "witnesses.jsonl", "report.md", "manifest.json"):
+            require(expected[key] == data[key], f"재생 불일치 {key}")
+    return manifest, data
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="cmd", required=True)
+    for name in ("review", "validate", "replay", "pack"):
+        sub = commands.add_parser(name)
+        sub.add_argument("--input" if name == "review" else "--bundle", required=True)
+        if name in ("review", "pack"):
+            sub.add_argument("--out", required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.cmd == "review":
+            manifest = review(checked_path(args.input), checked_path(args.out))
+        else:
+            root = checked_path(args.bundle)
+            manifest, data = verify(root, args.cmd != "validate")
+            if args.cmd == "pack":
+                out = checked_path(args.out)
+                require(not out.is_relative_to(root), "ZIP은 묶음 밖에 저장하세요")
+                pack(data, out)
+        print(json.dumps(dict(command=args.cmd, status=manifest["status"], runId=manifest["runId"])))
+        return 0 if manifest["status"] == "complete" else 3
+    except (ValueError, OSError, RecursionError) as error:
+        print(json.dumps(dict(command=args.cmd, status="FAILED", reason=str(error)),
+                         ensure_ascii=False), file=sys.stderr)
+        return 2
+    except Exception as error:
+        print(json.dumps(dict(command=args.cmd, status="INTERNAL_ERROR", reason=str(error)),
+                         ensure_ascii=False), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
