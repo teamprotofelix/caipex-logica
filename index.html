@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAIPEX LOGICA · 심사기준 논리 검증</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f6ef;color:#142f30;font:16px/1.75 system-ui,sans-serif;word-break:keep-all}main,nav,footer{width:min(1120px,90%);margin:auto}nav,footer,.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}nav,footer{padding:23px 0;border-bottom:1px solid #bed0c7}nav b{margin-right:auto;font-size:19px;letter-spacing:.06em}a{color:inherit;text-underline-offset:5px}nav a{text-decoration:none}header{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5%;padding:78px 0}small,summary{font:600 13px monospace;color:#146455;letter-spacing:.06em}h1{font-size:clamp(36px,4vw,57px);line-height:1.26;letter-spacing:-.055em;margin:20px 0}h2{font-size:28px;letter-spacing:-.04em}p{color:#456460}button,.cta{cursor:pointer;border:none;border-radius:8px;padding:12px 18px;background:#146455;color:white;font:bold 15px system-ui;text-decoration:none}button:hover,.cta:hover{background:#0c4b42}article{background:#103b39;color:#fff;padding:30px;border-radius:18px;box-shadow:0 15px 35px #20403920}article small,output{color:#b7ef92}article h2{font-size:21px}label{display:block;padding:10px 0;border-bottom:1px solid #48706c;cursor:pointer}input{accent-color:#a6d95f;width:17px;height:17px;vertical-align:middle}output{display:block;font-weight:bold;margin-top:18px}pre{font:14px/1.8 monospace;white-space:pre-wrap;color:#dcebe5}section{padding:32px 0 44px;border-top:1px solid #bed0c7}textarea{font:inherit;width:100%;resize:vertical;border:1px solid #99b7af;background:white;padding:18px;border-radius:10px;color:inherit;display:block;margin:15px 0}footer{font-size:14px;border-top:1px solid #bed0c7}#msg{color:#146455}select{font:inherit;padding:6px;background:white;color:inherit;border-radius:5px}nav b:before{content:"∴";color:#147561;margin-right:9px;font-size:26px}@media(max-width:800px){header{display:block;padding:36px 0}article{margin-top:32px;padding:22px}nav{gap:12px;font-size:14px}nav b{font-size:16px}textarea{height:235px}.row{gap:12px}}
+</style>
+<nav><b>CAIPEX LOGICA</b><a href="#start">시작하기</a><a href="#docs">자료실</a><a href="https://github.com/teamprotofelix/caipex-logica">GitHub ↗</a></nav>
+<main><header><div><small>RESEARCH EDITION　/　EGL 0.1</small><h1>조건 하나를 지우면<br>어떤 판단이 달라질까?</h1>
+<p>특허·실용신안 심사기준을 한국어 규칙 언어 EGL로 옮깁니다. 원문과 코드를 대조하고, 예외가 빠졌을 때 결론이 바뀌는 사건을 찾습니다.</p>
+<div class="row"><a class="cta" href="#start">ChatGPT로 시작하기 ↓</a><a href="LOGICA.txt" download>지침 모음 받기</a></div></div>
+<article><small>01　/　조건 바꾸기 · 가상 사례</small><h2>접수된 사건은 기록한다. 다만 철회한 사건은 제외한다.</h2>
+<pre>규칙 R1 사건 담당자
+  | 접수 | 철회 | 의무 기록 | S01</pre>
+<label><input id="a" type="checkbox" checked> 사건이 접수됨</label><label><input id="b" type="checkbox" checked> 사건이 철회됨</label>
+<output id="result" aria-live="polite"></output></article></header>
+<section id="start"><small>02　/　CHATGPT</small><h2>분석할 작업을 선택하세요</h2>
+<p>명령문을 복사해 심사기준 PDF와 함께 ChatGPT에 보내세요. GitHub를 읽을 수 없다면 지침 모음도 첨부하세요. 이 페이지는 문서를 수집하지 않습니다.</p>
+<select id="task" aria-label="작업 선택"><option>재통지 사례 실습</option><option>전권 순차 변환</option><option>오류 검토</option><option>개정안 비교</option></select>
+<textarea rows="5" id="prompt" aria-label="편집 가능한 명령문"></textarea>
+<div class="row"><button id="copy">명령문 복사</button><span id="msg" role="status"></span></div></section>
+<section id="docs"><small>03　/　LIBRARY</small><h2>연구 자료와 검증 도구</h2>
+<div class="row" id="links"></div>
+<p>현재는 ChatGPT와 Python 참조 검사기를 사용합니다. Node.js Studio는 개발 예정입니다. 분석 결과는 진단관의 검토를 위한 연구 자료입니다.</p></section></main>
+<footer>CAIPEX LOGICA　/　From Natural Language to Verifiable Logic.</footer>
+<script>
+const by=id=>document.getElementById(id),root='https://github.com/teamprotofelix/caipex-logica',box=by('prompt')
+function demo(){const a=by('a').checked,b=by('b').checked
+by('result').textContent=!a?'두 규칙 모두 미발동 · 접수 요건 미충족':b?'원문 미발동 → 예외 삭제 시 기록 의무 발생':'두 규칙 모두 기록 의무 발생'}
+by('a').onchange=by('b').onchange=demo;demo()
+function promptText(){box.value=root+' 의 CHATGPT.md와 docs/EGL.md 또는 첨부 지침을 읽고 '+['첨부 심사기준 PDF 801쪽 (인쇄 8301)의 (1)과 (3)을 EGL과 IR로 옮겨 줘. (3) 삭제 전후 판단과 근거를 비교해 줘.','첨부 심사기준을 docs/batches.csv 순서로 전권 EGL과 JSON IR로 변환해 줘. 구간별 원문 대응표와 이어하기 기록을 남겨 줘.','첨부 심사기준을 EGL로 변환하고 번역 누락, 규칙 충돌, 판단 공백과 불필요한 조건을 검토해 줘.','첨부 구판과 개정안을 EGL로 변환하고 판단·재량·절차·근거가 달라지는 사건을 찾아 줘.'][by('task').selectedIndex]+' 처리 범위와 미검증 부분, 반례와 해석 가정을 구분해 줘.';by('msg').textContent=''}
+by('task').onchange=promptText;promptText()
+by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(box.value);by('msg').textContent='복사했습니다.'}catch{box.select();by('msg').textContent='선택한 내용을 직접 복사하세요.'}}
+for(const [title,path] of Object.entries({'실행 지침':'CHATGPT.md','EGL 문법':'docs/EGL.md','진단 59종':'docs/DIAGNOSTICS.md','854쪽 색인':'docs/batches.csv','예제 규칙':'examples/notice.egl','참조 검사기':'tools/egl.py','연구보고서':'docs/LITERATURE_REVIEW.md'})){const link=document.createElement('a');link.href=root+'/blob/main/'+path;link.textContent=title+' ↗';by('links').append(link)}
+</script></html>

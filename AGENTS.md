@@ -1,0 +1,2 @@
+# LOGICA
+For guideline translation or review, read [CHATGPT.md](CHATGPT.md) and docs/EGL.md first. Preserve Korean source anchors and distinguish models from legal findings. Never commit user documents or case data by default. Run python3 -m unittest discover -s tests -v and python3 tools/build.py before submitting changes. Keep examples/notice.ir.json synchronized with the compiler. Use a PR for future changes unless instructed otherwise.

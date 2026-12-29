@@ -1,0 +1,211 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.1"
+    },
+    "edition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facts": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+        "not": {
+          "enum": [
+            "ALL",
+            "ANY",
+            "NOT"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+            "not": {
+              "enum": [
+                "ALL",
+                "ANY",
+                "NOT"
+              ]
+            }
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+            "not": {
+              "enum": [
+                "ALL",
+                "ANY",
+                "NOT"
+              ]
+            }
+          },
+          "actor": {
+            "type": "string",
+            "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+            "not": {
+              "enum": [
+                "ALL",
+                "ANY",
+                "NOT"
+              ]
+            }
+          },
+          "when": {
+            "$ref": "#/$defs/expression"
+          },
+          "unless": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/expression"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "의무",
+              "금지",
+              "허용",
+              "재량",
+              "간주",
+              "추정",
+              "원칙",
+              "필요",
+              "불가",
+              "권고"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+            "not": {
+              "enum": [
+                "ALL",
+                "ANY",
+                "NOT"
+              ]
+            }
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "scope",
+          "actor",
+          "when",
+          "unless",
+          "mode",
+          "action",
+          "source",
+          "line"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/expression"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "edition",
+    "facts",
+    "rules",
+    "constraints"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "expression": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z가-힣_][A-Za-z가-힣_0-9]*$",
+          "not": {
+            "enum": [
+              "ALL",
+              "ANY",
+              "NOT"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "NOT": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expression"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "NOT"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ALL": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expression"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "ALL"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "ANY": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/expression"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "ANY"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
