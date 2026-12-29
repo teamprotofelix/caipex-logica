@@ -29,3 +29,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - [최종 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52546162498)이 성공한 0b117d0을 사용자 승인 후 [46e4a2b](https://github.com/teamprotofelix/caipex-logica/commit/46e4a2b81439119e55d453ed7cefd881f9e05f5dc55b3237d83804b6024bcd79)로 병합했다.
 - [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52547399806)의 verify와 deploy가 성공했다. upload-artifact@v4의 Node 20 지원 종료 경고는 P07에서 점검한다.
 - 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (5,835바이트), LOGICA.txt (19,852바이트)를 HTTPS로 받아 모두 200과 로컬 빌드의 바이트 일치를 확인했다. P01은 공개 콘텐츠가 그대로여서 본문만으로 배포 커밋을 식별할 수 없다.
+
+## P02
+
+- 시작점은 P01 병합 커밋 46e4a2b다. 기존 14개 시험과 빌드가 통과했다. 이전에는 한국어 대응 파일만 독립적으로 검사하는 CLI가 없었다.
+- CHATGPT.md와 [작성 절차](../TRANSLATION.md), 요청 예시·작성표, [가상 판단표](../../examples/translation/README.md), tools/source_map.py를 추가 또는 갱신했다. CI가 자동으로 실행하도록 tests/test_translation.py에 시험을 두었다.
+- python3 -m tools.source_map examples/translation 결과는 14개 단위 중 9개 연결, 5개 제외, 사실 10개, A/B 각 8개 규칙이다. S14의 두 참조는 미확인이며 가상 원문은 부분 처리다. 접수 참, 서명 참, 철회 참, 무효 거짓, 본인확인 거짓이면 A8 참, B8 거짓이다.
+- 자체 리뷰에서 진행표 외부의 999쪽이 허용되는 현상을 재현하고 범위 중간 누락까지 거부하도록 수정했다. 문서의 최소 예제를 그대로 추출해 검사하고 참·거짓·미상을 대조했다.
+- 로컬 공통 시험 37개(기존 14, 대응 8, 의미 15), 정적 빌드, notice IR 구조 비교가 통과했다. 512개 사건에서 effect와 basisOnly가 재현됐다.
+- CLI는 대응 관계만 검사한다. 의미 시험은 가상 사례 한정이다. 실제 PDF, 독립 작성자, 새 ChatGPT 대화, 전문가 확인은 미실시다. P03 시작 전 P02 병합 승인과 main 배포를 확인한다.
