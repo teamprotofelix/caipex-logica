@@ -74,3 +74,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - [5fcc57b의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52554873861)이 성공했다. 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/5/checks)에서 승인 대상 커밋을 대조한다.
 - 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52554976968)이 통과한 43fc04e를 [2399f6b](https://github.com/teamprotofelix/caipex-logica/commit/2399f6b50ef9f3680098dec80abf0f0ca7c10a161e834d61c40e7edb53e6adc8)로 병합했다.
 - [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52555236073)의 verify·deploy가 성공했다. 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (9,039바이트), LOGICA.txt (26,943바이트)는 모두 HTTPS 200이며 로컬 빌드와 바이트가 일치했다.
+
+## P06
+
+- P05 병합 커밋 2399f6b에서 기존 시험 91개와 빌드가 통과했다. 기준 CSV는 작업별 재개 상태와 통합 검증을 저장하지 않았다.
+- [이어하기 지침](../BATCHING.md), tools/batches.py, 진행표 스키마와 가상 발췌본을 추가했다. 원문·사전·도구 버전과 계획을 대조하고 구간 소유권과 문맥, 형식화와 열거 진행률을 나눴다.
+- KR7의 854쪽이 112구간에 한 번씩 배정됨을 확인했다. docs/batches.csv는 원본 그대로다. 실제 KR7 PDF를 열거나 전권 변환하지 않았다.
+- 가상 문서 4쪽 중 3쪽의 내용 검토가 끝났고 4개 단위 중 2개가 규칙에 연결됐다. CLI로 일괄 실행과 중단·재개를 각각 수행했다. 결과 파일은 바이트 단위로 일치했다. 표가 누락된 B002는 blocked이며 전권은 NOT_RUN, 종료값은 3이다. 현재 등록된 규칙의 구간 간 충돌 1개와 예시 불일치 1개를 재현했다.
+- 자체 리뷰에서 최초 충돌이 같은 구간 안에서 발생하면 뒤의 장 간 충돌을 놓치는 문제와 메모리 내 입력 변경이 기존 진행표에 전파되는 문제를 수정했다.
+- 기존 91개와 신규 17개, 총 108개 로컬 시험과 빌드가 통과했다. notice IR 구조 일치, 512개 사건의 effect·basisOnly를 확인했다. 의미상 동의어와 원본 쪽 대응의 정확성은 작성자 검토가 필요하다. P07은 승인 후 main 배포 확인을 마치고 시작한다.

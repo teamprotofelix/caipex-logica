@@ -1,0 +1,26 @@
+{
+  "sourceSha256": "7e648a18599319f1a95b13802f7dc990d3113c39b82b97c23aa44261e4a6af82",
+  "dictionaryVersion": "1",
+  "interpretationId": "A",
+  "id": "B001",
+  "status": "done",
+  "facts": {
+    "접수": "동일 신청이 접수됨"
+  },
+  "aliases": {},
+  "constraints": [],
+  "rules": [
+    "규칙 R1 사건 담당자 | 접수 | - | 의무 기록 | S01"
+  ],
+  "units": [
+    {
+      "unitId": "S01",
+      "start": 1,
+      "end": 2,
+      "quote": "신청을 접수하면 담당자는 기록해야 한다.",
+      "kind": "규범"
+    }
+  ],
+  "context": [],
+  "examples": []
+}

@@ -1,0 +1,33 @@
+{
+  "sourceSha256": "7e648a18599319f1a95b13802f7dc990d3113c39b82b97c23aa44261e4a6af82",
+  "dictionaryVersion": "1",
+  "interpretationId": "A",
+  "edition": "가상_발췌",
+  "pageCount": 4,
+  "originalPages": [
+    11,
+    12,
+    35,
+    36
+  ],
+  "batches": [
+    {
+      "id": "B001",
+      "section": "제1장",
+      "start": 1,
+      "end": 1
+    },
+    {
+      "id": "B002",
+      "section": "부표",
+      "start": 2,
+      "end": 2
+    },
+    {
+      "id": "B003",
+      "section": "제2장",
+      "start": 3,
+      "end": 4
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "sourceSha256": "7e648a18599319f1a95b13802f7dc990d3113c39b82b97c23aa44261e4a6af82",
+  "dictionaryVersion": "1",
+  "interpretationId": "A",
+  "id": "B003",
+  "status": "done",
+  "facts": {
+    "접수": "동일 신청이 접수됨",
+    "철회": "동일 신청이 철회됨"
+  },
+  "aliases": {},
+  "constraints": [],
+  "rules": [
+    "규칙 R2 사건 담당자 | ALL(접수,철회) | - | 금지 기록 | S03"
+  ],
+  "units": [
+    {
+      "unitId": "S03",
+      "start": 3,
+      "end": 3,
+      "quote": "접수 후 철회된 신청은 담당자가 기록해서는 안 된다.",
+      "kind": "규범",
+      "refs": [
+        "S01"
+      ]
+    },
+    {
+      "unitId": "S04",
+      "start": 4,
+      "end": 4,
+      "quote": "철회한 신청에는 금지만 적용된다고 본다.",
+      "kind": "예시",
+      "excludedReason": "독립 사례표로 대조"
+    }
+  ],
+  "context": [],
+  "examples": [
+    {
+      "unitId": "S04",
+      "input": {
+        "접수": true,
+        "철회": true
+      },
+      "outputs": [
+        "사건/담당자/기록/금지"
+      ]
+    }
+  ]
+}
