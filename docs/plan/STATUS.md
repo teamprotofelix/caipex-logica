@@ -13,8 +13,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P03 검사 영역 | fix/verification-domain | [PR #3](https://github.com/teamprotofelix/caipex-logica/pull/3) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P04 코드 비교 | feat/semantic-diff | [PR #4](https://github.com/teamprotofelix/caipex-logica/pull/4) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P05 통합 실행 | feat/review-bundle | [PR #5](https://github.com/teamprotofelix/caipex-logica/pull/5) 병합 완료 | main 검증·Pages·공개 파일 일치 |
-| P06 이어하기 | feat/corpus-resume | [PR #6](https://github.com/teamprotofelix/caipex-logica/pull/6) 검토 중 | 병합 승인 및 배포 대기 |
-| P07 배포 | feat/distribution | 미착수 | 키트와 사이트 |
+| P06 이어하기 | feat/corpus-resume | [PR #6](https://github.com/teamprotofelix/caipex-logica/pull/6) 병합 완료 | main 검증·Pages·공개 파일 일치 |
+| P07 배포 | feat/distribution | 개발 중 | 키트와 사이트 |
 | P08 인수시험 | test/chatgpt-acceptance | 미착수 | 새 대화 실사용 미실시 |
 
 ## P01
@@ -84,3 +84,5 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 리뷰에서 최초 충돌이 같은 구간 안에서 발생하면 뒤의 장 간 충돌을 놓치는 문제와 메모리 내 입력 변경이 기존 진행표에 전파되는 문제를 수정했다.
 - 기존 91개와 신규 17개, 총 108개 로컬 시험과 빌드가 통과했다. notice IR 구조 일치, 512개 사건의 effect·basisOnly를 확인했다. 의미상 동의어와 원본 쪽 대응의 정확성은 작성자 검토가 필요하다. P07은 승인 후 main 배포 확인을 마치고 시작한다.
 - [19c4af7의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52556095120)이 성공했다. PR 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/6/checks)에서 승인 대상 커밋을 대조한다.
+- 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52556192339)이 통과한 e1437fb를 [ea30bd1](https://github.com/teamprotofelix/caipex-logica/commit/ea30bd1cffbdbb8c4ada6985c85365f55f258c1f150956a5e258aab37b1b51bf)로 병합했다.
+- [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52558951505)의 verify·deploy가 성공했다. 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (9,039바이트), LOGICA.txt (26,943바이트)는 모두 HTTPS 200이며 로컬 빌드와 바이트가 일치했다.
