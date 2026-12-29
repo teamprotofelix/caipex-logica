@@ -1,26 +1,31 @@
 # CAIPEX LOGICA
 
-**심사기준에서 한 조건을 지우면 어떤 사건의 판단이 달라질까요?**
+한국어 심사기준을 EGL로 변환하고 같은 사건에서 조건·예외를 바꾸어 판단과 근거의 변화를 검토합니다. **도구 0.2 후보판 · EGL 0.1**
 
-한국어 특허·실용신안 심사기준을 EGL(Examination Guidelines Language)로 옮겨 검토하는 공개 연구 프로젝트입니다. 원문에서 조건과 예외를 추출하고, 규칙을 바꾼 뒤 결론과 적용 근거가 달라지는 사건을 찾습니다.
+[명령문 편집·복사](https://logica.moip.ai.kr/) · [ChatGPT 지침](CHATGPT.md) · [단일 지침](https://logica.moip.ai.kr/LOGICA.txt) · [실행 키트](https://logica.moip.ai.kr/LOGICA-kit.zip) · [배포 해시](https://logica.moip.ai.kr/release.json)
 
-[웹사이트](https://logica.moip.ai.kr/) · [ChatGPT 실행 지침](CHATGPT.md) · [예제](examples/notice.egl) · [연구보고서](docs/LITERATURE_REVIEW.md) · [Actions](https://github.com/teamprotofelix/caipex-logica/actions)
+## ChatGPT에 붙여넣기
 
-## 지금 사용하기
+> https://github.com/teamprotofelix/caipex-logica 의 README.md와 CHATGPT.md를 읽고, 안내된 동일 버전의 규격을 적용해 첨부 심사기준을 분석해 줘. 별도 범위가 없으면 전권을 순차 처리해 줘. 원문 대응표와 실행 가능한 .egl, JSON IR, 코드에서 도출한 오류·문제점 보고서, 반례와 검증 기록을 파일로 제공해 줘. 번역 오류와 심사기준 자체의 문제를 나누고, 실행 여부와 미처리 범위를 밝혀 줘. 한 번에 끝낼 수 없으면 완료한 결과 파일과 다음 시작점을 먼저 줘.
 
-ChatGPT에 심사기준 PDF를 첨부하고 다음 문장을 붙여 넣으세요. 저장소 접근이 어려우면 [지침 원본](https://raw.githubusercontent.com/teamprotofelix/caipex-logica/main/CHATGPT.md)을 내려받아 함께 첨부하세요.
+1. ChatGPT에서 심사기준 PDF를 첨부합니다. 비교에는 두 판 또는 삭제 대상이 필요하고, 이어하기에는 원문과 이전 결과가 필요합니다.
+2. 저장소에 접근할 수 없으면 같은 대화에 LOGICA.txt 또는 LOGICA-kit.zip을 추가하고 첨부 지침을 사용하도록 요청합니다. 키트가 열리지 않으면 단일 지침을 사용합니다.
+3. 위 문장을 보내고 실제 판독 범위와 도구 실행 기록을 확인합니다. 분석은 ChatGPT 또는 로컬 Python에서 수행합니다. 이 사이트로 PDF를 보내지 않습니다. 결과는 전문가 검토용입니다.
 
-> https://github.com/teamprotofelix/caipex-logica 의 CHATGPT.md와 docs/EGL.md를 읽고 첨부한 심사기준을 EGL과 JSON IR로 변환해 줘. 원문과 대조하여 예외 누락, 모순, 판단 공백, 중복을 검토하고 구체적인 반례와 개선안을 제시해 줘. 처리 범위와 미검증 부분을 명시해 줘.
+## 오프라인 키트
 
-- **짧은 실습** · “PDF 801쪽 제8부 제3장 (1)과 (3)의 재통지 허용 경로를 비교해 줘. (3)을 빼면 어떤 사건이 달라져?”
-- **전권 작업** · “docs/batches.csv에 따라 1쪽부터 순차 처리하고, 배치마다 원문 대응표·EGL·IR·진단표·이어하기 기록을 저장해 줘.”
-- **개정 영향** · “개정 전후의 사건 범위와 사실을 정렬하고 결론·재량·절차·근거가 달라지는 사례를 구분해 줘.”
+Python 3.10 이상에서 ZIP을 새 폴더에 풀고 그 폴더에서 실행합니다. KIT.json에는 버전·커밋·다운로드 주소와 자기 자신을 제외한 파일의 SHA-256이 있습니다.
+공개 배포본은 release.json의 ZIP 해시와 대조합니다. 파일 무결성은 출처의 진위를 보증하지 않습니다.
 
-현재 v0.1에서는 ChatGPT가 원문을 해석하고 Python 참조 검사기가 작성한 EGL을 분석합니다. 웹사이트는 안내와 실습을 제공합니다. PDF 자동 업로드 분석 및 Node.js Studio는 향후 개발 대상입니다. 공공기관의 공식 유권해석이나 개별 출원 판단을 제공하지 않습니다.
+~~~sh
+python3 -S tests/offline.py
+~~~
+
+추가 다운로드 없이 표준 라이브러리로 가상 입력의 EGL → IR → 진단보고서 → 재생 → ZIP을 검사합니다. jsonschema가 없으면 tools/schema_support.py가 동봉된 스키마에 사용된 키워드만 검사합니다. 일반 JSON Schema 구현은 아닙니다. 개발용 전체 시험은 저장소에서 jsonschema(MIT)를 설치해 실행합니다. 키트에서는 문서에 나오는 개발용 pip 설치를 건너뜁니다.
 
 ## 처음 실행하는 예제
 
-Python 3.10 이상으로 저장소 루트에서 실행합니다. 기존 EGL 명령은 표준 라이브러리만 사용합니다. 아래 네 번째 명령은 새 질문 검사와 시험용 jsonschema를 설치합니다. 가상환경 사용을 권장합니다.
+Python 3.10 이상으로 저장소 루트에서 실행합니다. 기존 EGL 명령은 표준 라이브러리만 사용합니다. 아래 네 번째 명령은 개발 시험용 jsonschema를 설치합니다. 가상환경 사용을 권장합니다.
 
 ~~~sh
 python tools/egl.py examples/notice.egl --ir
@@ -46,6 +51,9 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 ~~~
 
 ## 자료 지도
+
+[진단 59종](docs/DIAGNOSTICS.md) · [변환](docs/TRANSLATION.md) · [비교](docs/VERIFICATION.md) · [이어하기](docs/BATCHING.md) · [연구보고서](docs/LITERATURE_REVIEW.md) · [Actions](https://github.com/teamprotofelix/caipex-logica/actions)
+
 
 | 작업 | 자료 |
 |---|---|

@@ -22,7 +22,14 @@ jobs:
           tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
       - run: python3 -m unittest discover -s tests -v
       - run: python3 tools/build.py
-      - uses: actions/upload-pages-artifact@v3
+      - name: Check release revision and run extracted kit without site packages
+        run: |
+          set -euo pipefail
+          python3 -c 'import json, os; assert json.load(open("_site/release.json"))["commit"] == os.environ["GITHUB_SHA"]'
+          unzip -q _site/LOGICA-kit.zip -d "$RUNNER_TEMP/kit"
+          cd "$RUNNER_TEMP/kit"
+          python3 -S tests/offline.py
+      - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
           path: _site
@@ -37,6 +44,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

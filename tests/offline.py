@@ -1,0 +1,41 @@
+"""Run from the extracted kit root with python3 -S tests/offline.py."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+
+def execute(*args):
+    proc = subprocess.run([sys.executable, "-S", *args], capture_output=True, encoding="utf-8")
+    if proc.returncode:
+        raise RuntimeError(proc.stderr)
+    return json.loads(proc.stdout)
+
+
+def check():
+    index = json.loads(Path("KIT.json").read_text(encoding="utf-8"))
+    for name, digest in index["files"].items():
+        if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"해시 불일치 {name}")
+    fixture = Path("tests/fixtures/review/basic")
+    ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
+    with TemporaryDirectory(dir=".") as folder:
+        out = Path(folder).resolve().relative_to(Path.cwd()) / "example"
+        execute("tools/logica.py", "review", "--input", fixture, "--out", out)
+        for cmd in ("validate", "replay"):
+            execute("tools/logica.py", cmd, "--bundle", out)
+        execute("tools/logica.py", "pack", "--bundle", out, "--out", out.with_suffix(".zip"))
+        with ZipFile(out.with_suffix(".zip")) as archive:
+            if archive.testzip() or json.loads(archive.read("ir/A/main.json")) != ir:
+                raise ValueError("IR 또는 ZIP 오류")
+            findings = json.loads(archive.read("diagnostics.json"))
+            if [d["code"] for d in findings] != ["LOG-001"] or "가상 사건" not in archive.read("report.md").decode():
+                raise ValueError("진단 결과 오류")
+    print("LOGICA", index["version"], index["commit"], "offline OK")
+
+
+if __name__ == "__main__":
+    check()
