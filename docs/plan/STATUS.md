@@ -8,8 +8,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 
 | 단계 | 브랜치 | 상태 및 PR | 검증과 남은 작업 |
 |---|---|---|---|
-| P01 산출물 계약 | feat/analysis-contract | [PR #1](https://github.com/teamprotofelix/caipex-logica/pull/1) 검토 중 | 병합 승인 및 배포 대기 |
-| P02 한국어 변환 | feat/chatgpt-translation | 미착수 | P01 배포 확인 후 시작 |
+| P01 산출물 계약 | feat/analysis-contract | [PR #1](https://github.com/teamprotofelix/caipex-logica/pull/1) 병합 완료 | main 검증·Pages·공개 파일 일치 |
+| P02 한국어 변환 | feat/chatgpt-translation | 개발 중 | 한국어 변환·원문 대응 검사 |
 | P03 검사 영역 | fix/verification-domain | 미착수 | 보정 공백 특성 시험 전환 |
 | P04 코드 비교 | feat/semantic-diff | 미착수 | O1~O4 비교 |
 | P05 통합 실행 | feat/review-bundle | 미착수 | 범용 검증·재생·압축 |
@@ -26,4 +26,6 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 
 - 3352ae1에서 [첫 Actions 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52546021964)이 통과했다. PR에서 배포는 생략됐다.
 - 후속 리뷰에서 진단이 발동 규칙이나 원문 한쪽을 누락해도 통과하는 두 사례를 재현했다. 발동 집합과 진단의 규칙, 대응표와 질문의 원문 집합을 대조하도록 수정했다. 로컬 14개 시험(거부 사례 13개 포함) 및 빌드 통과.
-- 최종 커밋의 CI는 [PR 검사 목록](https://github.com/teamprotofelix/caipex-logica/pull/1/checks)과 PR 본문의 실행 링크에서 확인한다. 병합 SHA와 배포 결과는 아직 없다.
+- [최종 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52546162498)이 성공한 0b117d0을 사용자 승인 후 [46e4a2b](https://github.com/teamprotofelix/caipex-logica/commit/46e4a2b81439119e55d453ed7cefd881f9e05f5dc55b3237d83804b6024bcd79)로 병합했다.
+- [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52547399806)의 verify와 deploy가 성공했다. upload-artifact@v4의 Node 20 지원 종료 경고는 P07에서 점검한다.
+- 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (5,835바이트), LOGICA.txt (19,852바이트)를 HTTPS로 받아 모두 200과 로컬 빌드의 바이트 일치를 확인했다. P01은 공개 콘텐츠가 그대로여서 본문만으로 배포 커밋을 식별할 수 없다.
