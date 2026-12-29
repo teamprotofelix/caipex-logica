@@ -46,6 +46,8 @@ def run_questions(model, file, path):
             raise ValueError(f"{qid} 대상 모델 불일치")
         if "/" in row["model"] and row["interpretationId"] != source.parent.name:
             raise ValueError(f"{qid} 해석 불일치")
+        if row.get("expectedCases"):
+            raise ValueError(f"{qid} 예상 사건표는 logica.py review로 실행하세요")
         if row["compare"] is not None:
             raise ValueError(f"{qid} 비교 질문은 --compare로 실행하세요")
         results[qid] = check(model, question=row)

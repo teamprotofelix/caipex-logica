@@ -2,7 +2,7 @@
 
 [가상 사건 묶음의 보고서](../tests/fixtures/contract/LOGICA_SYNTHETIC_CONFLICT_all/report.md)와
 [JSON Schema 2020-12](../schema/bundle.schema.json)가 기준이다. P01은 이 예제의 계약과 회귀시험을 제공한다.
-임의 묶음을 검증하고 압축하는 CLI는 P05에서 다룬다.
+[P05 통합 실행 절차](REVIEW.md)는 준비된 번역 파일에서 진단보고서와 검증 묶음을 만든다.
 
 ## 저장과 버전
 
