@@ -1,0 +1,8 @@
+node_modules/
+_site/
+private/
+*.pdf
+*.hwpx
+.env*
+__pycache__/
+.DS_Store
