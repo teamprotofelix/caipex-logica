@@ -41,3 +41,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - [4c69928의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52548760074)이 성공했다. PR 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/2/checks)를 병합 대상 커밋과 대조한다.
 - 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52548860353)이 통과한 a70ee95를 [de645a4](https://github.com/teamprotofelix/caipex-logica/commit/de645a423764ac8d65e9b640f14650c8e47a5f06f9a25bb8e7374c4c767e3198)로 병합했다.
 - [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52550105555)의 verify·deploy가 성공했다. 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (9,039바이트), LOGICA.txt (23,056바이트) 모두 HTTPS 200이며 로컬 빌드와 바이트가 일치했다.
+
+## P03
+
+- de645a4에서 기존 시험 37개와 빌드가 통과했다. 보정 예제의 --target은 32개 중 보정검토=false를 COM-001 candidate로 출력했다.
+- [검사기 사양](../EGL.md)과 [질문 예제](../../examples/amend.checks.json)를 갱신했다. --target의 출력 부재는 unobserved로 표시한다. --checks에서만 명시적 판단 의무와 양태에 따라 COM-001을 검사한다. IR 0.1을 유지한다.
+- 보정 예제는 검증 가정에 따라 필수 8건, 적용 밖 24건, 공백 0건이다. 별도 가상 판단표에서 D=true, A=false 누락을 찾고 행 복원 후 공백 소멸을 확인했다. 이 결과는 실제 법적 판단의 완전성을 보증하지 않는다.
+- 자체 리뷰에서 명시적 배타 쌍과 기본 충돌의 중복 보고를 재현해 수정했다. 부분 평가 함수 임포트 누락도 수정하고 CLI로 재검사했다. 다른 해석의 동명 모델을 혼용하지 않도록 폴더와 해석 ID를 대조한다.
+- 로컬 57개 시험과 정적 빌드 통과. 두 스키마 확인, notice IR 구조 일치, 512개 사건의 effect·basisOnly, P02 연결 검사 통과. 새 --checks는 jsonschema가 필요하다. 15개 이상 사실의 전수 탐색은 UNKNOWN이다. 임의 논리 동치와 실제 PDF 해석은 검증하지 않았다.

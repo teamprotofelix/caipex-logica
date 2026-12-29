@@ -1,0 +1,15 @@
+[
+  {
+    "questionId": "AMEND_A2",
+    "model": "amend",
+    "requiredWhen": "ALL(보정검토,NOT(계속중))",
+    "allowedModes": ["불가"],
+    "constraintUnitIds": [],
+    "observe": ["출원/출원인/명세서등보정"],
+    "compare": null,
+    "exclusive": [],
+    "unitIds": ["PDF367/4103 (2)"],
+    "interpretationId": "A",
+    "rationale": "계속 중이어야 한다는 필요조건 위반에 한정하여 불가 출력을 요구하는 가상 검증 가정이다. 법률상 결론은 미확인이다."
+  }
+]
