@@ -9,8 +9,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | 단계 | 브랜치 | 상태 및 PR | 검증과 남은 작업 |
 |---|---|---|---|
 | P01 산출물 계약 | feat/analysis-contract | [PR #1](https://github.com/teamprotofelix/caipex-logica/pull/1) 병합 완료 | main 검증·Pages·공개 파일 일치 |
-| P02 한국어 변환 | feat/chatgpt-translation | [PR #2](https://github.com/teamprotofelix/caipex-logica/pull/2) 검토 중 | 병합 승인 및 배포 대기 |
-| P03 검사 영역 | fix/verification-domain | 미착수 | 보정 공백 특성 시험 전환 |
+| P02 한국어 변환 | feat/chatgpt-translation | [PR #2](https://github.com/teamprotofelix/caipex-logica/pull/2) 병합 완료 | main 검증·Pages·공개 파일 일치 |
+| P03 검사 영역 | fix/verification-domain | 개발 중 | 판단 의무와 탐색 분리 |
 | P04 코드 비교 | feat/semantic-diff | 미착수 | O1~O4 비교 |
 | P05 통합 실행 | feat/review-bundle | 미착수 | 범용 검증·재생·압축 |
 | P06 이어하기 | feat/corpus-resume | 미착수 | 구간과 재개 일치 |
@@ -39,3 +39,5 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 로컬 공통 시험 37개(기존 14, 대응 8, 의미 15), 정적 빌드, notice IR 구조 비교가 통과했다. 512개 사건에서 effect와 basisOnly가 재현됐다.
 - CLI는 대응 관계만 검사한다. 의미 시험은 가상 사례 한정이다. 실제 PDF, 독립 작성자, 새 ChatGPT 대화, 전문가 확인은 미실시다. P03 시작 전 P02 병합 승인과 main 배포를 확인한다.
 - [4c69928의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52548760074)이 성공했다. PR 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/2/checks)를 병합 대상 커밋과 대조한다.
+- 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52548860353)이 통과한 a70ee95를 [de645a4](https://github.com/teamprotofelix/caipex-logica/commit/de645a423764ac8d65e9b640f14650c8e47a5f06f9a25bb8e7374c4c767e3198)로 병합했다.
+- [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52550105555)의 verify·deploy가 성공했다. 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (9,039바이트), LOGICA.txt (23,056바이트) 모두 HTTPS 200이며 로컬 빌드와 바이트가 일치했다.
