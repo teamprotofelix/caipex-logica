@@ -52,3 +52,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - [90b0e10의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52550905651)이 성공했다. PR 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/3/checks)를 승인 대상 커밋과 대조하고 병합 후 main 검증·배포·공개 파일을 확인한 뒤 P04를 시작한다.
 - 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52550989315)이 통과한 da7a9e9를 [5c201e0](https://github.com/teamprotofelix/caipex-logica/commit/5c201e01e18d73342678453e3ec2d52724fd683f94468d736262c8962298f84c)으로 병합했다.
 - [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52552237495)의 verify·deploy가 성공했다. 배포 후 https://logica.moip.ai.kr/ (6,278바이트), CHATGPT.md (9,039바이트), LOGICA.txt (26,943바이트) 모두 HTTPS 200이며 로컬 빌드와 바이트가 일치했다.
+
+## P04
+
+- 시작점은 P03 병합 커밋 5c201e0이다. 변경 전 로컬 57개 시험과 빌드가 통과했다. 기존 --compare의 재통지 결과를 저장해 변경 후 바이트 일치를 확인했다.
+- [비교·재생 절차](../VERIFICATION.md)에 따라 tools/compare.py, tools/witness.py, 가상 변이 7개와 tests/test_compare.py를 추가했다. 원본은 보존하고 사본에서만 변경한다. 기준 시점과 근거 대응은 사용자가 확인해야 한다.
+- 재통지 512건에서 effect 15건, basisOnly 1건을 관찰했다. 첫 effect의 축약 입력 6개를 고정한 8개 보완에서 같은 차이를 확인했다. 동일 모델의 차이는 0건이다. 독립 근거의 개별 삭제는 결론 유지, 동시 삭제는 결론 변경, 양태 변경은 O1 유지·O2 변화로 확인했다.
+- 자체 리뷰에서 동일 행위의 두 주체 사이에 근거가 교환되는 경우를 놓치는 문제를 재현했다. 공통 출력별 근거 귀속을 비교하도록 수정하고 회귀시험을 추가했다.
+- 로컬 시험 71개와 빌드, notice IR 구조 비교 통과. 재통지 및 가상 변이 7개 보고서를 CLI로 다시 실행해 일치를 확인했다. O3 절차·기한은 NOT_FORMALIZED다. 부분집합 최소만 검증하며 실제 법적 적절성과 최소 개수는 미확인이다.
