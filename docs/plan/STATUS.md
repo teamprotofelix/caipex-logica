@@ -11,7 +11,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P01 산출물 계약 | feat/analysis-contract | [PR #1](https://github.com/teamprotofelix/caipex-logica/pull/1) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P02 한국어 변환 | feat/chatgpt-translation | [PR #2](https://github.com/teamprotofelix/caipex-logica/pull/2) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P03 검사 영역 | fix/verification-domain | [PR #3](https://github.com/teamprotofelix/caipex-logica/pull/3) 병합 완료 | main 검증·Pages·공개 파일 일치 |
-| P04 코드 비교 | feat/semantic-diff | 개발 중 | O1~O4 비교 |
+| P04 코드 비교 | feat/semantic-diff | [PR #4](https://github.com/teamprotofelix/caipex-logica/pull/4) 검토 중 | 병합 승인 및 배포 대기 |
 | P05 통합 실행 | feat/review-bundle | 미착수 | 범용 검증·재생·압축 |
 | P06 이어하기 | feat/corpus-resume | 미착수 | 구간과 재개 일치 |
 | P07 배포 | feat/distribution | 미착수 | 키트와 사이트 |
@@ -60,3 +60,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 재통지 512건에서 effect 15건, basisOnly 1건을 관찰했다. 첫 effect의 축약 입력 6개를 고정한 8개 보완에서 같은 차이를 확인했다. 동일 모델의 차이는 0건이다. 독립 근거의 개별 삭제는 결론 유지, 동시 삭제는 결론 변경, 양태 변경은 O1 유지·O2 변화로 확인했다.
 - 자체 리뷰에서 동일 행위의 두 주체 사이에 근거가 교환되는 경우를 놓치는 문제를 재현했다. 공통 출력별 근거 귀속을 비교하도록 수정하고 회귀시험을 추가했다.
 - 로컬 시험 71개와 빌드, notice IR 구조 비교 통과. 재통지 및 가상 변이 7개 보고서를 CLI로 다시 실행해 일치를 확인했다. O3 절차·기한은 NOT_FORMALIZED다. 부분집합 최소만 검증하며 실제 법적 적절성과 최소 개수는 미확인이다.
+- [be21e77의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52552901880)이 성공했다. PR 배포는 생략됐다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/4/checks)를 승인 대상 커밋과 대조하고 병합 후 main 검증·배포·공개 파일을 확인한 뒤 P05를 시작한다.
