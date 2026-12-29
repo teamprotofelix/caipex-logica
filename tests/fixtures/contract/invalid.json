@@ -1,4 +1,7 @@
 [
+  ["incomplete rule evidence", "diagnostics/0/ruleIds", ["R1"], "evidence rules"],
+  ["wrong source attribution", "diagnostics/0/unitIds", ["S02"], "evidence units"],
+  ["unlinked rule", "sourceMap/0/ruleIds", ["R2"], "rule sources"],
   ["missing field", "facts/0/actor", null, "actor"],
   ["unmapped rule", "sourceMap/0/ruleIds", [], "mapping"],
   ["unknown witness", "diagnostics/0/evidenceIds", ["W9"], "witness"],

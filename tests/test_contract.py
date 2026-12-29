@@ -125,6 +125,12 @@ def validate_reference(data, validator):
             require(d["evidenceIds"] and runs[qid]["status"] == "ENUMERATED", "evidence")
         for wid in d["evidenceIds"]:
             require(wid in witnesses and witnesses[wid]["questionId"] == qid, "witness")
+            # Both sides of this fixture's conflict must be attributed.
+            fired = set(witnesses[wid]["active"])
+            require(set(d["ruleIds"]) == fired, "evidence rules")
+            sources = {uid for uid, unit in units.items() if fired.intersection(unit["ruleIds"])}
+            require(set(d["unitIds"]) == sources == set(questions[qid]["unitIds"]),
+                    "evidence units")
             linked.add(wid)
     require(linked == witnesses.keys(), "orphan")
     for w in witnesses.values():
@@ -172,12 +178,15 @@ class Contract(unittest.TestCase):
         data["diagnostics"] = []
         row = data["run"]["checks"][0]
         row["findingCount"] = 0
+        self.validator.validate(data)
         validate_runs(data)
         row.update(status="NOT_RUN", command=None, exitCode=None, attempted=0,
                    allowed=0, stopReason="도구 없음")
+        self.assertFalse(self.validator.is_valid(data))
         with self.assertRaises(ValueError):
             validate_runs(data)
         row["findingCount"] = None
+        self.validator.validate(data)
         validate_runs(data)
 
     def test_replay_and_hypothesis(self):
