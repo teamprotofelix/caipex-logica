@@ -28,7 +28,7 @@ jobs:
           python3 -c 'import json, os; assert json.load(open("_site/release.json"))["commit"] == os.environ["GITHUB_SHA"]'
           unzip -q _site/LOGICA-kit.zip -d "$RUNNER_TEMP/kit"
           cd "$RUNNER_TEMP/kit"
-          python3 -S tests/offline.py
+          python3 -S "$GITHUB_WORKSPACE/tests/e2e/no_network.py"
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
