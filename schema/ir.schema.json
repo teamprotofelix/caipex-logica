@@ -24,7 +24,8 @@
       "additionalProperties": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "minProperties": 1
     },
     "rules": {
       "type": "array",
@@ -75,7 +76,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "null이면 예외 없음. 발동은 when AND NOT(unless)이다."
           },
           "mode": {
             "enum": [
@@ -130,7 +132,8 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/expression"
-      }
+      },
+      "description": "배경 조건의 논리곱. 선언 순서는 보존하며 비교 시 순서를 무시한다."
     }
   },
   "required": [
@@ -207,5 +210,7 @@
         }
       ]
     }
-  }
+  },
+  "title": "EGL 0.1 파서 IR",
+  "description": "전역 제약만 포함한다. 질문별 판단 의무와 허용 양태는 checks.json에 별도로 둔다. 동일한 규칙 ID와 미선언 참조는 파서에서 거부한다."
 }

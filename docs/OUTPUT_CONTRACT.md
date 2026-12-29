@@ -32,7 +32,7 @@ EGL, IR, 보고서는 별도로 검사한다. 개별 레코드 구조는 스키�
 | facts.json | factId와 EGL 이름을 연결하고 정의, 주체, 대상, 단위, 사건, 시점과 근거 단위를 보존한다. 미상은 그대로 유지한다. |
 | models/&lt;해석&gt;/&lt;모듈&gt;.egl | 실행 기준이다. source의 S번호 집합과 대응표의 역참조가 일치해야 한다. |
 | ir/&lt;해석&gt;/&lt;모듈&gt;.json | EGL에서 다시 만든 IR과 구조적으로 대조한다. 초안 차이는 보고서에 적는다. |
-| checks.json | model은 해석/모듈이다. requiredWhen은 판단 의무 조건식이며 null은 미지정이다. 제약 출처와 구별한다. compare는 두 모델 또는 null이다. |
+| checks.json | model은 해석/모듈이다. requiredWhen은 판단 의무 조건식이며 null은 미지정이다. 식이 있으면 allowedModes가 필수다. observe마다 범위/주체/행위를 지정한다. 제약 출처와 구별한다. compare는 두 모델 또는 null이다. [검사 의미](EGL.md)를 참조한다. |
 | diagnostics.json | 질문, 해석, 원문, 규칙과 증거를 연결한다. 원문·번역·모델 중 어느 층의 주장인지 밝힌다. |
 | witnesses.jsonl | 입력, 제약, 발동·제외 규칙, 전후 출력, 사건 설명과 재현 명령을 기록한다. 비교하지 않은 after는 null이다. 명령은 자료로 읽고 자동 실행하지 않는다. |
 | report.md | 범위, 형식화 비율, 질문과 발견 수, 근거 위치 및 ID, 반례, 개선 가설과 재검사, 미검증 사항을 쓴다. |

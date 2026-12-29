@@ -20,17 +20,19 @@ ChatGPT에 심사기준 PDF를 첨부하고 다음 문장을 붙여 넣으세요
 
 ## 처음 실행하는 예제
 
-Python 3.10 이상, 추가 패키지 없이 저장소 루트에서 실행합니다.
+Python 3.10 이상으로 저장소 루트에서 실행합니다. 기존 EGL 명령은 표준 라이브러리만 사용합니다. 아래 네 번째 명령은 새 질문 검사와 시험용 jsonschema를 설치합니다. 가상환경 사용을 권장합니다.
 
 ~~~sh
 python tools/egl.py examples/notice.egl --ir
 python tools/egl.py examples/notice.egl --compare examples/notice-mutant.egl
 python tools/egl.py examples/amend.egl --target 출원/출원인/명세서등보정
+python -m pip install -r schema/requirements-test.txt
+python tools/egl.py examples/amend.egl --checks examples/amend.checks.json
 python -m unittest discover -s tests -v
 python tools/build.py
 ~~~
 
-두 번째 명령은 의도적으로 N3를 제거한 변이와 원모델을 비교합니다. 독립 사실 9개, 512개 이진 조합에서 effect와 basisOnly 양쪽 증거가 나옵니다. 이는 특정 해석에서의 모델 차이입니다. 세 번째는 모든 사건에 해당 효과가 필요하다고 가정한 후보 탐색입니다. 필요 범위 밖의 미발동은 오류로 세지 마세요.
+두 번째 명령은 의도적으로 N3를 제거한 변이와 원모델을 비교합니다. 독립 사실 9개, 512개 이진 조합에서 effect와 basisOnly 양쪽 증거가 나옵니다. 이는 특정 해석에서의 모델 차이입니다. 세 번째는 출력이 없는 사건을 탐색합니다. 다섯 번째는 [보정 검증 가정](examples/amend.checks.json)에 따라 32개 사건 중 불가 판단을 요구한 8개에서만 공백을 검사합니다.
 
 ## 자료 지도
 

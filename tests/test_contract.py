@@ -206,10 +206,15 @@ class Contract(unittest.TestCase):
         self.assertEqual(check(fixed), dict(status="ENUMERATED", cases=4,
                                             firstWitness={}, unreachable=[]))
 
-    def test_p03_gap_baseline(self):
+    def test_p03_gap_domain(self):
         result = check(load("examples/amend.egl"), target="출원/출원인/명세서등보정")
         self.assertEqual(result["cases"], 32)
-        self.assertIs(result["firstWitness"]["COM-001 candidate"]["input"]["보정검토"], False)
+        self.assertEqual(set(result["firstWitness"]), {"unobserved"})
+        self.assertIs(result["firstWitness"]["unobserved"]["input"]["보정검토"], False)
+        question, = read_json(Path("examples/amend.checks.json"))
+        scoped = check(load("examples/amend.egl"), question=question)
+        self.assertEqual((scoped["requiredCases"], scoped["outsideCases"]), (8, 24))
+        self.assertEqual(scoped["firstWitness"], {})
 
     def test_notice_deletion(self):
         result = check(load("examples/notice.egl"), load("examples/notice-mutant.egl"))

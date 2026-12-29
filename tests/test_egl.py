@@ -28,7 +28,7 @@ class TestEGL(unittest.TestCase):
     def test_conflict(self):
         m=parse(base+'규칙 X 사건 담당자 | ALL(A,NOT(B)) | - | 금지 기록 | S2')
         self.assertIn('LOG-001 사건/담당자/기록',check(m)['firstWitness'])
-        self.assertIn('COM-001 candidate',check(m,target='사건/담당자/기록')['firstWitness'])
+        self.assertIn('unobserved',check(m,target='사건/담당자/기록')['firstWitness'])
     def test_domain(self):
         self.assertEqual(check(parse(base+'제약 ALL(A,NOT(A))'))['status'],'UNKNOWN')
         self.assertEqual(check(parse(base+'제약 B'))['unreachable'],['R'])

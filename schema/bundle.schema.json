@@ -457,6 +457,25 @@
         "rationale": {
           "type": "string",
           "pattern": "\\S"
+        },
+        "allowedModes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "의무",
+              "금지",
+              "허용",
+              "재량",
+              "간주",
+              "추정",
+              "원칙",
+              "필요",
+              "불가",
+              "권고"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       },
       "required": [
@@ -471,7 +490,19 @@
         "interpretationId",
         "rationale"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "requiredWhen": {
+            "type": "string"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "allowedModes"
+        ]
+      }
     },
     "finding": {
       "type": "object",
