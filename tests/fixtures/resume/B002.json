@@ -1,0 +1,26 @@
+{
+  "sourceSha256": "7e648a18599319f1a95b13802f7dc990d3113c39b82b97c23aa44261e4a6af82",
+  "dictionaryVersion": "1",
+  "interpretationId": "A",
+  "id": "B002",
+  "status": "blocked",
+  "facts": {},
+  "aliases": {},
+  "constraints": [],
+  "rules": [],
+  "units": [
+    {
+      "unitId": "S02",
+      "start": 2,
+      "end": 2,
+      "quote": "표 1",
+      "kind": "표",
+      "excludedReason": "표 본문 판독 불가"
+    }
+  ],
+  "context": [
+    "S01"
+  ],
+  "examples": [],
+  "reason": "표 1 원본 이미지 필요"
+}

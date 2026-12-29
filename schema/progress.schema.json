@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "span": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^B[0-9]+$"
+        },
+        "section": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "section",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dictionaryVersion": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "interpretationId": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "edition": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "pageCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "originalPages": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "sourceSha256",
+        "dictionaryVersion",
+        "interpretationId",
+        "edition",
+        "pageCount",
+        "batches"
+      ],
+      "additionalProperties": false
+    },
+    "unit": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "pattern": "^S[0-9]+$"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "kind": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "excludedReason": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        }
+      },
+      "required": [
+        "unitId",
+        "start",
+        "end",
+        "quote",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "pattern": "^S[0-9]+$"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S[^\\r\\n]*$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "unitId",
+        "input",
+        "outputs"
+      ],
+      "additionalProperties": false
+    },
+    "batch": {
+      "type": "object",
+      "properties": {
+        "sourceSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dictionaryVersion": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "interpretationId": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^B[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "partial",
+            "blocked",
+            "done"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^\\S[^\\r\\n]*$"
+        },
+        "facts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\S[^\\r\\n]*$"
+          }
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^\\S[^\\r\\n]*$"
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S[^\\r\\n]*$"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\S[^\\r\\n]*$"
+          }
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unit"
+          }
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/example"
+          }
+        }
+      },
+      "required": [
+        "sourceSha256",
+        "dictionaryVersion",
+        "interpretationId",
+        "id",
+        "status",
+        "facts",
+        "aliases",
+        "constraints",
+        "rules",
+        "units",
+        "context",
+        "examples"
+      ],
+      "additionalProperties": false
+    },
+    "progress": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^B[0-9]+$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "partial",
+            "blocked",
+            "done"
+          ]
+        },
+        "contextStart": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "contextEnd": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "contextStart",
+        "contextEnd"
+      ],
+      "additionalProperties": false
+    },
+    "rate": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "count",
+        "total"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "const": "0.2"
+    },
+    "toolVersion": {
+      "type": "string",
+      "pattern": "^\\S[^\\r\\n]*$"
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/batch"
+      }
+    },
+    "integrity": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "progress": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/progress"
+      }
+    },
+    "next": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^B[0-9]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reopened": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S[^\\r\\n]*$"
+      }
+    },
+    "reviewedPages": {
+      "$ref": "#/$defs/rate"
+    },
+    "formalizedUnits": {
+      "$ref": "#/$defs/rate"
+    },
+    "checkedUnits": {
+      "$ref": "#/$defs/rate"
+    },
+    "integration": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "UNKNOWN",
+            "partial",
+            "ENUMERATED"
+          ]
+        },
+        "wholeDocument": {
+          "enum": [
+            "UNKNOWN",
+            "partial",
+            "ENUMERATED",
+            "NOT_RUN"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "all",
+            "partial"
+          ]
+        },
+        "pendingBatches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^B[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exampleMismatches": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "crossBatchConflicts": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "ruleCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "egl": {
+          "type": "string"
+        },
+        "verification": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "wholeDocument",
+        "scope",
+        "problems",
+        "remaining",
+        "exampleMismatches",
+        "crossBatchConflicts",
+        "ruleCount"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "formatVersion",
+    "toolVersion",
+    "plan",
+    "entries",
+    "integrity",
+    "progress",
+    "next",
+    "reopened",
+    "reviewedPages",
+    "formalizedUnits",
+    "checkedUnits",
+    "integration"
+  ],
+  "additionalProperties": false
+}
