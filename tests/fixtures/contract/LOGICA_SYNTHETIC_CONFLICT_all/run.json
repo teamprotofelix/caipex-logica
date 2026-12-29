@@ -1,0 +1,21 @@
+{
+  "runId": "demo1",
+  "toolVersion": "EGL 0.1",
+  "checks": [
+    {
+      "questionId": "Q1",
+      "status": "ENUMERATED",
+      "command": "python3 tools/egl.py tests/fixtures/contract/LOGICA_SYNTHETIC_CONFLICT_all/models/A/main.egl",
+      "exitCode": 0,
+      "attempted": 4,
+      "allowed": 4,
+      "excluded": 0,
+      "limits": [
+        "최대 14개 이진 사실"
+      ],
+      "stopReason": null,
+      "manual": false,
+      "findingCount": 1
+    }
+  ]
+}

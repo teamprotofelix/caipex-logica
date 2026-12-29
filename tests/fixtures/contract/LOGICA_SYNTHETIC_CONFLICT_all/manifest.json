@@ -1,0 +1,33 @@
+{
+  "formatVersion": "0.2",
+  "runId": "demo1",
+  "sourceId": "SYN",
+  "originalName": "가상 사건 처리",
+  "sha256": null,
+  "hashReason": "직접 작성한 가상 문장으로 원본 파일 없음",
+  "edition": "SYNTHETIC_CONFLICT",
+  "revised": null,
+  "effective": null,
+  "pageCount": 1,
+  "requested": {
+    "start": 1,
+    "end": 1
+  },
+  "toolVersion": "EGL 0.1",
+  "commit": "ec7f2b4fe66ef6a79e8d6b2279a9fbcd4bf8ceb9f4edb249a9f0adb41d1cdaf6",
+  "files": {
+    "checks.json": "5b9bcbc11c7de844865c17246639d5b4cbbc003a276ca4ae58746328c9139fc3",
+    "diagnostics.json": "9a2987065a994c0f8a0a4e3652582399db5fbc789609cde415901d949e7123ce",
+    "facts.json": "2d410f6f9e7635215c6f32131e8ac801dab7b9103ecae346624124e23c441212",
+    "ir/A/main.json": "db2b52f6a5ddb06b0ceafe3ad86ac0e224f3bd9783ab63e7c059968e4fcc7e23",
+    "models/A/main.egl": "62c18edaf1100b8e7851a35960747e91fe5729b4b944e0ab397607203a31cc59",
+    "progress.json": "5bc93f7b86b39fd0976320a4126a1a2c5558fac1e719333735c4bf02c264a495",
+    "report.md": "ad75e12a787a737e40e641e84aaf0c4dbb806deba16e3aff4839c1f52ff25378",
+    "run.json": "1c6a6f0534632d920c040cab5c49ec04e7965b3bd96320420ddca3a428706f1b",
+    "source-map.jsonl": "981287f5882ba0361ed47d2cd7265bd5a1ef0a1b883efc157f874206906fe64b",
+    "witnesses.jsonl": "b19329c2ec0d692bf92ffae8df70b1a3f927e7981f9ba54f8a0f0b63f62941a1"
+  },
+  "status": "complete",
+  "irOrigin": "parser",
+  "missing": {}
+}

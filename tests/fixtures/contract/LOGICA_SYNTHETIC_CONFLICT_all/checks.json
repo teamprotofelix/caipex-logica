@@ -1,0 +1,24 @@
+[
+  {
+    "questionId": "Q1",
+    "model": "A/main",
+    "requiredWhen": null,
+    "constraintUnitIds": [],
+    "observe": [
+      "사건/담당자/기록"
+    ],
+    "compare": null,
+    "exclusive": [
+      [
+        "의무",
+        "금지"
+      ]
+    ],
+    "unitIds": [
+      "S01",
+      "S02"
+    ],
+    "interpretationId": "A",
+    "rationale": "동일 시점에 의무와 금지가 함께 발동하지 않는가? 우선관계는 가정하지 않는다."
+  }
+]

@@ -1,0 +1,12 @@
+[
+  ["missing field", "facts/0/actor", null, "actor"],
+  ["unmapped rule", "sourceMap/0/ruleIds", [], "mapping"],
+  ["unknown witness", "diagnostics/0/evidenceIds", ["W9"], "witness"],
+  ["duplicate ID", "sourceMap/1/unitId", "S01", "duplicate unitId"],
+  ["page zero", "sourceMap/0/pages/start", 0, "minimum"],
+  ["past end", "sourceMap/1/pages/end", 2, "pages"],
+  ["unknown fact", "sourceMap/0/factIds", ["F9"], "fact links"],
+  ["wrong question", "witnesses/0/questionId", "Q9", "witness"],
+  ["false count", "run/checks/0/findingCount", 0, "enumeration"],
+  ["wrong hash", "manifest/files/report.md", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "files"]
+]
