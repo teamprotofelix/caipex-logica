@@ -1,0 +1,166 @@
+[
+  {
+    "factId": "F01",
+    "name": "접수",
+    "definition": "해당 신청이 접수됨",
+    "actor": "신청인",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "접수",
+    "time": "판단 시점",
+    "unitIds": [
+      "S02",
+      "S13"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F02",
+    "name": "서명",
+    "definition": "해당 신청에 서명이 있음",
+    "actor": "신청인",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "서명",
+    "time": "판단 시점",
+    "unitIds": [
+      "S03",
+      "S04",
+      "S13"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F03",
+    "name": "철회",
+    "definition": "해당 신청이 철회됨",
+    "actor": "신청인",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "철회",
+    "time": "판단 시점",
+    "unitIds": [
+      "S05"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F04",
+    "name": "무효",
+    "definition": "해당 철회가 무효임",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "철회",
+    "time": "판단 시점",
+    "unitIds": [
+      "S05"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": true
+  },
+  {
+    "factId": "F05",
+    "name": "기준일접수",
+    "definition": "해당 신청의 접수일이 2026년 4월 1일 이상임",
+    "actor": "신청인",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "접수",
+    "time": "판단 시점",
+    "unitIds": [
+      "S09"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F06",
+    "name": "승인",
+    "definition": "담당자가 해당 신청을 승인함",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "승인",
+    "time": "판단 시점",
+    "unitIds": [
+      "S11"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F07",
+    "name": "본인확인",
+    "definition": "해당 신청의 본인확인을 마침",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "본인확인",
+    "time": "판단 시점",
+    "unitIds": [
+      "S11",
+      "S13"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F08",
+    "name": "확정",
+    "definition": "담당자가 해당 신청의 첨부 묶음을 확정함",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "확정",
+    "time": "판단 시점",
+    "unitIds": [
+      "S12"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F09",
+    "name": "갑유효",
+    "definition": "해당 신청의 첨부 갑이 유효함",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "유효성 판단",
+    "time": "판단 시점",
+    "unitIds": [
+      "S12"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": true
+  },
+  {
+    "factId": "F10",
+    "name": "을유효",
+    "definition": "해당 신청의 첨부 을이 유효함",
+    "actor": "담당자",
+    "target": "동일 신청",
+    "unit": "건",
+    "event": "유효성 판단",
+    "time": "판단 시점",
+    "unitIds": [
+      "S12"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": true
+  }
+]
