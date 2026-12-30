@@ -12,12 +12,12 @@ else:
     from schema_support import Draft202012Validator, FormatChecker
 
 if __package__:
-    from .review import completion, version
+    from .review import completion, VERSION, legacy_version
     from .translation_audit import inspect_translation
     from .egl import check, parse, unique_keys
     from .source_map import require, unique, validate as validate_links
 else:
-    from review import completion, version
+    from review import completion, VERSION, legacy_version
     from translation_audit import inspect_translation
     from egl import check, parse, unique_keys
     from source_map import require, unique, validate as validate_links
@@ -167,7 +167,7 @@ def validate(data):
     require(questions.keys() == runs.keys(), "검사 실행 목록 불일치")
     translation = None
     if "translationChecks" in source["progress"]:
-        require(manifest["toolVersion"] == version(source), "번역 감사 버전 불일치")
+        require(manifest["toolVersion"] in (VERSION, legacy_version(source)), "번역 감사 버전 불일치")
         translation = inspect_translation(source["sourceMap"], source["progress"], models)
         require(data.get("translation-audit.json") == encode(translation), "번역 대조 재현 불일치")
     else:
@@ -183,7 +183,7 @@ def validate(data):
             model = models[question["model"]]
             expected = check(model, question=question)
             total = 2 ** len(model["facts"]) if "cases" in expected else 0
-            require(manifest["toolVersion"] == version(source)
+            require(manifest["toolVersion"] in (VERSION, legacy_version(source))
                     and run.get("domain") == expected.get("domain")
                     and run["status"] == expected["status"]
                     and run["stopReason"] == expected.get("reason")

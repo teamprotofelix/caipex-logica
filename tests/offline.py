@@ -62,6 +62,20 @@ def check():
             findings = json.loads(archive.read("diagnostics.json"))
             if [d["code"] for d in findings] != ["LOG-001"] or "가상 사건" not in archive.read("report.md").decode():
                 raise ValueError("진단 결과 오류")
+            front = archive.read("report.md").decode().split("## 원문 대응")[0]
+            if not all(term in front for term in ("S01 PDF", "W1", "UNCONFIRMED", "같은 사건의 비교 후")):
+                raise ValueError("첫 장 근거 누락")
+            # Only extract the archive generated above from the bundled synthetic fixture.
+            with TemporaryDirectory(dir=".") as clean:
+                result = Path(clean).resolve().relative_to(Path.cwd()) / "result"
+                archive.extractall(result)
+                execute("tools/logica.py", "replay", "--bundle", result)
+        alert = out.parent / "alert"
+        execute("tools/logica.py", "review", "--input", fixture.parent / "alert", "--out", alert)
+        execute("tools/logica.py", "replay", "--bundle", alert)
+        front = (alert / "report.md").read_text(encoding="utf8").split("## 원문 대응")[0]
+        if not all(term in front for term in ("진단 0건", "S07 PDF", "통보/허용", "통보/의무")):
+            raise ValueError("해석 비교 오류")
     print("LOGICA", index["version"], index["commit"], "offline OK")
 
 

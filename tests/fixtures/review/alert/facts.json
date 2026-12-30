@@ -1,0 +1,18 @@
+[
+  {
+    "factId": "F7",
+    "name": "긴급",
+    "definition": "긴급으로 분류됨",
+    "actor": "센터",
+    "target": "경보",
+    "unit": "경보",
+    "event": "분류",
+    "time": "통보 시점",
+    "unitIds": [
+      "S07"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  }
+]

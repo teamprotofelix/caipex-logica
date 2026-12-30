@@ -1,0 +1,53 @@
+[
+  {
+    "questionId": "QA",
+    "model": "A/main",
+    "requiredWhen": null,
+    "constraintUnitIds": [],
+    "observe": [
+      "경보/센터/통보"
+    ],
+    "compare": null,
+    "exclusive": [],
+    "unitIds": [
+      "S07"
+    ],
+    "interpretationId": "A",
+    "rationale": "허용 가정에서 발동 여부를 검사한다."
+  },
+  {
+    "questionId": "QB",
+    "model": "B/main",
+    "requiredWhen": null,
+    "constraintUnitIds": [],
+    "observe": [
+      "경보/센터/통보"
+    ],
+    "compare": null,
+    "exclusive": [],
+    "unitIds": [
+      "S07"
+    ],
+    "interpretationId": "B",
+    "rationale": "의무 가정에서 발동 여부를 검사한다."
+  },
+  {
+    "questionId": "QC",
+    "model": "A/main",
+    "requiredWhen": null,
+    "constraintUnitIds": [],
+    "observe": [
+      "경보/센터/통보"
+    ],
+    "compare": [
+      "A/main",
+      "B/main"
+    ],
+    "exclusive": [],
+    "unitIds": [
+      "S07"
+    ],
+    "interpretationId": "A",
+    "rationale": "동일한 통보 시점에 허용을 의무로 바꾼 가설과 비교한다."
+  }
+]

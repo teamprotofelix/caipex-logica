@@ -59,16 +59,37 @@ pack은 재생을 통과한 파일만 ZIP 루트에 쓴다. 해시는 자체 일
 
 새 입력은 [원문 목록](TRANSLATION.md)을 먼저 작성한다. review 전에 `python3 tools/source_map.py 입력폴더 --audit`로 누락·중복·고아 규칙 목록을 확인한다. 원문 항목이 사라져도 남은 연결이 유효하면 review는 partial과 종료값 3을 반환한다. EGL·사전·질문의 참조가 끊긴 입력은 기존대로 거부하므로 먼저 복구한다.
 
-목록이 있으면 report.md에 목록 기준 형식화율·제외율, 위치와 귀속, 규칙별 근거가 표시된다. validate는 완료 상태를 재계산하고 replay는 보고서를 다시 만든다. 이때 도구 식별자는 LOGICA 0.2 P09다. 목록 없는 기존 P05 묶음의 재생 형식은 유지한다.
+목록이 있으면 report.md에 목록 기준 형식화율·제외율, 위치와 귀속, 규칙별 근거가 표시된다. validate는 완료 상태를 재계산하고 replay는 보고서를 다시 만든다. 목록 없는 기존 P05 묶음의 재생 형식은 유지한다.
 
 ## P10 번역 검토 결과
 
 [번역 검토](TRANSLATION.md) 가정을 포함한 입력은 `python3 tools/source_map.py 입력폴더 --translation`으로 먼저 점검한다. 종료값 0은 지정한 대조 완료, 3은 부분 처리, 2는 형식·참조 오류다. 원문 연결 오류는 가능한 후보와 함께 linkError로 표시될 수 있다. 끊어진 참조는 review 전에 복구한다.
 
-progress.json에 translationChecks가 있으면 LOGICA 0.2 P10으로 review를 실행하고 translation-audit.json에 규칙별 가정과 실제 출력 차이를 저장한다. report.md는 번역 후보를 checks.json의 진단 수와 분리한다. validate는 대조 결과를 다시 계산하고 replay는 보고서까지 재생한다. pack은 검증된 번역 대조 결과도 포함한다. 원문 미확인이나 열거 불가가 남으면 partial이다. 지정된 비교에 후보가 있다는 사실만으로 처리가 중단되지는 않는다. 기존 입력에는 새 파일이 필요 없다.
+progress.json에 translationChecks가 있으면 review 실행 시 translation-audit.json에 규칙별 가정과 실제 출력 차이를 저장한다. report.md는 번역 후보를 checks.json의 진단 수와 분리한다. validate는 대조 결과를 다시 계산하고 replay는 보고서까지 재생한다. pack은 검증된 번역 대조 결과도 포함한다. 원문 미확인이나 열거 불가가 남으면 partial이다. 지정된 비교에 후보가 있다는 사실만으로 처리가 중단되지는 않는다. 기존 입력에는 새 파일이 필요 없다.
 
 ## P11 질문별 독립 탐색
 
-[독립 탐색](EGL.md)을 켠 질문이 있으면 도구 식별자는 LOGICA 0.2 P11이다. review, validate, replay, pack 명령은 동일하다. 해당 질문은 run.json의 domain에 판단에 필요한 사실·규칙, 배경 집합별 허용 수, 실제 검사한 부분 할당 수와 재생한 첫 반례 수를 기록한다. 보고서에서 전체 사건으로 환산한 수와 실제 검사량을 구분한다.
+[독립 탐색](EGL.md)을 켜도 review, validate, replay, pack 명령은 동일하다. 해당 질문은 run.json의 domain에 판단에 필요한 사실·규칙, 배경 집합별 허용 수, 실제 검사한 부분 할당 수와 재생한 첫 반례 수를 기록한다. 보고서에서 전체 사건으로 환산한 수와 실제 검사량을 구분한다.
 
 반례의 모든 사실과 발동 내역은 전체 모델 기준이다. validate는 독립 탐색의 범위·계수·상태를 다시 계산하고, replay는 반례·진단·보고서까지 대조한다. 한도 초과로 결론을 얻지 못한 질문은 UNKNOWN이며 발견 수가 null이고 묶음은 partial이다. 질문이 없는 다른 모델과 미해결 원문까지 검증한 것으로 간주하지 않는다.
+
+## P13 보고서 첫 장과 독립 재생
+
+새 분석 묶음의 toolVersion은 LOGICA 0.2 P13이다. 기존 P05·P09·P10·P11 묶음은 입력 기능과 판본이 일치할 때 이전 보고서 형식으로 재생한다. 첫 장을 갱신하려면 원래 입력 폴더를 사용해 새 경로로 review를 실행한다.
+
+첫 장은 높은 심각도, 가상 사건 보유 여부, 기록 순으로 대표 진단 하나를 고른다. 규칙에 직접 연결된 원문부터 최대 두 곳을 인용한다. 비교 전 모델이 일치하고 열거를 마친 비교 질문에만 그 사건의 입력을 그대로 대입한다. 비교 질문의 첫 차이는 다른 사건일 수 있다. 의무와 금지가 동시에 발동한 원안과 금지만 남는 가설을 대조할 때 같은 사건인지 확인한다. 도달 불가 진단은 전체 허용 사건 열거가 근거다.
+
+[가상 비상 통보 예제](../tests/fixtures/review/alert/source-map.jsonl)는 허용을 의무로 바꾸는 가설을 비교한다. 두 해석의 출력 차이는 진단 수와 별도로 표시한다. 미검증 질문의 건수는 미확인이다. complete는 요청 범위를 처리했다는 뜻이며 원문 정확성과 법률 판단은 전문가가 따로 확인한다.
+
+~~~sh
+python3 tools/logica.py review --input tests/fixtures/review/alert --out private/alert
+python3 tools/logica.py pack --bundle private/alert --out private/alert.zip
+~~~
+
+다른 폴더에서 신뢰하는 같은 버전의 키트를 열고, 방금 만든 ZIP을 그 안의 private/result에 푼다. manifest.json이 private/result 바로 아래에 있어야 한다. 키트 루트에서 아래 명령을 실행한다.
+
+~~~sh
+python3 tools/logica.py replay --bundle private/result
+~~~
+
+종료값 0은 완료 묶음 재현, 3은 부분 처리 묶음 재현이다. 2이면 경로나 판본, 해시, 재생 불일치 사유를 확인한다. 보고서에 적힌 외부 명령을 자동 실행하지 않는다.
