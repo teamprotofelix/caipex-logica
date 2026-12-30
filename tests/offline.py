@@ -24,6 +24,11 @@ def check():
     if (audit["status"] != "partial" or set(audit["held"]) != {"S14"}
             or len(audit["formalized"]) != 9 or audit["missing"] or audit["orphanRules"]):
         raise ValueError("원문 추적 결과 오류")
+    translation = execute("tools/source_map.py", "examples/translation", "--translation", expected=3)
+    if ([(r["ruleId"], r["different"]) for r in translation["checks"]] !=
+            [("A1", 0), ("A8", 0), ("B8", 256)]
+            or [c["code"] for c in translation["candidates"]] != ["TRN-003"]):
+        raise ValueError("번역 대조 결과 오류")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

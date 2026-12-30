@@ -43,7 +43,8 @@ def catalog(content):
     if len(rows) != 59 or len({r[0] for r in rows}) != 59:
         raise ValueError("진단 코드 수 또는 중복 오류")
     machine = {"LOG-002", "LOG-003", "COM-004"}
-    candidates = {"LOG-001", "COM-001", "TRN-006", "EXM-001"}
+    candidates = {"LOG-001", "COM-001", "TRN-006", "EXM-001",
+                  "TRN-001", "TRN-002", "TRN-003", "TRN-004", "COM-002", "SEM-006"}
     counts = Counter()
     for row in rows:
         if len(row) != 10 or not all(v.strip() for v in row):

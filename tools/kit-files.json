@@ -22,7 +22,7 @@
   "examples/translation/facts.json": "87600aebc350dfe6fbe1dd99980c3f31fd829eafc6d615109607bdd22c92e016",
   "examples/translation/models/A/main.egl": "20680ab89bd0096412427fedb85972f1491538f5aa2fde87e159eca116a5d979",
   "examples/translation/models/B/main.egl": "4c28fdc4788851cb35738077aea05987a616cdc354dbe434528918830ee6900b",
-  "examples/translation/progress.json": "8b387c82854a8617fcf5429ceac285925ec8d8b9ad1a12c694351a3452008fb1",
+  "examples/translation/progress.json": "e39bb6ca778a4866790cc0738132d699ec178cd76bfa073663f2b7dbfc18b639",
   "examples/translation/source-map.jsonl": "4bb4ae13c1b6be4ab82dad417e02fc1403362f6e4c645314bfc50e186f7791dd",
   "examples/translation/source.txt": "d4fb738b0f584dfaeb86d781269aa550818d6a0e465119b0f7cbd50de112bafc",
   "prompts/translation.md": null,
@@ -73,6 +73,7 @@
   "tests/test_pipeline.py": null,
   "tests/test_resume.py": null,
   "tests/test_translation.py": null,
+  "tests/test_translation_audit.py": null,
   "tools/batches.py": null,
   "tools/compare.py": null,
   "tools/egl.py": null,
@@ -85,6 +86,7 @@
   "tools/schema_support.py": null,
   "tools/source_audit.py": null,
   "tools/source_map.py": null,
+  "tools/translation_audit.py": null,
   "tools/validate_bundle.py": null,
   "tools/witness.py": null
 }

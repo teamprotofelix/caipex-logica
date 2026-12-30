@@ -194,5 +194,51 @@
       "kind": "인용",
       "holdReason": "제9조와 별표 3 원문 미제공"
     }
+  ],
+  "translationChecks": [
+    {
+      "model": "A/main",
+      "ruleId": "A1",
+      "unitIds": [
+        "S02",
+        "S03",
+        "S05"
+      ],
+      "rationale": "표제의 접수 조건과 서명이 필요하며 유효한 철회만 예외다.",
+      "scope": "건",
+      "actor": "담당자",
+      "action": "등록",
+      "mode": "의무",
+      "when": "ALL(서명,접수)",
+      "unless": "ALL(철회,NOT(무효))"
+    },
+    {
+      "model": "A/main",
+      "ruleId": "A8",
+      "unitIds": [
+        "S13"
+      ],
+      "rationale": "접수만으로도 충분하다는 가설을 두 해석에 적용한다. 결합 범위는 미확정이다.",
+      "scope": "건",
+      "actor": "담당자",
+      "action": "검토",
+      "mode": "재량",
+      "when": "ANY(접수,ALL(서명,본인확인))",
+      "unless": null
+    },
+    {
+      "model": "B/main",
+      "ruleId": "B8",
+      "unitIds": [
+        "S13"
+      ],
+      "rationale": "접수만으로도 충분하다는 가설을 두 해석에 적용한다. 결합 범위는 미확정이다.",
+      "scope": "건",
+      "actor": "담당자",
+      "action": "검토",
+      "mode": "재량",
+      "when": "ANY(접수,ALL(서명,본인확인))",
+      "unless": null
+    }
   ]
 }

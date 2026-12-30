@@ -762,6 +762,94 @@
     "progress": {
       "type": "object",
       "properties": {
+        "translationChecks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "ruleId": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unitIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^S[0-9]+$"
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "rationale": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "action": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "mode": {
+                "enum": [
+                  "의무",
+                  "금지",
+                  "허용",
+                  "재량",
+                  "간주",
+                  "추정",
+                  "원칙",
+                  "필요",
+                  "불가",
+                  "권고"
+                ]
+              },
+              "timeWhen": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "when": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unless": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "model",
+              "ruleId",
+              "unitIds",
+              "rationale",
+              "scope",
+              "actor",
+              "action",
+              "mode",
+              "when",
+              "unless"
+            ],
+            "additionalProperties": false
+          }
+        },
         "inventory": {
           "type": "array",
           "minItems": 1,

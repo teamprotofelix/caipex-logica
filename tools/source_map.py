@@ -12,9 +12,11 @@ else:
 if __package__:
     from .egl import load, unique_keys
     from .source_audit import anchors, audit
+    from .translation_audit import inspect_translation
 else:
     from egl import load, unique_keys
     from source_audit import anchors, audit
+    from translation_audit import inspect_translation
 
 
 def read_json(path):
@@ -131,14 +133,17 @@ def validate(units, facts, progress, models):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--audit", action="store_true", help="변환 전 원문 목록 대조")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--translation", action="store_true", help="원문 해석과 규칙 대조")
+    mode.add_argument("--audit", action="store_true", help="변환 전 원문 목록 대조")
     args = parser.parse_args(argv)
     try:
         units, facts, progress, models = read_translation(args.directory)
-        if args.audit:
+        if args.audit or args.translation:
             validate_schema(units, "unit")
             validate_schema([progress], "progress")
-            result = audit(units, progress, models)
+            fn = inspect_translation if args.translation else audit
+            result = fn(units, progress, models)
             try:
                 validate(units, facts, progress, models)
             except ValueError as error:
@@ -149,7 +154,7 @@ def main(argv=None):
         print(error, file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 3 if args.audit and result["status"] != "complete" else 0
+    return 3 if (args.audit or args.translation) and result["status"] != "complete" else 0
 
 
 if __name__ == "__main__":
