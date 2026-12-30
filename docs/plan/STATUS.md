@@ -18,7 +18,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) 병합 완료 | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
 | P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
-| P11 검증 범위 | feat/domain-scaling | 구현·로컬 검증 | 단일 모델 질문별 독립 탐색 |
+| P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) | 독립 탐색 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -137,3 +137,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 소형 모델 60개에서 기존 전수검사와 일치했다. [20개 사실 예제](../../examples/scaling/independent.egl)는 부분 할당 52건으로 전체 1,048,576개 중 허용 589,824건, 판단 의무 196,608건을 계산했다. 별도 진리표로 모든 조합을 대조했다. 공백 147,456건과 충돌 49,152건의 첫 반례를 각각 전체 모델에서 재생했다.
 - 자체 검토에서 다른 규칙이 여러 집합을 가로지르는 경우와 보이지 않는 제약 모순, 반례 재생 실패, 해시를 갱신한 계수 변조를 시험했다. 기존 최상위 예제의 기본 전수검사 전제와 맞지 않는 대형 예제는 별도 폴더에 두고 전용 시험과 키트 시험에 등록했다.
 - 신규 14개 포함 로컬 165개 시험과 빌드, 소켓 차단 키트, notice IR 및 512개 사건 비교가 통과했다. 결합 범위 14개, 전체 사실 256개, 추정 작업량 2,000,000의 한도를 적용한다. 한도 초과는 UNKNOWN이며 전후 비교·번역 대조·전권 통합 검사의 탐색 범위는 그대로다. 실제 전권 처리는 미검증이다.
+- [94a3568의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52700086983)이 성공했다. [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11)에서 최종 커밋과 배포된 독립 탐색 결과를 확인한다.
