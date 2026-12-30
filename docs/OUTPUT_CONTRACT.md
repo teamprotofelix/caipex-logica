@@ -36,7 +36,7 @@ EGL, IR, 보고서는 별도로 검사한다. 개별 레코드 구조는 스키�
 | diagnostics.json | 질문, 해석, 원문, 규칙과 증거를 연결한다. 원문·번역·모델 중 어느 층의 주장인지 밝힌다. |
 | witnesses.jsonl | 입력, 제약, 발동·제외 규칙, 전후 출력, 사건 설명과 재현 명령을 기록한다. 비교하지 않은 after는 null이다. 명령은 자료로 읽고 자동 실행하지 않는다. |
 | report.md | 범위, 형식화 비율, 질문과 발견 수, 근거 위치 및 ID, 반례, 개선 가설과 재검사, 미검증 사항을 쓴다. |
-| progress.json | done, partial, blocked, pending 구간과 문장 상태, 연결 문맥, 미해결 참조, 다음 작업 및 사전 버전을 기록한다. |
+| progress.json | done, partial, blocked, pending 구간과 문장 상태, 연결 문맥, 미해결 참조, 다음 작업 및 사전 버전을 기록한다. 새 변환은 [원문 목록](TRANSLATION.md)을 inventory에 넣는다. |
 | run.json | 질문마다 실행 상태와 명령, 종료값, 시도·허용·제외 수, 한계와 중단 이유, 수작업 여부, 발견 수를 기록한다. |
 
 complete는 요청 범위 처리가 끝났다는 뜻이다. 일부만 처리했으면 partial, 진행할 수 없으면 blocked다.

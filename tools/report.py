@@ -12,7 +12,7 @@ def literal(value):
     return "`" + " ".join(value.replace("`", "ˋ").splitlines()) + "`"
 
 
-def render(manifest, source, data, details, files):
+def render(manifest, source, data, details, files, coverage):
     progress = source["progress"]
     units = source["sourceMap"]
     runs = data["run"]["checks"]
@@ -26,6 +26,13 @@ def render(manifest, source, data, details, files):
                f"기록한 진단 {len(findings)}건. 전문가 확인은 미실시.\n\n"
                f"완료 구간 {literal(progress['done'])} · 부분 {literal(progress['partial'])} · "
                f"보류 {literal(progress['blocked'])} · 미처리 {literal(progress['pending'])}")
+    if coverage["status"] != "NOT_RUN":
+        summary += (f"\n\n원문 목록 대조 {coverage['status']} · 전체 {coverage['total']}개 · "
+                    f"형식화 {coverage['formalizedRate']:.1%} · 제외 {coverage['excludedRate']:.1%}")
+        for key, label in (("uncoveredPages", "목록 없는 쪽"), ("missing", "누락"), ("unexpected", "목록 밖"), ("held", "보류"),
+                           ("duplicates", "중복"), ("problems", "위치와 귀속"), ("orphanRules", "고아 규칙")):
+            if coverage[key] and (key != "duplicates" or any(coverage[key].values())):
+                summary += f"\n\n{label} {literal(coverage[key])}"
     if findings:
         summary += "\n\n주요 발견 · " + " / ".join(dict.fromkeys(
             f"{d['code']} {d['impact']}" for d in findings))
@@ -37,6 +44,23 @@ def render(manifest, source, data, details, files):
         locations[uid] = (f"{uid} PDF {pages['start']}~{pages['end']}쪽 / 인쇄 {literal(u['printed'])} "
                           f"{literal(u['section'])} {literal(u['item'])} {literal(u['location'])}")
         rows.append(f"- {locations[uid]} · {literal(u['quote'])} → {literal(u['ruleIds'] or u['excludedReason'])}")
+    if coverage["status"] != "NOT_RUN":
+        rows.append("\n### 원문 위치와 규칙 역추적")
+        for row in coverage["inventory"]:
+            span = row["pages"]
+            line = (f"- {row['unitId']} · PDF {span['start']}~{span['end']}쪽 · 인쇄 {literal(row['printed'])} "
+                    f"· {literal(row['kind'])} {literal(row['location'])}")
+            if "cell" in row:
+                cell = row["cell"]
+                line += f" · {literal(cell['table'])} {cell['row']}행 {cell['column']}열"
+            if "parentId" in row:
+                line += f" · 귀속 {row['parentId']}"
+            if "holdReason" in row:
+                line += f" · 보류 {literal(row['holdReason'])}"
+            rows.append(line)
+        rows.append("\n### 규칙별 근거")
+        for rid, trace in sorted(coverage["rules"].items()):
+            rows.append(f"- {literal(trace['model'])} {literal(rid)} → {literal(trace['unitIds'])}")
     checks = []
     reviewed = set()
     questions = {q["questionId"]: q for q in source["checks"]}

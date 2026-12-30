@@ -1,7 +1,6 @@
 """Check P02 translation links. Run from the repository with python3 -m tools.source_map."""
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -11,13 +10,15 @@ else:
     from schema_support import Draft202012Validator
 
 if __package__:
-    from .egl import load
+    from .egl import load, unique_keys
+    from .source_audit import anchors, audit
 else:
-    from egl import load
+    from egl import load, unique_keys
+    from source_audit import anchors, audit
 
 
 def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
 
 
 def require(condition, message):
@@ -47,7 +48,7 @@ def read_translation(root):
     units = []
     for number, line in enumerate((root / "source-map.jsonl").read_text(encoding="utf-8").splitlines(), 1):
         try:
-            units.append(json.loads(line))
+            units.append(json.loads(line, object_pairs_hook=unique_keys))
         except ValueError as exc:
             raise ValueError(f"source-map.jsonl {number}행 {exc}") from exc
     facts = read_json(root / "facts.json")
@@ -80,7 +81,9 @@ def validate(units, facts, progress, models):
     sources = unique(units, "unitId")
     dictionary = unique(facts, "name")
     identifiers = unique(facts, "factId")
-    require(sources and sources.keys() == progress["units"].keys(), "진행표 문장 불일치")
+    planned = {row["unitId"] for row in progress.get("inventory", [])}
+    require(sources and sources.keys() <= progress["units"].keys()
+            and progress["units"].keys() - sources.keys() <= planned, "진행표 문장 불일치")
 
     links = {}
     definitions = set()
@@ -95,9 +98,9 @@ def validate(units, facts, progress, models):
         for rule in model["rules"]:
             rid = rule["id"]
             require(rid not in links, f"규칙 중복 {rid}")
-            anchors = set(re.findall(r"\bS[0-9]+\b", rule["source"], re.ASCII))
-            require(anchors and anchors <= sources.keys(), f"{rid} 출처 오류 {rule['source']}")
-            links[rid] = (interpretation, anchors)
+            refs = anchors(rule)
+            require(refs and refs <= sources.keys(), f"{rid} 출처 오류 {rule['source']}")
+            links[rid] = (interpretation, refs)
     require(len(editions) <= 1, "판본 혼합")
     require(dictionary.keys() == definitions, "EGL과 사실 사전 불일치")
 
@@ -128,14 +131,25 @@ def validate(units, facts, progress, models):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--audit", action="store_true", help="변환 전 원문 목록 대조")
     args = parser.parse_args(argv)
     try:
-        result = validate(*read_translation(args.directory))
-    except (ValueError, OSError) as error:
+        units, facts, progress, models = read_translation(args.directory)
+        if args.audit:
+            validate_schema(units, "unit")
+            validate_schema([progress], "progress")
+            result = audit(units, progress, models)
+            try:
+                validate(units, facts, progress, models)
+            except ValueError as error:
+                result.update(status="partial", linkError=str(error))
+        else:
+            result = validate(units, facts, progress, models)
+    except (ValueError, OSError, RecursionError) as error:
         print(error, file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0
+    return 3 if args.audit and result["status"] != "complete" else 0
 
 
 if __name__ == "__main__":

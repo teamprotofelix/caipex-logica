@@ -82,3 +82,29 @@ python3 -m unittest discover -s tests -p test_translation.py -v
 Attribution 시험은 위치, 인용, 정의와 양방향 근거를 대조한다. TranslationMeaning 시험은 [가상 판단표](../examples/translation/README.md)에 정한 의미를 별도로 평가한다.
 CLI는 임의 원문의 인용 정확성이나 누락 문장, 법적 의미를 판정할 수 없어 semanticReview를 NOT_RUN으로 출력한다.
 전체 페이지 배정과 재개 무결성은 후속 단계에서 다룬다.
+
+## 원문 목록 대조
+
+P09는 번역자가 PDF를 읽을 때 먼저 만든 **원문 목록**과 변환 후 대응표, 진행 상태, 실제 EGL을 대조한다. 기존 [가상 원문](../examples/translation/source.txt)과 [진행표](../examples/translation/progress.json)를 함께 연다. 다음 두 항목은 표와 각주의 연결 예다.
+
+~~~json
+[
+  {"unitId":"S03","pages":{"start":1,"end":1},"printed":"가1","location":"3행","kind":"판단표","cell":{"table":"표 1","row":1,"column":2},"parentId":"S02"},
+  {"unitId":"S05","pages":{"start":1,"end":1},"printed":"가1","location":"5행","kind":"각주","parentId":"S03"}
+]
+~~~
+
+1. 변환 전에 요청 범위의 모든 단위를 progress.json의 inventory 배열에 입력한다. 원문을 보며 목록을 별도 보존하고, 판독이 끝난 뒤 다시 대조한다. 원문 단위마다 고유 S번호, 물리 쪽 범위, 인쇄 쪽, 세부 위치, 유형을 기록한다. 인쇄 쪽을 알 수 없으면 사유를 명시한다. 빈 쪽도 확인한 경우 제외 근거를 둔다.
+2. 판단표·표행·표셀은 표 식별자와 1부터 시작하는 행·열을 cell에 기록한다. 같은 쪽·표·행·열은 한 번만 등록한다. 한 행 전체를 묶으면 기준 열을 정하고 location에 범위를 적는다. 표제나 상위 조항에 연결할 때 parentId를 사용한다. 단서·각주·예외·재예외의 귀속은 필수다. 일반 단위는 같은 쪽 안에서 location을 세분한다.
+3. 판독하지 못한 표나 인용 자료도 목록에 유지한다. holdReason에 사유를 쓰고 units에 blocked, partial 또는 pending을 기록한다. 해결 후 근거를 확인하고 보류 사유를 해제한다. 미판독 내용을 인용문으로 만들어 넣지 않는다.
+4. 아래 명령으로 검사한다. 종료값 0은 목록 대조 완료, 3은 부분 처리 또는 목록 없음(NOT_RUN), 2는 파일·형식 오류다. --audit 없이 실행하면 기존 연결 검사만 수행한다.
+
+~~~sh
+python3 tools/source_map.py examples/translation --audit
+~~~
+
+missing은 대응표에서 사라진 ID, unexpected는 목록 밖 ID, uncoveredPages는 목록이 덮지 않는 진행표 쪽 범위다. duplicates는 ID와 위치 중복, orphanRules는 원문과 양방향으로 연결되지 않은 규칙이다. rules에서 모델과 규칙별 단위 ID를 찾고 inventory에서 PDF 위치·귀속을 확인한다. problems 및 linkError도 해결한다.
+
+형식화율과 제외율의 분모는 목록의 고유 단위 수다. 분자는 각각 검증 가능한 규칙 연결 단위와 제외 근거가 있는 단위다. 보류·누락·중복·위치 오류와 잘못된 상위 단위의 영향은 별도 처리한다. 예제는 9/14, 4/14이며 S14는 보류다. 전부 제외해도 완료되지 않는다.
+
+목록 자체에 빠진 문장이나 잘못 적은 셀 위치, 원문 해석의 타당성은 PDF와 직접 대조해야 한다. 이 검사는 원문 PDF를 자동 판독하지 않는다. 구형 묶음은 목록이 없으므로 기존 처리 상태가 complete여도 목록 대조 결과는 미실시다.
