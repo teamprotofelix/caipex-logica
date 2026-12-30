@@ -20,6 +20,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P12 장문 통합 | feat/corpus-integration | [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12) 병합 완료 | main 검증·배포·공개 키트 확인 |
+| P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) | 자동 재시험 통과, 실사용 인수 보류. 최종 배포는 PR 본문 참조 |
 
 ## P01
 
@@ -154,3 +155,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 기준판 43b40a2의 176개 시험과 빌드가 통과했다. [보고서 첫 장](../REVIEW.md)에서 대표 진단과 원문·사건·같은 입력의 전후 판단·전문가 확인 상태를 연결했다. 기존 P05 묶음의 보고서 해시를 보존하고 실제 기준판 출력도 재생했다.
 - 자체 검토에서 첫 차이가 다른 사건인 경우와 미실행·진단 0건 구분, 비교 질문 부재, 도달 불가, 전문가 상태 변조를 확인했다. 신규 6개 포함 182개 시험과 빌드, 소켓 차단 키트, IR 일치 및 512건 비교가 통과했다.
 - [재시험 기록](../BENCHMARK.md)에 P08과 신규 표본 결과를 구분했다. 제3자의 직접 재생, 진단관 독립 표본과 실제 PDF를 사용한 경로별 대화 검증이 남아 있다. 다음 세션은 인수시험 절차에 따라 미실시 항목부터 확인한다. 정식판 판단은 보류한다.
+- [4088a60의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52782219042)가 성공했다. 최종 커밋과 main 배포, 공개 키트 재생 결과는 [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13)에 기록한다.
