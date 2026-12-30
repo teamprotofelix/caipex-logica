@@ -1,6 +1,6 @@
 # LOGICA v0.2 개발 기록
 
-[개발계획서](CODEX_RUNBOOK.md) · [산출물 계약](../OUTPUT_CONTRACT.md)
+[개발계획서](CODEX_RUNBOOK.md) · [후속 개발 계획](ROADMAP.md) · [산출물 계약](../OUTPUT_CONTRACT.md)
 
 재개 시 원격 main, 아래 브랜치의 PR 상태와 최신 커밋, Actions 결과를 대조한다.
 병합 전에는 해당 PR에서 수정하고 명시적 승인을 기다린다. 병합 후 main의 검증과
@@ -14,8 +14,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P04 코드 비교 | feat/semantic-diff | [PR #4](https://github.com/teamprotofelix/caipex-logica/pull/4) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P05 통합 실행 | feat/review-bundle | [PR #5](https://github.com/teamprotofelix/caipex-logica/pull/5) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P06 이어하기 | feat/corpus-resume | [PR #6](https://github.com/teamprotofelix/caipex-logica/pull/6) 병합 완료 | main 검증·Pages·공개 파일 일치 |
-| P07 배포 | feat/distribution | [PR #7](https://github.com/teamprotofelix/caipex-logica/pull/7) 검토 중 | 병합 승인 및 배포 검증 대기 |
-| P08 인수시험 | test/chatgpt-acceptance | 미착수 | 새 대화 실사용 미실시 |
+| P07 배포 | feat/distribution | [PR #7](https://github.com/teamprotofelix/caipex-logica/pull/7) 병합 완료 | main 검증·Pages·공개 파일 및 키트 재생 확인 |
+| P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
 
 ## P01
 
@@ -95,4 +95,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 기존 108개와 신규 5개, 총 113개 시험 및 빌드 통과. notice IR 구조 일치와 512건의 effect·basisOnly를 확인했다. 새 폴더에서 ZIP을 풀고 python3 -S tests/offline.py로 파일 해시, 가상 입력의 IR과 LOG-001 후보 한 건, 보고서 검증·재생·압축을 확인했다. 표준 라이브러리 검사는 동봉 스키마 범위로 제한된다.
 - 자체 리뷰에서 허용 목록에 보고서 경로가 잘못 추가될 위험을 줄이기 위해 경로 범위와 가상 예제 해시를 검사했다. 비공개 경로, 링크, PDF, 키 패턴, 변조와 추가 파일 거부를 시험했다. 본문에 포함된 민감정보는 수동 검토가 필요하다.
 - [f02deac의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52560345810)에서 원본 추출, 시험, 빌드, 커밋 대조와 압축 해제 후 검사가 통과했다. [최신 검사](https://github.com/teamprotofelix/caipex-logica/pull/7/checks)에서 승인 대상 커밋을 대조한다.
-- PR 배포는 생략됐다. 승인 후 main에서 갱신한 Pages Actions 실행과 공개 주소 다섯 곳의 HTTPS·본문·커밋·해시를 확인해야 한다. P08 새 ChatGPT 대화 인수시험은 아직 실행하지 않았다.
+- 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52560478701)이 통과한 db37fd7을 [2b5eee2](https://github.com/teamprotofelix/caipex-logica/commit/2b5eee2e832935b28c8588931ce591dc142271a8650ac3568a38f195cdc5f160)로 병합했다. [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52561563672)의 verify·deploy와 로컬 113개 시험 및 빌드가 성공했다.
+- https://logica.moip.ai.kr/ (13,168바이트), CHATGPT.md (9,989), LOGICA.txt (49,780), release.json (886), LOGICA-kit.zip (160,866)은 모두 HTTPS 200이며 병합본의 로컬 빌드와 바이트가 일치했다. 버전 0.2와 전체 커밋 ID, 공개 파일·키트 내부 해시를 대조했다. ZIP SHA-256은 `468297490168d46d5ca45dc25933f8708bd1394316a4c0b5c9d410393e9f78d4`이다.
+- 실제 다운로드한 ZIP을 새 폴더에서 풀어 python3 -S tests/offline.py로 가상 보고서를 재생했다. P07 당시 네트워크 차단 및 새 ChatGPT 대화는 미실시였다. 후속 구현은 [후속 개발 계획](ROADMAP.md)의 P08이며 P09 이후는 제안 단계다.
+
+## P08
+
+- 사용자 요청으로 기존 PR #8에 [인수시험](../ACCEPTANCE.md)과 [실측 기록](../BENCHMARK.md)을 통합했다. 113개 기존 시험과 CLI 5개·채점표 2개가 통과했다. 빌드와 새 디렉터리 A10의 소켓 차단 및 키트 실행을 확인했다.
+- 자체 리뷰에서 경로별 실적 혼합과 공란 합격을 막도록 중복·누락·증거 검사를 추가했다. 네트워크 차단은 별도 프로세스에서 확인한다.
+- URL 경로의 A12 첨부 누락만 실제 대화에서 관찰했다. 다음 세션은 시험용 PDF, 첨부 가능 환경, 진단관 독립 표본을 확보해 미실시 항목부터 검증한다. 후보판을 유지하며 정식 릴리스는 하지 않는다.
