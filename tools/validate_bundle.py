@@ -12,11 +12,13 @@ else:
     from schema_support import Draft202012Validator, FormatChecker
 
 if __package__:
-    from .review import completion
+    from .review import completion, version
+    from .translation_audit import inspect_translation
     from .egl import parse, unique_keys
     from .source_map import require, unique, validate as validate_links
 else:
-    from review import completion
+    from review import completion, version
+    from translation_audit import inspect_translation
     from egl import parse, unique_keys
     from source_map import require, unique, validate as validate_links
 
@@ -46,7 +48,7 @@ def snapshot(root, bundle=False):
     require(root.is_dir(), f"폴더 없음 {root}")
     data = {}
     seen = set()
-    allowed = INPUTS | (OUTPUTS if bundle else {"source.json"})
+    allowed = INPUTS | (OUTPUTS | {"translation-audit.json"} if bundle else {"source.json"})
 
     def walk(directory):
         for file in sorted(directory.iterdir()):
@@ -162,7 +164,14 @@ def validate(data):
     questions = unique(source["checks"], "questionId")
     runs = unique(result["run"]["checks"], "questionId")
     require(questions.keys() == runs.keys(), "검사 실행 목록 불일치")
-    require(manifest["status"] == completion(source, models, list(runs.values())), "처리 상태 불일치")
+    translation = None
+    if "translationChecks" in source["progress"]:
+        require(manifest["toolVersion"] == version(source), "번역 감사 버전 불일치")
+        translation = inspect_translation(source["sourceMap"], source["progress"], models)
+        require(data.get("translation-audit.json") == encode(translation), "번역 대조 재현 불일치")
+    else:
+        require("translation-audit.json" not in data, "번역 가정 없는 대조 결과")
+    require(manifest["status"] == completion(source, models, list(runs.values()), translation), "처리 상태 불일치")
     findings = unique(result["diagnostics"], "findingId")
     witnesses = unique(result["witnesses"], "witnessId")
     units = unique(source["sourceMap"], "unitId")

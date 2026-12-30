@@ -8,12 +8,14 @@ if __package__:
     from .egl_checks import target_key, parse_target, LIMIT, assignments
     from .source_map import require
     from .source_audit import audit
+    from .translation_audit import inspect_translation
 else:
     from compare import compare
     from egl import check, observations, truth, MODES
     from egl_checks import target_key, parse_target, LIMIT, assignments
     from source_map import require
     from source_audit import audit
+    from translation_audit import inspect_translation
 
 VERSION = "LOGICA 0.2 P05"
 ADVICE = {
@@ -78,10 +80,14 @@ def activation_digest(model, other):
 
 
 def version(source):
+    if "translationChecks" in source["progress"]:
+        return "LOGICA 0.2 P10"
     return "LOGICA 0.2 P09" if "inventory" in source["progress"] else VERSION
 
 
-def completion(source, models, runs):
+def completion(source, models, runs, translation=None):
+    if translation and translation["status"] != "complete":
+        return "partial"
     progress = source["progress"]
     if audit(source["sourceMap"], progress, models)["status"] == "partial":
         return "partial"
@@ -144,4 +150,8 @@ def analyze(source, models, run_id):
             runs[-1]["activationSha256"] = activation_digest(model, models[pair[1]] if pair else None)
     run = dict(runId=run_id, toolVersion=version(source), checks=runs)
     data = dict(run=run, diagnostics=diagnostics, witnesses=witnesses)
-    return data, details, completion(source, models, runs)
+    translation = None
+    if "translationChecks" in source["progress"]:
+        translation = inspect_translation(source["sourceMap"], source["progress"], models)
+        data["translation-audit"] = translation
+    return data, details, completion(source, models, runs, translation)

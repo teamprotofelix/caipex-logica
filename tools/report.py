@@ -33,6 +33,10 @@ def render(manifest, source, data, details, files, coverage):
                            ("duplicates", "중복"), ("problems", "위치와 귀속"), ("orphanRules", "고아 규칙")):
             if coverage[key] and (key != "duplicates" or any(coverage[key].values())):
                 summary += f"\n\n{label} {literal(coverage[key])}"
+    translation = data.get("translation-audit")
+    if translation:
+        summary += (f"\n\n번역 대조 {translation['status']} · 가정 {len(progress['translationChecks'])}개 · "
+                    f"별도 후보 {len(translation['candidates'])}건 · 미지정 규칙 {len(translation['unchecked'])}개")
     if findings:
         summary += "\n\n주요 발견 · " + " / ".join(dict.fromkeys(
             f"{d['code']} {d['impact']}" for d in findings))
@@ -101,6 +105,25 @@ def render(manifest, source, data, details, files, coverage):
                      + "\n\n".join(snippets[r] for r in d["ruleIds"]) + "\n\n"
                      + f"근거 {literal(d['evidenceIds']) if d['evidenceIds'] else '전체 허용 사건 열거'} "
                      + f"· 권고 {d['improvement']}")
+    if translation:
+        checks.append("### 번역 가정과 규칙별 가상 변이\n\n"
+                      "변이는 원문 결함으로 집계하지 않는다. 상세 근거는 translation-audit.json에 있다. "
+                      f"대조 미지정 {literal(translation['unchecked'])}")
+        for row in translation["checks"]:
+            checks.append(f"{literal(row['model'])} {literal(row['ruleId'])} · {literal(row['unitIds'])} · "
+                          f"{literal(row['rationale'])} · {row['status']}\n\n"
+                          + (literal(row["reason"]) if row["status"] == "UNKNOWN" else
+                             f"허용 {row['cases']}건 중 차이 {row['different']}건 · 변이 {literal(row['mutations'])}"))
+        for candidate in translation["candidates"]:
+            label = " / ".join(literal(candidate[k]) for k in ("model", "ruleId", "unitIds") if k in candidate)
+            text = f"### {candidate['code']} · 번역 검토 후보 · 전문가 미확인\n\n{label}"
+            if "witness" in candidate:
+                hit = candidate["witness"]
+                text += (f"\n\n입력 {literal(hit['input'])} · EGL {literal(hit['actual'] or '미발동')} "
+                         f"· 해석 가정 {literal(hit['expected'] or '미발동')}")
+            else:
+                text += " · " + literal(candidate["reason"])
+            items.append(text)
     evidence = []
     for w in data["witnesses"]:
         evidence.append(f"### {w['witnessId']} · {literal(w['questionId'])} · {literal(w['description'])}\n\n"

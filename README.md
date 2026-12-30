@@ -27,6 +27,10 @@ python3 -S tests/offline.py
 
 [원문 목록 대조](docs/TRANSLATION.md)를 따라 `python3 tools/source_map.py examples/translation --audit`를 실행합니다. 가상 원문 14개 중 9개가 규칙에 연결되고 4개가 제외됩니다. 나머지 1개는 참조 자료가 없어 보류되므로 종료값은 3입니다.
 
+## 해석과 EGL 비교
+
+`python3 tools/source_map.py examples/translation --translation`을 실행하면 같은 문장을 다르게 해석한 규칙 A8과 B8을 [독립 해석 가정](docs/TRANSLATION.md)과 비교합니다. B8은 허용 사건 1,024개 중 256개에서 가정과 결과가 다릅니다. 이 차이는 결합 순서를 확인할 후보입니다. 예제에는 미해결 참조도 있어 종료값은 3입니다.
+
 ## 처음 실행하는 예제
 
 Python 3.10 이상으로 저장소 루트에서 실행합니다. 기존 EGL 명령은 표준 라이브러리만 사용합니다. 아래 네 번째 명령은 개발 시험용 jsonschema를 설치합니다. 가상환경 사용을 권장합니다.

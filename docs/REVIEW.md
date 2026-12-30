@@ -60,3 +60,9 @@ pack은 재생을 통과한 파일만 ZIP 루트에 쓴다. 해시는 자체 일
 새 입력은 [원문 목록](TRANSLATION.md)을 먼저 작성한다. review 전에 `python3 tools/source_map.py 입력폴더 --audit`로 누락·중복·고아 규칙 목록을 확인한다. 원문 항목이 사라져도 남은 연결이 유효하면 review는 partial과 종료값 3을 반환한다. EGL·사전·질문의 참조가 끊긴 입력은 기존대로 거부하므로 먼저 복구한다.
 
 목록이 있으면 report.md에 목록 기준 형식화율·제외율, 위치와 귀속, 규칙별 근거가 표시된다. validate는 완료 상태를 재계산하고 replay는 보고서를 다시 만든다. 이때 도구 식별자는 LOGICA 0.2 P09다. 목록 없는 기존 P05 묶음의 재생 형식은 유지한다.
+
+## P10 번역 검토 결과
+
+[번역 검토](TRANSLATION.md) 가정을 포함한 입력은 `python3 tools/source_map.py 입력폴더 --translation`으로 먼저 점검한다. 종료값 0은 지정한 대조 완료, 3은 부분 처리, 2는 형식·참조 오류다. 원문 연결 오류는 가능한 후보와 함께 linkError로 표시될 수 있다. 끊어진 참조는 review 전에 복구한다.
+
+progress.json에 translationChecks가 있으면 LOGICA 0.2 P10으로 review를 실행하고 translation-audit.json에 규칙별 가정과 실제 출력 차이를 저장한다. report.md는 번역 후보를 checks.json의 진단 수와 분리한다. validate는 대조 결과를 다시 계산하고 replay는 보고서까지 재생한다. pack은 검증된 번역 대조 결과도 포함한다. 원문 미확인이나 열거 불가가 남으면 partial이다. 지정된 비교에 후보가 있다는 사실만으로 처리가 중단되지는 않는다. 기존 입력에는 새 파일이 필요 없다.
