@@ -39,6 +39,19 @@ def check():
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:
         out = Path(folder).resolve().relative_to(Path.cwd()) / "example"
+        d = Path("tests/fixtures/resume")
+        cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", d / "plan.json", "--audit"]
+        first = execute(*cmd, "--batch", d / "B003.json", "--out", out.parent / "cut", expected=3)
+        resumed = execute(*cmd, "--resume", out.parent / "cut", "--batch", d / "B001.json",
+                          "--batch", d / "B002.json", "--out", out.parent / "after", expected=3)
+        execute(*cmd, "--batch", d / "B001.json", "--batch", d / "B002.json", "--batch", d / "B003.json",
+                "--out", out.parent / "once", expected=3)
+        if (first["integrity"] != resumed["previousIntegrity"] or first["enumeratedBatches"]
+                or resumed["enumeratedBatches"] != ["B001", "B003"]
+                or resumed["withoutEnumeration"] != ["B002"] or resumed["wholeDocument"] != "NOT_RUN"
+                or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]
+                or (out.parent / "after").read_bytes() != (out.parent / "once").read_bytes()):
+            raise ValueError("장 간 재검사 또는 중단 복구 오류")
         execute("tools/logica.py", "review", "--input", fixture, "--out", out)
         for cmd in ("validate", "replay"):
             execute("tools/logica.py", cmd, "--bundle", out)

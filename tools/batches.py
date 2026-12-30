@@ -5,13 +5,14 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 
 if __package__:
+    from .corpus import anchors as rule_anchors, audit
     from .schema_support import Draft202012Validator
 else:
+    from corpus import anchors as rule_anchors, audit
     from schema_support import Draft202012Validator
 
 if __package__:
@@ -159,8 +160,7 @@ def integrate(plan, entries):
     units, facts, rules, constraints, examples, problems = collect(entries)
     linked = set()
     for bid, line in rules:
-        source = line.rsplit("|", 1)[-1]
-        anchors = set(re.findall(r"\bS[0-9]+\b", source, re.ASCII))
+        anchors = rule_anchors(line)
         require(anchors and any(uid in units and units[uid][0] == bid for uid in anchors),
                 f"{bid} 소유 문장 근거 필요")
         for uid in sorted(anchors - units.keys()):
@@ -185,7 +185,7 @@ def integrate(plan, entries):
     try:
         model = parse(egl)
     except ValueError as error:
-        if "COM-004" not in str(error):
+        if "COM-004" not in str(error) and "필요 요건 사실 미선언" not in str(error):
             raise
         problems.append(f"사전 보완 필요 {error}")
         return info, total, len(linked), 0
@@ -277,6 +277,7 @@ def main(argv=None):
     parser.add_argument("--plan", help="custom plan, required unless the KR7 digest matches")
     parser.add_argument("--dictionary-version", help="KR7 only")
     parser.add_argument("--interpretation", help="KR7 only")
+    parser.add_argument("--audit", action="store_true", help="print recovery and impact evidence")
     parser.add_argument("--resume")
     parser.add_argument("--batch", action="append", default=[])
     parser.add_argument("--out", required=True)
@@ -292,6 +293,7 @@ def main(argv=None):
         previous = read(args.resume) if args.resume is not None else None
         require(args.resume is None or previous is not None, "빈 진행표")
         state = advance(plan, digest, [read(file) for file in args.batch], previous)
+        report = audit(previous, state) if args.audit else None
         dest = checked_path(args.out)
         require(not dest.exists(), "새 진행표 경로 필요")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -303,7 +305,7 @@ def main(argv=None):
         finally:
             staging.unlink()
         info = state["integration"]
-        print(json.dumps(dict(next=state["next"], reopened=state["reopened"],
+        print(json.dumps(report or dict(next=state["next"], reopened=state["reopened"],
                               scope=info["scope"], status=info["status"], wholeDocument=info["wholeDocument"],
                               pendingBatches=info.get("pendingBatches", []), problems=info["problems"]),
                          ensure_ascii=False))
