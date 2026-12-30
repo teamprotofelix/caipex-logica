@@ -17,7 +17,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P07 배포 | feat/distribution | [PR #7](https://github.com/teamprotofelix/caipex-logica/pull/7) 병합 완료 | main 검증·Pages·공개 파일 및 키트 재생 확인 |
 | P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) 병합 완료 | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
 | P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) 병합 완료 | main 검증·배포·공개 키트 확인 |
-| P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) | 구현·시험 통과, 최종 배포 결과는 PR 본문 참조 |
+| P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
+| P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) | 독립 탐색 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -127,3 +128,13 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 근거 보류와 양쪽 미발동이 정상 일치로 처리되지 않도록 확인했다. 예상 규칙 누락 시 부분 처리와 재생을 시험했고 대조 결과를 변조해 해시를 다시 계산해도 검증에서 거부했다. 시점은 입력한 이진 조건으로만 비교한다.
 - 신규 16개를 포함해 로컬 151개 시험, 빌드, 소켓 차단 키트, notice IR 구조 일치와 512개 사건 비교를 확인했다. TRN-001~004, COM-002, SEM-006은 후보로만 집계한다. 현재 자동 3, 후보 10, 수동 40, 미지원 6이다. 실제 PDF의 의미와 법적 타당성은 미검증이다.
 - [0c78922의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52698103689)이 통과했다. [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10)에서 최종 커밋, main 배포와 공개 키트의 비교 결과를 확인한다.
+- 사용자 승인 후 [최종 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52698225474)이 통과한 b6aa3ba를 88fece2로 병합했다. [main 검증과 배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52698300839) 및 로컬 151개 시험이 성공했다. 공개 파일 5개가 HTTPS 200이며 로컬과 일치했다. 실제 ZIP에서 소켓 차단 재생과 번역 검토 JSON 일치를 확인했다. 해시는 [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10)에 기록했다.
+
+## P11
+
+- 기준판 88fece2에서 151개 시험과 빌드 통과. 기본 전수검사는 15개 이상 사실에서 UNKNOWN이다. [독립 탐색](../EGL.md)을 선택한 단일 모델 질문에서만 탐색 범위를 계산한다.
+- 관찰 규칙의 조건·예외와 판단 의무를 제약 연결 단위로 확장한다. 별도 배경의 모순 및 관찰 밖 규칙의 도달성도 확인한다. 보고서와 run.json에서 실제 부분 할당과 전체 환산 수를 구분한다.
+- 소형 모델 60개에서 기존 전수검사와 일치했다. [20개 사실 예제](../../examples/scaling/independent.egl)는 부분 할당 52건으로 전체 1,048,576개 중 허용 589,824건, 판단 의무 196,608건을 계산했다. 별도 진리표로 모든 조합을 대조했다. 공백 147,456건과 충돌 49,152건의 첫 반례를 각각 전체 모델에서 재생했다.
+- 자체 검토에서 다른 규칙이 여러 집합을 가로지르는 경우와 보이지 않는 제약 모순, 반례 재생 실패, 해시를 갱신한 계수 변조를 시험했다. 기존 최상위 예제의 기본 전수검사 전제와 맞지 않는 대형 예제는 별도 폴더에 두고 전용 시험과 키트 시험에 등록했다.
+- 신규 14개 포함 로컬 165개 시험과 빌드, 소켓 차단 키트, notice IR 및 512개 사건 비교가 통과했다. 결합 범위 14개, 전체 사실 256개, 추정 작업량 2,000,000의 한도를 적용한다. 한도 초과는 UNKNOWN이며 전후 비교·번역 대조·전권 통합 검사의 탐색 범위는 그대로다. 실제 전권 처리는 미검증이다.
+- [94a3568의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52700086983)이 성공했다. [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11)에서 최종 커밋과 배포된 독립 탐색 결과를 확인한다.

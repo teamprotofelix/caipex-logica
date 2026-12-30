@@ -375,6 +375,11 @@
     "question": {
       "type": "object",
       "properties": {
+        "strategy": {
+          "enum": [
+            "independent"
+          ]
+        },
         "questionId": {
           "type": "string",
           "pattern": "\\S"
@@ -1025,6 +1030,82 @@
     "execution": {
       "type": "object",
       "properties": {
+        "domain": {
+          "type": "object",
+          "properties": {
+            "totalFacts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "questionFacts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "questionRules": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "visited": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "facts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "uniqueItems": true
+                  },
+                  "allowed": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "facts",
+                  "allowed"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "replayed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "multiplier": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "localAllowed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "traceSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "totalFacts",
+            "questionFacts",
+            "questionRules",
+            "visited",
+            "components",
+            "replayed"
+          ],
+          "additionalProperties": false
+        },
         "questionId": {
           "type": "string",
           "pattern": "\\S"

@@ -104,7 +104,7 @@ def check(m, other=None, target=None, *, question=None):
             raise ValueError("공통 사실 정의와 제약을 먼저 정렬하세요")
     if target is not None and not any(target == target_key(r) for r in model["rules"]):
         raise ValueError("판단 대상 오류")
-    required = None
+    required = modes = None
     targets = None
     pairs = []
     if question is not None:
@@ -113,12 +113,25 @@ def check(m, other=None, target=None, *, question=None):
         if question["requiredWhen"] is not None:
             required = parse_expr(question["requiredWhen"], model["facts"])
             modes = question["allowedModes"]
+        if "strategy" in question and question["strategy"] != "independent":
+            raise ValueError("미지원 탐색 방식")
+        if question.get("strategy") == "independent":
+            if other is not None or target is not None or question.get("compare") is not None:
+                raise ValueError("독립 탐색은 단일 모델 질문만 지원")
+            if __package__:
+                from .domain_scaling import solve
+            else:
+                from domain_scaling import solve
+            return solve(model, targets, pairs, required, modes)
     if len(model["facts"]) > LIMIT:
         return unknown("14개 사실 한도")
+    return scan(model, other, target, targets, pairs, required, modes, assignments(model))
 
+
+def scan(model, other, target, targets, pairs, required, modes, cases):
     possible, fired, hits = set(), set(), {}
     count = required_count = 0
-    for case in assignments(model):
+    for case in cases:
         count += 1
         outputs = observations(model, case)
         possible.update(r["id"] for r in model["rules"] if truth(r["when"], case))

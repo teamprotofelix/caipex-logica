@@ -14,12 +14,12 @@ else:
 if __package__:
     from .review import completion, version
     from .translation_audit import inspect_translation
-    from .egl import parse, unique_keys
+    from .egl import check, parse, unique_keys
     from .source_map import require, unique, validate as validate_links
 else:
     from review import completion, version
     from translation_audit import inspect_translation
-    from egl import parse, unique_keys
+    from egl import check, parse, unique_keys
     from source_map import require, unique, validate as validate_links
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -123,6 +123,7 @@ def inputs(data):
         require(key in models and q["interpretationId"] == key.split("/")[0], "질문 모델 불일치")
         require(set(q["unitIds"] + q["constraintUnitIds"]) <= ids.keys(), "질문 원문 불일치")
         if q["compare"]:
+            require("strategy" not in q, "독립 탐색은 단일 모델 질문만 지원")
             left, right = q["compare"]
             require(left == key and right in models and left != right, "비교 모델 불일치")
             require(q["requiredWhen"] is None and not q.get("expectedCases") and not q["exclusive"],
@@ -177,6 +178,19 @@ def validate(data):
     units = unique(source["sourceMap"], "unitId")
     report = data["report.md"].decode("utf-8")
     for key, run in runs.items():
+        question = questions[key]
+        if question.get("strategy") == "independent":
+            model = models[question["model"]]
+            expected = check(model, question=question)
+            total = 2 ** len(model["facts"]) if "cases" in expected else 0
+            require(manifest["toolVersion"] == version(source)
+                    and run.get("domain") == expected.get("domain")
+                    and run["status"] == expected["status"]
+                    and run["stopReason"] == expected.get("reason")
+                    and run["attempted"] == total and run["allowed"] == expected.get("cases", 0)
+                    and "activationSha256" not in run, "독립 탐색 재현 불일치")
+        else:
+            require("domain" not in run, "독립 탐색 질문 없음")
         count = sum(d["questionId"] == key for d in findings.values())
         require(run["allowed"] + run["excluded"] == run["attempted"], "사건 수 불일치")
         require(run["findingCount"] == (count if run["status"] == "ENUMERATED" else None),

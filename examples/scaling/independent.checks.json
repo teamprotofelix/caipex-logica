@@ -1,0 +1,26 @@
+[
+  {
+    "questionId": "Q1",
+    "model": "independent",
+    "strategy": "independent",
+    "requiredWhen": "D",
+    "allowedModes": [
+      "의무"
+    ],
+    "observe": [
+      "건/담당자/기록"
+    ],
+    "exclusive": [],
+    "compare": null,
+    "interpretationId": "A",
+    "unitIds": [
+      "S03",
+      "S04"
+    ],
+    "constraintUnitIds": [
+      "S01",
+      "S02"
+    ],
+    "rationale": "가상 기록 대상에서 의무 공백과 금지 충돌을 확인한다."
+  }
+]

@@ -80,6 +80,8 @@ def activation_digest(model, other):
 
 
 def version(source):
+    if any(q.get("strategy") == "independent" for q in source["checks"]):
+        return "LOGICA 0.2 P11"
     if "translationChecks" in source["progress"]:
         return "LOGICA 0.2 P10"
     return "LOGICA 0.2 P09" if "inventory" in source["progress"] else VERSION
@@ -146,7 +148,11 @@ def analyze(source, models, run_id):
                          excluded=attempted-allowed, limits=[f"이진 사실 {LIMIT}개 한도"],
                          stopReason=result.get("reason"), manual=False,
                          findingCount=len(diagnostics)-start if ok else None))
-        if ok:
+        if q.get("strategy") == "independent":
+            runs[-1]["limits"] = [f"독립 탐색 단위당 이진 사실 {LIMIT}개 한도"]
+            if "domain" in result:
+                runs[-1]["domain"] = result["domain"]
+        elif ok:
             runs[-1]["activationSha256"] = activation_digest(model, models[pair[1]] if pair else None)
     run = dict(runId=run_id, toolVersion=version(source), checks=runs)
     data = dict(run=run, diagnostics=diagnostics, witnesses=witnesses)

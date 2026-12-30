@@ -29,6 +29,12 @@ def check():
             [("A1", 0), ("A8", 0), ("B8", 256)]
             or [c["code"] for c in translation["candidates"]] != ["TRN-003"]):
         raise ValueError("번역 대조 결과 오류")
+    scaled = execute("tools/egl.py", "examples/scaling/independent.egl",
+                     "--checks", "examples/scaling/independent.checks.json")["questions"]["Q1"]
+    if (scaled["status"] != "ENUMERATED" or scaled["cases"] != 589824
+            or scaled["domain"]["visited"] != 52 or scaled["domain"]["replayed"] != 2
+            or any(len(hit["input"]) != 20 for hit in scaled["firstWitness"].values())):
+        raise ValueError("독립 탐색 결과 오류")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:
