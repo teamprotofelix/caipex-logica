@@ -9,13 +9,13 @@ import uuid
 if __package__:
     from .source_audit import audit
     from .report import render
-    from .review import analyze, version
+    from .review import analyze, VERSION, legacy_version
     from .validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
                                   encode, decode, hashes, require, validate_manifest)
 else:
     from source_audit import audit
     from report import render
-    from review import analyze, version
+    from review import analyze, VERSION, legacy_version
     from validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
                                  encode, decode, hashes, require, validate_manifest)
 
@@ -46,7 +46,7 @@ def metadata(files, source, models):
     manifest = dict(formatVersion="0.2", runId=uuid.uuid4().hex, sourceId=progress["sourceId"],
                     originalName=progress["sourceId"], sha256=None, hashReason="원본 파일 미제공",
                     edition=next(iter(models.values()))["edition"], revised=None, effective=None,
-                    pageCount=last, requested=dict(start=first, end=last), toolVersion=version(source),
+                    pageCount=last, requested=dict(start=first, end=last), toolVersion=VERSION,
                     commit=commit, irOrigin="parser", missing={})
     manifest.update(info)
     if info.get("sha256") and "hashReason" not in info:
@@ -58,7 +58,7 @@ def metadata(files, source, models):
 
 
 def generate(files, source, models, manifest):
-    result, details, status = analyze(source, models, manifest["runId"])
+    result, details, status = analyze(source, models, manifest["runId"], manifest["toolVersion"])
     output = {k: v for k, v in files.items() if k != "source.json"}
     for key, model in models.items():
         output[f"ir/{key}.json"] = encode(model)
@@ -67,7 +67,7 @@ def generate(files, source, models, manifest):
         output[key + (".jsonl" if is_lines else ".json")] = encode(value, is_lines)
     manifest = dict(manifest, status=status)
     coverage = audit(source["sourceMap"], source["progress"], models)
-    output["report.md"] = render(manifest, source, result, details, output, coverage).encode("utf-8")
+    output["report.md"] = render(manifest, source, result, details, output, coverage, models).encode("utf-8")
     manifest["files"] = hashes(output)
     output["manifest.json"] = encode(manifest)
     return output
@@ -93,7 +93,7 @@ def verify(root, replay):
     data = snapshot(root, bundle=True)
     manifest, source, models = validate(data)
     if replay:
-        require(manifest["toolVersion"] == version(source), "도구 버전 불일치")
+        require(manifest["toolVersion"] in (VERSION, legacy_version(source)), "도구 버전 불일치")
         expected = generate(data, source, models, manifest)
         for key in ("run.json", "diagnostics.json", "witnesses.jsonl", "report.md", "manifest.json"):
             require(expected[key] == data[key], f"재생 불일치 {key}")

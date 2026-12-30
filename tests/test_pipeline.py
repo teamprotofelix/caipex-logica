@@ -78,6 +78,59 @@ class Pipeline(unittest.TestCase):
             for name in archive.namelist():
                 self.assertEqual(archive.read(name), expected[name])
 
+    def front(self):
+        return (self.out / "report.md").read_text(encoding="utf8").split("## 원문 대응")[0]
+
+    def test_summary_uses_finding_input_not_first_difference(self):
+        file = self.src / "models/B/main.egl"
+        file.write_text(file.read_text().replace("접수 | 철회", "철회 | 접수"))
+        self.review()
+        w, delta = map(json.loads, (self.out / "witnesses.jsonl").read_text().splitlines())
+        self.assertNotEqual(w["input"], delta["input"])
+        front = self.front()
+        for label in ("D1 · LOG-001", "S02 PDF", "접수 후 철회된 사건", "W1", "UNCONFIRMED",
+                      '같은 사건의 비교 후 `B/main` · `{"사건/담당자/기록/금지": ["B2"]}`',
+                      "python3 tools/logica.py replay --bundle private/result"):
+            self.assertIn(label, front)
+        self.bundle("replay")
+
+    def test_zero_with_alternative_reading(self):
+        self.src = FIXTURE.parent / "alert"
+        self.review()
+        self.assertEqual(load(self.out / "diagnostics.json"), [])
+        front = self.front()
+        for label in ("진단 0건", "S07 PDF 7", "허용", "의무", "긴급", "결함으로 집계하지 않는다"):
+            self.assertIn(label, front)
+        self.bundle("replay")
+
+    def test_no_case_for_unreachable(self):
+        file = self.src / "models/A/main.egl"
+        file.write_text(file.read_text().replace("접수 | -", "ALL(접수,NOT(접수)) | -"))
+        self.review()
+        self.assertIn("도달 불가", self.front())
+        self.assertNotIn("가상 사건 W", self.front())
+
+    def test_partial_without_comparison(self):
+        self.question()
+        self.review(3)
+        self.assertIn("**partial**", self.front())
+        self.assertIn("비교 후 판단 미확인", self.front())
+
+    def test_altered_summary_cannot_replay(self):
+        self.review()
+        file = self.out / "report.md"
+        file.write_text(file.read_text().replace("UNCONFIRMED", "CONFIRMED"))
+        self.rehash()
+        self.assertIn("report.md", self.bundle("replay", 2)["reason"])
+
+    def test_legacy_report_replay(self):
+        with patch("tools.logica.VERSION", "LOGICA 0.2 P05"):
+            self.review()
+        manifest = load(self.out / "manifest.json")
+        self.assertEqual(manifest["files"]["report.md"],
+                         "44d6998a51eb848ee1964ef89f815495842ea834c85615e701b16ee6242864d1")
+        self.bundle("replay")
+
     def test_normal_zero(self):
         file = self.src / "models/A/main.egl"
         file.write_text(file.read_text().replace("접수 | -", "접수 | 철회"))
@@ -122,6 +175,8 @@ class Pipeline(unittest.TestCase):
         run, = load(self.out / "run.json")["checks"]
         self.assertEqual(run["status"], "UNKNOWN")
         self.assertIsNone(run["findingCount"])
+        self.assertIn("진단 건수 미확인", self.front())
+        self.assertNotIn("진단 0건", self.front())
         self.assertIn("비어", run["stopReason"])
         self.bundle("replay", 3)
 

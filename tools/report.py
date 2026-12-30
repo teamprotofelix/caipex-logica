@@ -3,6 +3,13 @@ import json
 from pathlib import Path
 from string import Template
 
+if __package__:
+    from .egl_eval import observations
+    from .review import VERSION
+else:
+    from egl_eval import observations
+    from review import VERSION
+
 TEMPLATE = Path(__file__).resolve().parents[1] / "templates/report.md"
 
 
@@ -12,18 +19,81 @@ def literal(value):
     return "`" + " ".join(value.replace("`", "ˋ").splitlines()) + "`"
 
 
-def render(manifest, source, data, details, files, coverage):
+def overview(source, data, models, locations):
+    """Select a representative diagnosis, never pair unrelated first witnesses."""
+    questions = {q["questionId"]: q for q in source["checks"]}
+    runs = {r["questionId"]: r for r in data["run"]["checks"]}
+    findings = data["diagnostics"]
+    witnesses = {w["witnessId"]: w for w in data["witnesses"]}
+    units = {u["unitId"]: u for u in source["sourceMap"]}
+    lines = ["## 우선 검토할 근거"]
+    def cite(ids):
+        for uid in ids[:2]:
+            lines.append(f"- {locations[uid]} · {literal(units[uid]['quote'])}")
+
+    if findings:
+        d = min(findings, key=lambda row: (row["severity"] != "high", not row["evidenceIds"]))
+        q = questions[d["questionId"]]
+        lines.append(f"**{d['findingId']} · {d['code']}** · {d['impact']} · {d['verification']} "
+                     f"· 전문가 {d['expertStatus']}\n\n"
+                     f"질문 {literal(q['questionId'])} · {literal(q['rationale'])} · 규칙 {literal(d['ruleIds'])}")
+        anchors = sorted(d["unitIds"], key=lambda uid: not set(d["ruleIds"]).intersection(units[uid]["ruleIds"]))
+        cite(anchors)
+        if len(anchors) > 2:
+            lines.append(f"나머지 근거 {len(anchors)-2}개는 아래 발견과 개선안에서 확인한다.")
+        if d["evidenceIds"]:
+            w = witnesses[d["evidenceIds"][0]]
+            lines.append(f"가상 사건 {w['witnessId']} · 입력 {literal(w['input'])} · 발동 {literal(w['active'])}")
+            lines.append(f"비교 전 {literal(q['model'])} · {literal(w['before'])}")
+            pairs = [p for p in questions.values() if p["compare"] and p["model"] == q["model"]
+                     and runs[p["questionId"]]["status"] == "ENUMERATED"]
+            for pair in pairs:
+                other = pair["compare"][1]
+                after = observations(models[other], w["input"])
+                lines.append(f"같은 사건의 비교 후 {literal(other)} · {literal(after)} "
+                             f"· {literal(pair['questionId'])} {literal(pair['rationale'])}")
+            if not pairs:
+                lines.append("같은 사건의 비교 후 판단 미확인. 열거를 마친 비교 쌍이 없다.")
+        else:
+            lines.append("전체 허용 사건에서 확인한 도달 불가 결과다. 개별 반례와 전후 판단은 해당 없다.")
+        lines.append(f"검토 제안 · {d['improvement']}")
+    else:
+        if not runs or any(r["status"] != "ENUMERATED" for r in runs.values()):
+            lines.append("미실행·보류 범위의 결함 유무는 알 수 없다.")
+        else:
+            lines.append("열거한 질문에서 진단이 발견되지 않았다. 원문 해석은 별도로 확인한다.")
+        for w in witnesses.values():
+            if w["after"] is not None:
+                pair = questions[w["questionId"]]
+                cite(pair["unitIds"])
+                lines.append(f"해석 비교 {literal(pair['compare'])} · 가상 사건 {w['witnessId']} "
+                             f"· 입력 {literal(w['input'])} · 비교 전 {literal(w['before'])} "
+                             f"· 비교 후 {literal(w['after'])}. 차이 자체는 결함으로 집계하지 않는다.")
+                break
+    for run in runs.values():
+        if run["status"] != "ENUMERATED":
+            lines.append(f"미확인 {literal(run['questionId'])} · {literal(run['stopReason'])}")
+    lines.append("출력의 빈 객체는 미발동을 뜻한다. 법적 판단과 수정안 채택은 전문가 확인이 필요하다.")
+    lines.append("키트 루트의 private/result에 분석 묶음을 풀고 전체 근거를 재생한다.\n\n"
+                 "```sh\npython3 tools/logica.py replay --bundle private/result\n```")
+    return "\n\n".join(lines)
+
+
+def render(manifest, source, data, details, files, coverage, models):
     progress = source["progress"]
     units = source["sourceMap"]
     runs = data["run"]["checks"]
     findings = data["diagnostics"]
     unknown = sum(r["status"] != "ENUMERATED" for r in runs)
     requested = manifest["requested"]
+    count_label = f"기록한 진단 {len(findings)}건."
+    if manifest["toolVersion"] == VERSION and not findings and len(runs) == unknown:
+        count_label = "진단 건수 미확인."
     summary = (f"**{manifest['status']}** · {literal(manifest['edition'])} · 시행일 {manifest['effective'] or '미확인'}"
                f" · 요청 {requested['start']}~{requested['end']}쪽\n\n"
                f"원문 {len(units)}개 중 규칙 연결 {sum(bool(u['ruleIds']) for u in units)}개. "
                f"질문 {len(runs)}개 중 열거 완료 {len(runs)-unknown}개, 미확인 {unknown}개. "
-               f"기록한 진단 {len(findings)}건. 전문가 확인은 미실시.\n\n"
+               f"{count_label} 전문가 확인은 미실시.\n\n"
                f"완료 구간 {literal(progress['done'])} · 부분 {literal(progress['partial'])} · "
                f"보류 {literal(progress['blocked'])} · 미처리 {literal(progress['pending'])}")
     if coverage["status"] != "NOT_RUN":
@@ -48,6 +118,8 @@ def render(manifest, source, data, details, files, coverage):
         locations[uid] = (f"{uid} PDF {pages['start']}~{pages['end']}쪽 / 인쇄 {literal(u['printed'])} "
                           f"{literal(u['section'])} {literal(u['item'])} {literal(u['location'])}")
         rows.append(f"- {locations[uid]} · {literal(u['quote'])} → {literal(u['ruleIds'] or u['excludedReason'])}")
+    if manifest["toolVersion"] == VERSION:
+        summary += "\n\n" + overview(source, data, models, locations)
     if coverage["status"] != "NOT_RUN":
         rows.append("\n### 원문 위치와 규칙 역추적")
         for row in coverage["inventory"]:

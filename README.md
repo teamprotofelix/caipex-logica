@@ -84,3 +84,5 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 ### 장문 검토를 이어갈 때
 
 [구간별 실습](docs/BATCHING.md)에서 `python3 tools/batches.py`에 `--audit`를 붙이면 장 간 참조, 용어 변경에 따른 재검토 후보와 실제로 검사한 구간을 JSON으로 받습니다. 진행표와 복구 기록은 비공개로 보관하세요.
+
+[진단보고서 첫 장과 재생 안내](docs/REVIEW.md)에서 같은 사건의 원안과 수정 가설을 비교할 수 있습니다. [가상 비상 통보 예제](tests/fixtures/review/alert/source-map.jsonl)는 허용과 의무의 차이를 보여 줍니다.

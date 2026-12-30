@@ -1,0 +1,20 @@
+{
+  "sourceId": "ALERT",
+  "done": [
+    {
+      "start": 7,
+      "end": 7
+    }
+  ],
+  "partial": [],
+  "blocked": [],
+  "pending": [],
+  "units": {
+    "S07": "done"
+  },
+  "previous": null,
+  "following": null,
+  "unresolved": [],
+  "next": null,
+  "dictionaryVersion": "1"
+}

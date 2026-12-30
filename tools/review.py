@@ -17,7 +17,7 @@ else:
     from source_audit import audit
     from translation_audit import inspect_translation
 
-VERSION = "LOGICA 0.2 P05"
+VERSION = "LOGICA 0.2 P13"
 ADVICE = {
     "LOG-001": ("상반된 조치가 동시에 발동할 수 있음", "같은 주체·시점인지 확인하고 단서의 적용 대상을 명시한다."),
     "LOG-002": ("배경 제약에서 원조건을 만족할 수 없음", "제약의 독립 근거와 조건의 부정 범위를 확인한다."),
@@ -79,12 +79,12 @@ def activation_digest(model, other):
     return digest.hexdigest()
 
 
-def version(source):
+def legacy_version(source):
     if any(q.get("strategy") == "independent" for q in source["checks"]):
         return "LOGICA 0.2 P11"
     if "translationChecks" in source["progress"]:
         return "LOGICA 0.2 P10"
-    return "LOGICA 0.2 P09" if "inventory" in source["progress"] else VERSION
+    return "LOGICA 0.2 P09" if "inventory" in source["progress"] else "LOGICA 0.2 P05"
 
 
 def completion(source, models, runs, translation=None):
@@ -102,7 +102,7 @@ def completion(source, models, runs, translation=None):
     return "complete"
 
 
-def analyze(source, models, run_id):
+def analyze(source, models, run_id, tool_version=VERSION):
     runs, diagnostics, witnesses, details = [], [], [], {}
     for q in source["checks"]:
         qid = q["questionId"]
@@ -154,7 +154,7 @@ def analyze(source, models, run_id):
                 runs[-1]["domain"] = result["domain"]
         elif ok:
             runs[-1]["activationSha256"] = activation_digest(model, models[pair[1]] if pair else None)
-    run = dict(runId=run_id, toolVersion=version(source), checks=runs)
+    run = dict(runId=run_id, toolVersion=tool_version, checks=runs)
     data = dict(run=run, diagnostics=diagnostics, witnesses=witnesses)
     translation = None
     if "translationChecks" in source["progress"]:
