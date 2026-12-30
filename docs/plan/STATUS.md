@@ -18,7 +18,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) 병합 완료 | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
 | P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
-| P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) | 독립 탐색 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) 병합 완료 | main 검증·배포·공개 키트 확인 |
 
 ## P01
 
@@ -138,3 +138,10 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 다른 규칙이 여러 집합을 가로지르는 경우와 보이지 않는 제약 모순, 반례 재생 실패, 해시를 갱신한 계수 변조를 시험했다. 기존 최상위 예제의 기본 전수검사 전제와 맞지 않는 대형 예제는 별도 폴더에 두고 전용 시험과 키트 시험에 등록했다.
 - 신규 14개 포함 로컬 165개 시험과 빌드, 소켓 차단 키트, notice IR 및 512개 사건 비교가 통과했다. 결합 범위 14개, 전체 사실 256개, 추정 작업량 2,000,000의 한도를 적용한다. 한도 초과는 UNKNOWN이며 전후 비교·번역 대조·전권 통합 검사의 탐색 범위는 그대로다. 실제 전권 처리는 미검증이다.
 - [94a3568의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52700086983)이 성공했다. [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11)에서 최종 커밋과 배포된 독립 탐색 결과를 확인한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52700172541)와 [57e670b의 main 검사와 배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52700245475)가 성공했다. 공개 파일 5개와 로컬 빌드가 일치했고 공개 ZIP(81e561957e5bc41040b9792e15a862c4f4cb88a1430d88d15ac47c2475d6900a)의 소켓 차단 시험과 20개 사실 예제 대조도 통과했다.
+
+## P12
+
+- 원격 main 57e670b에서 기존 165개 시험과 빌드, 키트 검사가 통과했다. [구간별 실습](../BATCHING.md)에 기존 진행표를 유지하는 --audit 실행과 복구 절차를 추가했다.
+- 가상 112쪽 112구간에서 B001을 나중에 입력해 일괄 실행과 같은 진행표를 얻고 B112와 충돌을 확인했다. 용어 정의 변경은 B001·B002·B111·B112까지 전파됐다. 자체 검토에서 전역 제약 용어 변경과 종전 규칙의 반대편 영향, 미선언 필요 요건의 복구를 보완했다.
+- 로컬 175개 시험, 빌드, 소켓 차단 키트, IR 및 512건 비교 통과. 키트 발췌 예제는 일괄·재개 결과 파일이 동일했다. B002 판독 보류로 전권은 NOT_RUN이다. KR7 854쪽 112구간은 계획만 검사했다. 통합 모델은 여전히 이진 사실 14개까지 열거한다.

@@ -80,3 +80,7 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 | 연구와 운영 | [설계 및 배포](docs/ARCHITECTURE.md) · [선행자료 37건](docs/LITERATURE_REVIEW.md) |
 
 원본 PDF, 개인 사건 문서와 비밀키는 커밋하지 마세요. 기여 시 가상 사건과 재현 가능한 최소 규칙, 기대 결과를 함께 제시해 주세요.
+
+### 장문 검토를 이어갈 때
+
+[구간별 실습](docs/BATCHING.md)에서 `python3 tools/batches.py`에 `--audit`를 붙이면 장 간 참조, 용어 변경에 따른 재검토 후보와 실제로 검사한 구간을 JSON으로 받습니다. 진행표와 복구 기록은 비공개로 보관하세요.

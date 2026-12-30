@@ -68,3 +68,27 @@ remaining은 현재 등록한 사실의 미열거 이진 조합 수다. 아직 �
 
 종료값 0은 전 구간 검토와 통합 열거가 끝난 경우다. 충돌이나 예시 차이는 별도로 검토한다.
 2는 잘못된 입력이나 경로 오류이며 3은 미완료 또는 검증 한계다. 실제 원문 전체를 검토하기 전에는 전권 변환 완료로 기록하지 않는다.
+
+## P12 장 사이 참조와 변경 영향
+
+`--audit`를 붙이면 같은 진행표를 저장하고 표준 출력에 복구 기록 한 건을 JSON으로 보낸다. 매 실행마다 새 파일에 보관한다. 아래 명령은 제2장부터 입력하고 누락된 제1장과 부표를 나중에 보충한다. 두 실행 모두 종료값 3이 예상된다.
+
+~~~sh
+d=tests/fixtures/resume
+mkdir -p private
+python3 tools/batches.py --source "$d/source.txt" --plan "$d/plan.json" --audit \
+  --batch "$d/B003.json" --out private/cut.json > private/cut-audit.json
+python3 tools/batches.py --source "$d/source.txt" --plan "$d/plan.json" --audit \
+  --resume private/cut.json --batch "$d/B001.json" --batch "$d/B002.json" \
+  --out private/after.json > private/after-audit.json
+cmp private/after.json private/once.json
+~~~
+
+마지막 명령은 위 실습의 일괄 결과와 비교한다. 복구 기록의 previousIntegrity와 integrity가 전후 진행표의 integrity에 각각 일치하는지 확인한다. resumedFrom은 직전 진행표가 권한 시작점이고 next는 새 시작점이다. previousOnly는 새 진행표에 남지 않은 구간이다.
+
+- sections에서 구간별 장을 찾고 references에서 다른 구간의 문장 또는 미해결 문장을 확인한다. batch가 참조하는 unitId의 소유 구간은 owner이며 누락 시 null이다. kind는 참조한 문장 번호 또는 context, rule, example이다.
+- changedBatches는 추가 또는 교체된 입력이다. changedTerms는 전후 제출본에서 사실 정의나 별칭의 집합이 달라진 이름이다. 첫 제출과 판본 초기화에 따른 차이도 포함한다. termUsers에는 선언, 별칭 연결, 조건·예외·필요 요건, 제약, 예시 입력에 나타난 이름을 모은다. 자연어 인용에서 암묵적인 동의어를 추론하지 않는다.
+- reviewTargets는 사람이 다시 확인할 후보 구간이다. 변경 구간과 용어 사용처에서 출발해 변경 전후의 역참조와 같은 주체·범위·행위의 규칙을 따라간다. 전체 출력을 보는 예시도 포함한다. 전역 제약이나 그 용어의 변경, 계획 초기화는 전체를 대상으로 한다. 초안 교체도 비교하며 정식 사전 개정 시에는 버전을 올리고 다시 제출한다.
+- 매 실행마다 등록된 모델 전체를 다시 검사한다. enumeratedBatches는 실제 열거한 근거 문장이 하나 이상 있는 구간이다. withoutEnumeration은 후보 중 그런 근거가 없는 구간이다. 기계 열거와 사람의 검토는 구분한다. pendingBatches와 problems, 장 간 충돌과 예시 불일치를 함께 확인한다.
+
+예제에서는 B001·B003에 연결된 규칙이 열거되어 충돌 한 건을 찾는다. B002는 표 판독이 막혀 미검사로 남고 전권은 NOT_RUN이다. 별도 [112구간 회귀시험](../tests/test_corpus.py)은 가상 112쪽을 사용한다. KR7 854쪽은 구간 배정만 확인했다.
