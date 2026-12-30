@@ -66,3 +66,9 @@ pack은 재생을 통과한 파일만 ZIP 루트에 쓴다. 해시는 자체 일
 [번역 검토](TRANSLATION.md) 가정을 포함한 입력은 `python3 tools/source_map.py 입력폴더 --translation`으로 먼저 점검한다. 종료값 0은 지정한 대조 완료, 3은 부분 처리, 2는 형식·참조 오류다. 원문 연결 오류는 가능한 후보와 함께 linkError로 표시될 수 있다. 끊어진 참조는 review 전에 복구한다.
 
 progress.json에 translationChecks가 있으면 LOGICA 0.2 P10으로 review를 실행하고 translation-audit.json에 규칙별 가정과 실제 출력 차이를 저장한다. report.md는 번역 후보를 checks.json의 진단 수와 분리한다. validate는 대조 결과를 다시 계산하고 replay는 보고서까지 재생한다. pack은 검증된 번역 대조 결과도 포함한다. 원문 미확인이나 열거 불가가 남으면 partial이다. 지정된 비교에 후보가 있다는 사실만으로 처리가 중단되지는 않는다. 기존 입력에는 새 파일이 필요 없다.
+
+## P11 질문별 독립 탐색
+
+[독립 탐색](EGL.md)을 켠 질문이 있으면 도구 식별자는 LOGICA 0.2 P11이다. review, validate, replay, pack 명령은 동일하다. 해당 질문은 run.json의 domain에 판단에 필요한 사실·규칙, 배경 집합별 허용 수, 실제 검사한 부분 할당 수와 재생한 첫 반례 수를 기록한다. 보고서에서 전체 사건으로 환산한 수와 실제 검사량을 구분한다.
+
+반례의 모든 사실과 발동 내역은 전체 모델 기준이다. validate는 독립 탐색의 범위·계수·상태를 다시 계산하고, replay는 반례·진단·보고서까지 대조한다. 한도 초과로 결론을 얻지 못한 질문은 UNKNOWN이며 발견 수가 null이고 묶음은 partial이다. 질문이 없는 다른 모델과 미해결 원문까지 검증한 것으로 간주하지 않는다.

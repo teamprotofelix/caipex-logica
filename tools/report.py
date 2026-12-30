@@ -73,8 +73,18 @@ def render(manifest, source, data, details, files, coverage):
         q, result = questions[qid], details[qid]
         count = run["findingCount"]
         text = (f"### {literal(qid)} · {literal(q['model'])} · {run['status']}\n\n"
-                f"전제 {literal(q['rationale'])} · 대상 {literal(q['observe'])}\n\n"
-                f"시도 {run['attempted']}건, 허용 {run['allowed']}건, 제약 제외 {run['excluded']}건. ")
+                f"전제 {literal(q['rationale'])} · 대상 {literal(q['observe'])}\n\n")
+        if q.get("strategy") == "independent":
+            plan = run.get("domain")
+            if plan:
+                text += (f"독립 탐색 · 전체 사실 {plan['totalFacts']}개 · 질문 사실 {literal(plan['questionFacts'])} "
+                         f"· 관련 규칙 {literal(plan['questionRules'])} · 실제 부분 할당 {plan['visited']}건 "
+                         f"· 전체 모델 반례 재생 {plan['replayed']}건. ")
+                if "cases" in result:
+                    text += (f"전체 조합 환산 {run['attempted']}건, 허용 {run['allowed']}건, "
+                             f"제약 제외 {run['excluded']}건. ")
+        else:
+            text += f"시도 {run['attempted']}건, 허용 {run['allowed']}건, 제약 제외 {run['excluded']}건. "
         if run["stopReason"]:
             text += f"판정 보류 {literal(run['stopReason'])}"
         elif q["compare"]:

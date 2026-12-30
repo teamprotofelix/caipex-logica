@@ -48,6 +48,12 @@ FAILED와 UNKNOWN은 이유를 쓰고 발견 수는 null로 둔다. MANUAL은 �
 해석 상태는 UNASSESSED, SUSPECTED, AMBIGUOUS다. 전문가 확인은 UNCONFIRMED로 시작하며
 실제 확인 근거가 있을 때만 EXPERT_CONFIRMED로 바꾼다.
 
+### 독립 탐색의 실행 기록
+
+선택 필드 strategy가 independent인 질문은 compare가 null이어야 한다. run.json의 해당 질문에서 attempted·allowed·excluded는 전체 모델로 환산한 조합·허용·제외 수다. 전체 수를 결정할 수 없으면 0으로 두고 stopReason을 확인한다. 큰 수는 임의 정밀도 정수로 읽는다.
+
+domain의 totalFacts, questionFacts, questionRules는 전체 사실 수와 질문 범위다. visited는 제약 탈락을 포함해 실제 순회한 부분 할당 수다. components에는 질문 밖 제약 집합과 허용 수가 담긴다. localAllowed에 배경 배수 multiplier를 곱하면 전체 허용 수가 된다. replayed는 전체 모델에서 확인한 공백·충돌 첫 반례 수다. 독립 탐색은 전체 출력 열을 만들지 않으므로 activationSha256을 사용하지 않는다. 대신 domain.traceSha256으로 모델·질문 조건과 검사한 범위별 허용 입력·출력 기록을 대조한다. 중단 지점에 따라 미계산 필드는 생략한다.
+
 ## 재현
 
 Python 3.10 이상에서 시험용 jsonschema(MIT)가 없으면 가상환경에 설치한다.
