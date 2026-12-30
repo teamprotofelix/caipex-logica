@@ -90,6 +90,15 @@ class Corpus(unittest.TestCase):
         report = audit(old, self.run_rows(self.rows[:1], old))
         self.assertTrue({"B003", "B004"} <= set(report["reviewTargets"]))
 
+    def test_reassigned_alias_includes_both_targets(self):
+        self.rows[2]["aliases"] = {"수령": "접수"}
+        self.rows[3]["facts"]["보관"] = "보관됨"
+        old = self.run_rows(self.rows)
+        self.rows[2]["aliases"]["수령"] = "보관"
+        report = audit(old, self.run_rows([self.rows[2]], old))
+        self.assertEqual(report["changedTerms"], ["수령"])
+        self.assertTrue({"B001", "B003", "B004", "B112"} <= set(report["reviewTargets"]))
+
     def test_missing_requirement_can_resume(self):
         self.rows[3]["rules"] = ["규칙 R4 사건 직원 | 대상 | - | 필요 접수 | S4"]
         old = self.run_rows([self.rows[3]])

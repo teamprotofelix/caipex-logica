@@ -19,6 +19,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) 병합 완료 | main 검증·배포·공개 키트 확인 |
+| P12 장문 통합 | feat/corpus-integration | [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12) | 장 간 복구 검증 통과, 최종 병합·배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -145,3 +146,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 원격 main 57e670b에서 기존 165개 시험과 빌드, 키트 검사가 통과했다. [구간별 실습](../BATCHING.md)에 기존 진행표를 유지하는 --audit 실행과 복구 절차를 추가했다.
 - 가상 112쪽 112구간에서 B001을 나중에 입력해 일괄 실행과 같은 진행표를 얻고 B112와 충돌을 확인했다. 용어 정의 변경은 B001·B002·B111·B112까지 전파됐다. 자체 검토에서 전역 제약 용어 변경과 종전 규칙의 반대편 영향, 미선언 필요 요건의 복구를 보완했다.
 - 로컬 175개 시험, 빌드, 소켓 차단 키트, IR 및 512건 비교 통과. 키트 발췌 예제는 일괄·재개 결과 파일이 동일했다. B002 판독 보류로 전권은 NOT_RUN이다. KR7 854쪽 112구간은 계획만 검사했다. 통합 모델은 여전히 이진 사실 14개까지 열거한다.
+- [37cf7fa의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52716984723)가 통과했다. 추가 검토에서 별칭을 다른 사실로 옮겼을 때 이전과 새 사실의 사용자 모두가 검토 대상이 되도록 보완했다. 추가 후 로컬 176개 시험과 빌드, 소켓 차단 키트, IR과 512건 비교가 통과했다. 최종 결과와 공개 키트 검사는 [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12)에 기록한다.

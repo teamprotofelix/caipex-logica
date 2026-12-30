@@ -67,14 +67,18 @@ def audit(previous, state):
     after, users, refs, outputs = dependencies(entries)
     changed = {bid for bid in entries if entries[bid] != old.get(bid)}
     terms = sorted(k for k in before.keys() | after.keys() if before[k] != after[k])
-    targets = set(changed)
+    # A reassigned alias can affect users of either canonical term.
+    affected = set(terms)
     for term in terms:
+        affected.update(value for field, value in before[term] | after[term] if field == "aliases")
+    targets = set(changed)
+    for term in affected:
         targets.update(prior_users[term] | users[term])
     # A constraint limits every rule. Examples observe the complete output set.
     global_change = any(entries[bid]["constraints"] != old.get(bid, {}).get("constraints", [])
                         for bid in changed)
     global_change = global_change or any(
-        identifiers(expr).intersection(terms)
+        identifiers(expr).intersection(affected)
         for snapshot in (old, entries) for b in snapshot.values() for expr in b["constraints"]
     )
     if targets:
