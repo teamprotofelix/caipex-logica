@@ -17,7 +17,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P07 배포 | feat/distribution | [PR #7](https://github.com/teamprotofelix/caipex-logica/pull/7) 병합 완료 | main 검증·Pages·공개 파일 및 키트 재생 확인 |
 | P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) 병합 완료 | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
 | P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) 병합 완료 | main 검증·배포·공개 키트 확인 |
-| P10 번역 검토 | feat/translation-audit | 개발 중 | 해석별 비교와 변이 시험 |
+| P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) | 구현·시험 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -126,3 +126,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 가상 S13은 접수만으로 충분하다는 가정에 대해 A8이 1,024건 모두 일치했고 B8은 256건 달랐다. A1의 의무·허용 교체는 192건, 예외 삭제는 64건, 최상위 연산자 교체는 384건 달랐다. 가정 3개, 미지정 13개이며 S14는 보류여서 종료값 3이다.
 - 자체 검토에서 근거 보류와 양쪽 미발동이 정상 일치로 처리되지 않도록 확인했다. 예상 규칙 누락 시 부분 처리와 재생을 시험했고 대조 결과를 변조해 해시를 다시 계산해도 검증에서 거부했다. 시점은 입력한 이진 조건으로만 비교한다.
 - 신규 16개를 포함해 로컬 151개 시험, 빌드, 소켓 차단 키트, notice IR 구조 일치와 512개 사건 비교를 확인했다. TRN-001~004, COM-002, SEM-006은 후보로만 집계한다. 현재 자동 3, 후보 10, 수동 40, 미지원 6이다. 실제 PDF의 의미와 법적 타당성은 미검증이다.
+- [0c78922의 PR 검증](https://github.com/teamprotofelix/caipex-logica/actions/runs/52698103689)이 통과했다. [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10)에서 최종 커밋, main 배포와 공개 키트의 비교 결과를 확인한다.
