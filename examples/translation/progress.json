@@ -32,5 +32,167 @@
     "별표 3"
   ],
   "next": "제9조와 별표 3 확보 후 S14 검토",
-  "dictionaryVersion": "1"
+  "dictionaryVersion": "1",
+  "inventory": [
+    {
+      "unitId": "S01",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "1행",
+      "kind": "정의"
+    },
+    {
+      "unitId": "S02",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "2행",
+      "kind": "표제"
+    },
+    {
+      "unitId": "S03",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "3행",
+      "kind": "판단표",
+      "cell": {
+        "table": "표 1",
+        "row": 1,
+        "column": 2
+      },
+      "parentId": "S02"
+    },
+    {
+      "unitId": "S04",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "4행",
+      "kind": "판단표",
+      "cell": {
+        "table": "표 1",
+        "row": 2,
+        "column": 2
+      },
+      "parentId": "S02"
+    },
+    {
+      "unitId": "S05",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "5행",
+      "kind": "각주",
+      "parentId": "S03"
+    },
+    {
+      "unitId": "S06",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "6행",
+      "kind": "해설표",
+      "cell": {
+        "table": "표 2",
+        "row": 1,
+        "column": 2
+      }
+    },
+    {
+      "unitId": "S07",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "7행",
+      "kind": "판례"
+    },
+    {
+      "unitId": "S08",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "8행",
+      "kind": "교육예시"
+    },
+    {
+      "unitId": "S09",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "9행",
+      "kind": "규범"
+    },
+    {
+      "unitId": "S10",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "10행",
+      "kind": "규범",
+      "parentId": "S09"
+    },
+    {
+      "unitId": "S11",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "11행",
+      "kind": "규범"
+    },
+    {
+      "unitId": "S12",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "12행",
+      "kind": "규범"
+    },
+    {
+      "unitId": "S13",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "13행",
+      "kind": "규범"
+    },
+    {
+      "unitId": "S14",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "가1",
+      "location": "14행",
+      "kind": "인용",
+      "holdReason": "제9조와 별표 3 원문 미제공"
+    }
+  ]
 }

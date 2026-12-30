@@ -8,9 +8,9 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
-def execute(*args):
+def execute(*args, expected=0):
     proc = subprocess.run([sys.executable, "-S", *args], capture_output=True, encoding="utf-8")
-    if proc.returncode:
+    if proc.returncode != expected:
         raise RuntimeError(proc.stderr)
     return json.loads(proc.stdout)
 
@@ -20,6 +20,10 @@ def check():
     for name, digest in index["files"].items():
         if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"해시 불일치 {name}")
+    audit = execute("tools/source_map.py", "examples/translation", "--audit", expected=3)
+    if (audit["status"] != "partial" or set(audit["held"]) != {"S14"}
+            or len(audit["formalized"]) != 9 or audit["missing"] or audit["orphanRules"]):
+        raise ValueError("원문 추적 결과 오류")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

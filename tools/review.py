@@ -7,11 +7,13 @@ if __package__:
     from .egl import check, observations, truth, MODES
     from .egl_checks import target_key, parse_target, LIMIT, assignments
     from .source_map import require
+    from .source_audit import audit
 else:
     from compare import compare
     from egl import check, observations, truth, MODES
     from egl_checks import target_key, parse_target, LIMIT, assignments
     from source_map import require
+    from source_audit import audit
 
 VERSION = "LOGICA 0.2 P05"
 ADVICE = {
@@ -75,8 +77,14 @@ def activation_digest(model, other):
     return digest.hexdigest()
 
 
+def version(source):
+    return "LOGICA 0.2 P09" if "inventory" in source["progress"] else VERSION
+
+
 def completion(source, models, runs):
     progress = source["progress"]
+    if audit(source["sourceMap"], progress, models)["status"] == "partial":
+        return "partial"
     done = {row["questionId"] for row in runs if row["status"] == "ENUMERATED"}
     reviewed = {q["model"] for q in source["checks"] if not q["compare"] and q["questionId"] in done}
     if (len(done) != len(runs) or reviewed != models.keys()
@@ -134,6 +142,6 @@ def analyze(source, models, run_id):
                          findingCount=len(diagnostics)-start if ok else None))
         if ok:
             runs[-1]["activationSha256"] = activation_digest(model, models[pair[1]] if pair else None)
-    run = dict(runId=run_id, toolVersion=VERSION, checks=runs)
+    run = dict(runId=run_id, toolVersion=version(source), checks=runs)
     data = dict(run=run, diagnostics=diagnostics, witnesses=witnesses)
     return data, details, completion(source, models, runs)

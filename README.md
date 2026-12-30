@@ -23,6 +23,10 @@ python3 -S tests/offline.py
 
 추가 다운로드 없이 표준 라이브러리로 가상 입력의 EGL → IR → 진단보고서 → 재생 → ZIP을 검사합니다. jsonschema가 없으면 tools/schema_support.py가 동봉된 스키마에 사용된 키워드만 검사합니다. 일반 JSON Schema 구현은 아닙니다. 개발용 전체 시험은 저장소에서 jsonschema(MIT)를 설치해 실행합니다. 키트에서는 문서에 나오는 개발용 pip 설치를 건너뜁니다.
 
+## 원문 누락과 규칙 근거 확인
+
+[원문 목록 대조](docs/TRANSLATION.md)를 따라 `python3 tools/source_map.py examples/translation --audit`를 실행합니다. 가상 원문 14개 중 9개가 규칙에 연결되고 4개가 제외됩니다. 나머지 1개는 참조 자료가 없어 보류되므로 종료값은 3입니다.
+
 ## 처음 실행하는 예제
 
 Python 3.10 이상으로 저장소 루트에서 실행합니다. 기존 EGL 명령은 표준 라이브러리만 사용합니다. 아래 네 번째 명령은 개발 시험용 jsonschema를 설치합니다. 가상환경 사용을 권장합니다.
