@@ -16,7 +16,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P06 이어하기 | feat/corpus-resume | [PR #6](https://github.com/teamprotofelix/caipex-logica/pull/6) 병합 완료 | main 검증·Pages·공개 파일 일치 |
 | P07 배포 | feat/distribution | [PR #7](https://github.com/teamprotofelix/caipex-logica/pull/7) 병합 완료 | main 검증·Pages·공개 파일 및 키트 재생 확인 |
 | P08 인수시험 | docs/post-p07-roadmap | [PR #8](https://github.com/teamprotofelix/caipex-logica/pull/8) 병합 완료 | 시험 도구 구현, 실사용 부분 확인·후보판 유지 |
-| P09 원문 추적 | feat/source-audit | 구현 및 로컬 검증 | PR 검증과 배포는 아래 링크에서 대조 |
+| P09 원문 추적 | feat/source-audit | [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9) | 구현·시험 통과, 병합·배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -114,3 +114,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 가상 예제 14개 단위에서 형식화 9개, 제외 4개, 보류 1개로 종료값 3을 확인했다. 완료 표본의 규칙 4개를 역추적했다. 표가 빠진 묶음은 partial이며 complete로 변조하면 검증에서 거부했다.
 - 자체 검토에서 부모 위치 오류가 하위 단위의 형식화율을 부풀리지 않도록 수정했다. 배포 검사에서 실패한 문서 절 링크도 수정했다. 신규 15개를 포함한 135개 시험, 빌드, 네트워크 차단 키트, notice IR 구조 일치, 512건의 효과·근거 차이 검사를 통과했다.
 - 원문 목록의 정확성, 실제 PDF와의 의미 일치, P08 실사용 잔여 항목은 미검증이다. [브랜치 PR](https://github.com/teamprotofelix/caipex-logica/pulls?q=is%3Apr+head%3Afeat%2Fsource-audit)과 [main 배포](https://github.com/teamprotofelix/caipex-logica/actions/workflows/pages.yml?query=branch%3Amain)를 대조한다.
+- [3add834의 GitHub Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/52696353864)에서 시험·빌드·키트 검증이 통과했다. [PR #9](https://github.com/teamprotofelix/caipex-logica/pull/9)에 최종 커밋과 공개 주소의 검증 결과를 기록한다.
