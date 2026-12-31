@@ -67,3 +67,10 @@ python3 -m unittest discover -s tests -p test_contract.py -v
 [거부 입력](../tests/fixtures/contract/invalid.json)은 이름, 메모리 내 경로, 대체값(null이면 필드 삭제),
 기대 오류 순서다. 파일 해시를 제외한 사례는 디코딩된 값만 바꿔 해당 오류 자체를 확인한다.
 단일 가상 모듈에서 위치·역참조·해시·실행 결과를 대조한다. 자연어 해석 정확성은 별도 검토 대상이다.
+
+## P23 추가 형식
+
+[이관 절차](MIGRATION.md)를 따른다. 기존 formatVersion 0.2 묶음의 입력과 재생 계약은 유지한다.
+
+- formatVersion 0.3은 EGL 0.2 논리 모델과 IR v2를 사용한다. 기존 번역 묶음의 필수 파일에 locations.json을 더한다. 모델 경로별 sourceSha256, irSha256, entries에서 진단의 규칙 ID를 선언·근거 위치와 연결한다. 도구 판본은 LOGICA 0.2 P23이다.
+- egl-analysis-1은 단일 EGL 0.2 모델용이다. 필수 파일은 model.egl, ir.json, run.json, diagnostics.json, witnesses.jsonl, report.md, manifest.json이다. 지정 입력이 있으면 case.json을 포함한다. run.json의 locations에 위치와 해시를 둔다. manifest.json에는 도구·언어·IR 판본과 처리 상태, 파일 해시, 정규 파일 해시 목록의 SHA-256인 runId를 기록한다. validate와 replay 모두 전체 산출물을 재생성해 비교한다.

@@ -29,7 +29,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 양태·부작위 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 이관·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -240,3 +241,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 우선 근거가 없으면 대상 규칙이 제3의 규칙과 일으키는 충돌도 보류하도록 보완했다. 양태와 방향 100쌍을 독립 기대표와 대조했다. 면제와 금지의 구별, 시점·주체 등 5개 항목 불일치, 예외 적용, 나머지 6개 양태의 검사 제외 표시, 가상 제출 모델 8조합과 R1/R3 반례 재생을 검증했다.
 - 로컬 271개 시험, 빌드, 소켓 차단 키트, 기존 notice IR 및 512건 비교 통과. 시점 구간 겹침, 동의어와 실제 법적 타당성을 자동 판단하지 않는다. 실제 PDF 독립 평가는 미실시다. 다음 P23은 이전 버전 변환 및 분석 묶음 통합이다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52985336832)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52985443455) 및 병합 62dca61의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52985521926) 통과. 공개 파일 5종 일치, 키트 SHA-256 c10ee5c2de99e67187fd9e918052863a6bc624057d1b3e2d0544432fc7fef210. IR 2.6 R1/R3 반례 확인.
+
+## P23
+
+- 원격 main 62dca61의 271개 시험과 빌드에서 시작했다. [실행 절차와 한도](../MIGRATION.md)에 변환, IR 검증, 진단, 포장과 재생 명령을 기록했다. CHATGPT.md와 배포 키트에 반영했다.
+- 원본을 보존하고 EGL 0.1과 0.2의 구조, 허용 사건, 발동, 출력과 근거를 비교한다. 전수 비교는 논리 사실 14개 이하에 한한다. S번호 누락, 차이 또는 허용 사건 0건이면 쓰기 전에 중단한다.
+- 자체 검토에서 정의 첫 콜론 보존, 해시를 다시 쓴 변조 자료 거부, 양태 충돌 두 규칙의 효과와 행·열 표시를 확인했다. basic과 alert의 이관 전후 진단과 반례 파일 일치. 가상 제출 예제 8조합 중 R1/R3 충돌 반례와 별도 지정 사건을 구분했다.
+- 로컬 280개 시험, 빌드, 소켓 차단 키트, notice IR 및 512건 비교 통과. 구판 재생, 이관 폴더와 단일 모델 ZIP 검증·재생 성공. 확장 타입은 단일 파일로 검사하며 번역 폴더 질문 검증은 논리 모델에 한한다. 실제 PDF·법적 타당성 검증 미실시. 다음 P24는 선택적 SAT/SMT 검증이다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52987821514)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23)에 기록한다.

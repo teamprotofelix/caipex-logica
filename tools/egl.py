@@ -98,6 +98,12 @@ def main():
         if json.dumps(saved, sort_keys=True) != json.dumps(ir or model, sort_keys=True):
             raise ValueError("저장 IR과 원문 재컴파일 결과 불일치")
         result = {"status": "MATCH", "irVersion": ir["irVersion"] if ir else "legacy"}
+        if ir:
+            if __package__:
+                from .compiler.migration import canonical, digest
+            else:
+                from compiler.migration import canonical, digest
+            result.update(irSha256=digest(canonical(ir)), sourceSha256=digest(Path(args.file).read_bytes()))
     elif args.ir:
         result = ir or model
     elif args.facts is not None:

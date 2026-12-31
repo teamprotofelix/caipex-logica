@@ -12,14 +12,16 @@ else:
     from schema_support import Draft202012Validator, FormatChecker
 
 if __package__:
-    from .review import completion, VERSION, legacy_version
+    from .compiler.migration import mapped, canonical, compile_source, locations
+    from .review import completion, VERSION, MODERN, legacy_version
     from .translation_audit import inspect_translation
-    from .egl import check, parse, unique_keys
+    from .egl import check, unique_keys
     from .source_map import require, unique, validate as validate_links
 else:
-    from review import completion, VERSION, legacy_version
+    from compiler.migration import mapped, canonical, compile_source, locations
+    from review import completion, VERSION, MODERN, legacy_version
     from translation_audit import inspect_translation
-    from egl import check, parse, unique_keys
+    from egl import check, unique_keys
     from source_map import require, unique, validate as validate_links
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +50,7 @@ def snapshot(root, bundle=False):
     require(root.is_dir(), f"폴더 없음 {root}")
     data = {}
     seen = set()
-    allowed = INPUTS | (OUTPUTS | {"translation-audit.json"} if bundle else {"source.json"})
+    allowed = INPUTS | (OUTPUTS | {"translation-audit.json", "locations.json"} if bundle else {"source.json"})
 
     def walk(directory):
         for file in sorted(directory.iterdir()):
@@ -107,10 +109,11 @@ def inputs(data):
         match = MODEL.fullmatch(path)
         if match:
             try:
-                models[match[1]] = parse(data[path].decode("utf-8-sig"))
+                models[match[1]] = mapped(data[path].decode("utf-8-sig"))
             except ValueError as error:
                 raise ValueError(f"{path} {error}") from error
     require(models, "models/<해석>/<모듈>.egl 누락")
+    require(len({m["version"] for m in models.values()}) == 1, "EGL 언어 버전 혼합")
     units, facts, checks, progress = [decode(data, f) for f in
                                       ("source-map.jsonl", "facts.json", "checks.json", "progress.json")]
     require(isinstance(units, list) and isinstance(facts, list), "원문·사실 배열 필요")
@@ -157,17 +160,30 @@ def validate(data):
     require(manifest["edition"] == next(iter(models.values()))["edition"], "판본 불일치")
     require(all(result["run"][k] == manifest[k] for k in ("runId", "toolVersion")), "실행 정보 불일치")
     require({p for p in data if p.startswith("ir/")} == {f"ir/{k}.json" for k in models}, "IR 목록 불일치")
+    modern = next(iter(models.values()))["version"] == "0.2"
+    require((manifest["toolVersion"] == MODERN) == modern, "도구와 EGL 판본 불일치")
+    require(("locations.json" in data) == modern, "위치 목록 판본 불일치")
+    index = {}
+    require(manifest["formatVersion"] == ("0.3" if modern else "0.2"), "묶음 판본 불일치")
     for key, model in models.items():
-        ir = decode(data, f"ir/{key}.json")
-        schema_check(IR, ir)
-        require(ir == model, f"IR 불일치 {key}")
+        path = f"ir/{key}.json"
+        if modern:
+            ir = compile_source(data[f"models/{key}.egl"].decode("utf-8-sig"))
+            index[key] = locations(ir, data[f"models/{key}.egl"])
+            require(data[path] == canonical(ir), f"정규 IR 불일치 {key}")
+        else:
+            ir = decode(data, path)
+            schema_check(IR, ir)
+            require(ir == model, f"IR 불일치 {key}")
+    if modern:
+        require(data["locations.json"] == encode(index), "원문 위치 또는 IR 해시 불일치")
     validate_manifest(manifest, source["progress"])
     questions = unique(source["checks"], "questionId")
     runs = unique(result["run"]["checks"], "questionId")
     require(questions.keys() == runs.keys(), "검사 실행 목록 불일치")
     translation = None
     if "translationChecks" in source["progress"]:
-        require(manifest["toolVersion"] in (VERSION, legacy_version(source)), "번역 감사 버전 불일치")
+        require(manifest["toolVersion"] in (VERSION, MODERN, legacy_version(source)), "번역 감사 버전 불일치")
         translation = inspect_translation(source["sourceMap"], source["progress"], models)
         require(data.get("translation-audit.json") == encode(translation), "번역 대조 재현 불일치")
     else:
@@ -183,7 +199,7 @@ def validate(data):
             model = models[question["model"]]
             expected = check(model, question=question)
             total = 2 ** len(model["facts"]) if "cases" in expected else 0
-            require(manifest["toolVersion"] in (VERSION, legacy_version(source))
+            require(manifest["toolVersion"] in (VERSION, MODERN, legacy_version(source))
                     and run.get("domain") == expected.get("domain")
                     and run["status"] == expected["status"]
                     and run["stopReason"] == expected.get("reason")

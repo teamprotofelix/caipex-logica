@@ -10,11 +10,13 @@ else:
     from schema_support import Draft202012Validator
 
 if __package__:
-    from .egl import load, unique_keys
+    from .egl import unique_keys
+    from .compiler.migration import mapped
     from .source_audit import anchors, audit
     from .translation_audit import inspect_translation
 else:
-    from egl import load, unique_keys
+    from egl import unique_keys
+    from compiler.migration import mapped
     from source_audit import anchors, audit
     from translation_audit import inspect_translation
 
@@ -55,7 +57,7 @@ def read_translation(root):
             raise ValueError(f"source-map.jsonl {number}행 {exc}") from exc
     facts = read_json(root / "facts.json")
     progress = read_json(root / "progress.json")
-    models = {p.relative_to(root / "models").with_suffix("").as_posix(): load(p)
+    models = {p.relative_to(root / "models").with_suffix("").as_posix(): mapped(p.read_text(encoding="utf-8-sig"))
               for p in sorted((root / "models").glob("*/*.egl"))}
     return units, facts, progress, models
 
