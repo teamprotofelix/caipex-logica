@@ -32,6 +32,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 112구간 대조 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -268,3 +269,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - python3 -m unittest discover -s tests -p test_impact.py -v 10개 통과. 가상 112구간의 예외 삭제로 B001과 B112에서 충돌했다. 개정판 규칙 3개 재검사와 109개 결과 재사용이 전체 재검사와 일치했다. 별칭 재지정과 미사용 정의 삭제도 대조했다. 사용 중인 정의 삭제는 전체 컴파일과 같은 오류로 검사 미실행이다.
 - 자체 검토에서 구판의 삭제된 연결, 공유 S번호와 도출 결론, 남겨둔 반례와 발동 불가 규칙을 점검했다. 배경 모순이나 한도 초과 시 완료 규칙을 집계하지 않도록 보완했다. 확장 IR은 전체 재검사하고 별칭은 검토용으로만 쓴다. 실문서 품질 및 속도 향상은 미측정이다. 다음 P26은 절차와 상태 전이다.
 - python3 -m unittest discover -s tests -v 294개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교 통과. 추출 키트의 3구간 예제에서 부분 검사와 전체 검사 일치 및 R1/R3 재생을 확인했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52992570995)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25)에 기록한다.
