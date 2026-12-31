@@ -20,7 +20,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P10 번역 검토 | feat/translation-audit | [PR #10](https://github.com/teamprotofelix/caipex-logica/pull/10) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P12 장문 통합 | feat/corpus-integration | [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12) 병합 완료 | main 검증·배포·공개 키트 확인 |
-| P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) | 자동 재시험 통과, 실사용 인수 보류. 최종 배포는 PR 본문 참조 |
+| P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) 병합 완료 | main 검증·배포·공개 키트 확인, 실사용 인수 보류 |
+| P14 EGL 기준선 | feat/egl-baseline | [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14) | 5행 기대값 일치, 실제 4행 미실시. 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -156,3 +157,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 첫 차이가 다른 사건인 경우와 미실행·진단 0건 구분, 비교 질문 부재, 도달 불가, 전문가 상태 변조를 확인했다. 신규 6개 포함 182개 시험과 빌드, 소켓 차단 키트, IR 일치 및 512건 비교가 통과했다.
 - [재시험 기록](../BENCHMARK.md)에 P08과 신규 표본 결과를 구분했다. 제3자의 직접 재생, 진단관 독립 표본과 실제 PDF를 사용한 경로별 대화 검증이 남아 있다. 다음 세션은 인수시험 절차에 따라 미실시 항목부터 확인한다. 정식판 판단은 보류한다.
 - [4088a60의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52782219042)가 성공했다. 최종 커밋과 main 배포, 공개 키트 재생 결과는 [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52782382797)와 [3ed9b25의 main 검사와 배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52782474485)가 성공했다. 공개 파일 5개가 로컬 빌드와 일치했다. 공개 ZIP(1b31088e8f5c1c1d59ccf2d4f13149602ed10505ca07a6b0066a5f89c6d38118)의 소켓 차단 시험과 별도 폴더에서 묶음 2개, 사건 3건 재생이 통과했다.
+
+## P14
+
+- 원격 main 3ed9b25에서 182개 시험과 빌드 통과. [통합 계획](CAIPEX_LOGICA_P14-P34.md)과 [진행관리표](CAIPEX_LOGICA_P14-P34.csv)를 등록하고 [표본별 검증 도구](../EGL_BASELINE.md)를 구현했다. 현행 EGL 문법과 실행 의미는 유지했다.
+- 자체 검토에서 건수만 같은 오답을 구분하도록 첫 변화 입력과 전후 출력 키를 검사했다. 미상·미실시를 0건으로 저장하지 않는지, 임의 명령·링크·덮어쓰기 거부와 비공개 인용·경로 제외를 확인했다.
+- 로컬 시험 190개, 빌드, 소켓 차단 키트, IR과 512건 비교 통과. [집계](../BENCHMARK.md)는 완료 3행, 부분 2행, 미실시 4행이다. 다음 P15는 표현 한계와 번역 오류를 구분하고 비공개 실측이 없는 항목은 보류한다.
+- [d273bac의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52924311065)가 통과했다. 최종 커밋과 main 검증 및 공개 키트 대조 결과는 [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14)에 기록한다.
