@@ -30,6 +30,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 이관·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -248,3 +249,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 원본을 보존하고 EGL 0.1과 0.2의 구조, 허용 사건, 발동, 출력과 근거를 비교한다. 전수 비교는 논리 사실 14개 이하에 한한다. S번호 누락, 차이 또는 허용 사건 0건이면 쓰기 전에 중단한다.
 - 자체 검토에서 정의 첫 콜론 보존, 해시를 다시 쓴 변조 자료 거부, 양태 충돌 두 규칙의 효과와 행·열 표시를 확인했다. basic과 alert의 이관 전후 진단과 반례 파일 일치. 가상 제출 예제 8조합 중 R1/R3 충돌 반례와 별도 지정 사건을 구분했다.
 - 로컬 280개 시험, 빌드, 소켓 차단 키트, notice IR 및 512건 비교 통과. 구판 재생, 이관 폴더와 단일 모델 ZIP 검증·재생 성공. 확장 타입은 단일 파일로 검사하며 번역 폴더 질문 검증은 논리 모델에 한한다. 실제 PDF·법적 타당성 검증 미실시. 다음 P24는 선택적 SAT/SMT 검증이다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52987821514)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23)에 기록한다.
