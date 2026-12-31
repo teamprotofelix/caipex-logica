@@ -28,6 +28,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 예외와 우선 근거 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -229,3 +230,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 원격 main c9cd98b에서 기존 251개 시험과 빌드 통과. [EGL 예외와 재예외](../EGL_02.md)에 대상 규칙, 범위·주체·행위 검증, 우선 근거와 억제 경로를 추가했다. IR 2.5에서 관계 선언과 규칙 근거를 구분한다.
 - 자체 검토에서 상위 조건이 미상이어도 하위 대체 조건이 참이면 상위 규칙은 최종 발동할 수 없도록 처리했다. 참·거짓 8조합과 미상 포함 27조합을 독립 기대표로 대조했다. 대상·범위 오류, 순환, 병렬 예외, 우선 근거 누락 시 충돌 반례 재생, 도출 사실 연동, 저장 IR 변조를 시험했다.
 - 로컬 261개 시험, 빌드, 소켓 차단 키트, 기존 notice IR 및 512건 비교 통과. 가상 공개 모델만 사용했으며 실제 PDF와 우선 해석의 법적 타당성은 미검증이다. 양태 관계는 P22, 기존 분석 ZIP 이관은 P23에서 다룬다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52977498681)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21)에 기록한다.
