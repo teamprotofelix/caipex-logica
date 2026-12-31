@@ -1,4 +1,5 @@
 """Resolve the syntax tree into a typed, topologically ordered Boolean graph."""
+from graphlib import CycleError, TopologicalSorter
 import json
 from pathlib import Path
 import re
@@ -59,6 +60,46 @@ def equality(fact, literal):
     literal.fail("비교값 타입 또는 열거 범위 오류")
 
 
+def dependencies(expr):
+    if not expr.children:
+        yield expr.token.text
+    elif not expr.binding:  # Quantifier bodies can only read bound fields.
+        for child in expr.children:
+            yield from dependencies(child)
+
+
+def ordered(rows, inputs):
+    """Resolve declarations first and compile one node per derived conclusion."""
+    conclusions = {}
+    consumers = []
+    for token, value in rows:
+        if token.text == "도출":
+            target = identifier(value[2])
+            conclusions.setdefault(target, []).append(value)
+        elif token.text in ("규칙", "제약"):
+            consumers.append((token, value))
+        else:
+            yield token, value
+    graph = TopologicalSorter()
+    for target in sorted(conclusions):
+        clauses = conclusions[target]
+        if target in inputs:
+            clauses[0][2].fail("도출 사실과 입력 이름 충돌")
+        clauses.sort(key=lambda c: c[0].text)
+        refs = {key for clause in clauses for key in dependencies(clause[4])}
+        graph.add(target, *sorted(refs & conclusions.keys()))
+    try:
+        order = list(graph.static_order())
+    except CycleError as error:
+        cycle = error.args[1]
+        conclusions[cycle[0]][0][2].fail("순환 도출 " + " → ".join(cycle))
+    for target in order:
+        clauses = conclusions[target]
+        rid = clauses[0][0]
+        yield Token("도출", rid.line, rid.column), clauses
+    yield from consumers
+
+
 def compile_source(src):
     version, edition = header(src)
     facts, nodes, constraints, rules = [], [], [], []
@@ -68,11 +109,17 @@ def compile_source(src):
     groups = {}
     calendars, deadlines = {}, {}
     temporal = set()
+    derived, acts = {}, {}
+    rows = list(declarations(src, version))
+    inference = any(t.text in ("도출", "행위") for t, _ in rows)
+    targets = {v[2].text for t, v in rows if t.text == "도출"}
 
     def resolve(t, scope):
         if t.text not in symbols:
             t.fail(f"COM-004 미정의 사실 {t.text}")
         index = symbols[t.text]
+        if t.text in acts and scope is not None and acts[t.text]["scope"] != scope:
+            t.fail("규칙 범위 밖 실제 행위")
         owner = facts[index].get("objectId")
         if owner and scope is not None and owner not in (scope, objects.get(scope, {}).get("parent")):
             t.fail("규칙 범위 밖 객체 필드")
@@ -86,7 +133,7 @@ def compile_source(src):
         if scope is not None and scope != data["owner"]:
             group.fail("규칙 범위 밖 집합")
         var = identifier(variable)
-        if var in temporal or var in objects or var in symbols or var in groups:
+        if var in targets or var in temporal or var in objects or var in symbols or var in groups:
             variable.fail("변수와 기존 이름 충돌")
         node.update(op=expr.token.text, group=group.text, variable=var, args=[])
         if comparison:
@@ -135,11 +182,34 @@ def compile_source(src):
         for member in data["members"]:
             node["args"].append(expand(predicate, member))
 
+    def premises(root):
+        # Existing nodes are shared only at DERIVE boundaries.
+        refs = set()
+        pending = [root]
+        while pending:
+            item = nodes[pending.pop()]
+            if item["op"] == "DERIVE":
+                refs.add(item["name"])
+            elif "fact" in item:
+                refs.add(facts[item["fact"]]["name"])
+                if item["op"] == "DUE":
+                    refs.add(facts[deadlines[item["deadline"]]["start"]]["name"])
+            else:
+                pending.extend(item["args"])
+        return sorted(refs)
+
     def bind(expr, scope=None):
         t = expr.token
         node = dict(type="boolean", at=t.loc())
         if expr.binding:
             quantify(expr, scope, node)
+        elif t.text in derived and not expr.children:
+            index = derived[t.text]
+            if scope is not None and scope != nodes[index]["scope"]:
+                t.fail("규칙 범위 밖 도출 사실")
+            if expr.literal:
+                t.fail("도출 사실은 논리값입니다")
+            return index
         elif expr.children:
             node.update(op=t.text, args=[bind(a, scope) for a in expr.children])
         else:
@@ -169,8 +239,39 @@ def compile_source(src):
         nodes.append(node)
         return len(nodes)-1
 
-    for token, value in declarations(src, version):
-        if token.text in ("달력", "기한"):
+    for token, value in (ordered(rows, symbols) if inference else rows):
+        if token.text == "행위":
+            key, scope, actor, action, ref = value
+            label = identifier(key)
+            if label in symbols or label in objects or label in groups or label in temporal:
+                key.fail("행위 사실 중복")
+            acts[label] = dict(name=label, scope=identifier(scope), actor=identifier(actor),
+                               action=identifier(action), at=key.loc(), **provenance(ref, version))
+            symbols[label] = len(facts)
+            facts.append(dict(name=label, type="boolean", definition=action.text, at=key.loc()))
+        elif token.text == "도출":
+            target = value[0][2]
+            label = target.text
+            if label in symbols or label in objects or label in groups or label in temporal:
+                target.fail("도출 사실과 입력 또는 기존 이름 충돌")
+            clauses = []
+            owner = identifier(value[0][1])
+            for rid, scope, key, sign, guard, ref in value:
+                if identifier(rid) in ids:
+                    rid.fail("도출 ID 중복")
+                ids.add(rid.text)
+                if scope.text != owner:
+                    scope.fail("동일 도출 사실의 범위 불일치")
+                if sign.text not in ("참", "거짓"):
+                    sign.fail("참 또는 거짓 필요")
+                root = bind(guard, owner)
+                clauses.append(dict(id=rid.text, when=root, conclusion=sign.text == "참",
+                                    dependencies=premises(root), at=rid.loc(),
+                                    **provenance(ref, version)))
+            derived[label] = len(nodes)
+            nodes.append(dict(op="DERIVE", name=label, type="boolean", scope=owner,
+                              clauses=clauses, at=target.loc()))
+        elif token.text in ("달력", "기한"):
             parts, ref = value
             key = parts[0]
             ident = identifier(key)
@@ -267,6 +368,10 @@ def compile_source(src):
             or any(n["op"] == "CMP" for n in nodes)):
         ir.update(irVersion="2.3", sets=list(groups.values()), calendars=list(calendars.values()),
                   deadlines=list(deadlines.values()))
+    if inference:
+        ir.update(irVersion="2.4", objects=list(objects.values()), sets=list(groups.values()),
+                  calendars=list(calendars.values()), deadlines=list(deadlines.values()),
+                  acts=list(acts.values()))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")

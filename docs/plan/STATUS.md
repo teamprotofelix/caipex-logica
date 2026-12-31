@@ -26,7 +26,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 정수와 기한 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -212,3 +212,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 가상 기대표 9건과 기한 전날·당일·다음 날을 대조했다. 초일, 윤년, 월말, 주말과 연속 휴일, 정책·판본 미상, 달력 범위 이탈, 다른 객체 기산일 접근, 정수 구간 충돌 반례를 시험했다. 자체 검토에서 최대 날짜 초일 포함 계산의 중간 오버플로를 고쳤다. 비교 문법 도입 후 기존 오류 시험 1건이 실패하여 논리값 대소 비교 진단과 잔여 토큰 진단을 분리했다.
 - 수정 후 로컬 240개 시험, 빌드, 소켓 차단 키트, 기존 notice IR과 512건 비교 통과. 실제 법정 달력·PDF 검증은 미실시다. 날짜 전수 탐색은 UNKNOWN이다. P20은 도출 사실, 기존 분석 ZIP 이관은 P23에서 다룬다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52970551060)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52970664190)와 [3159f5e의 main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52970758198)가 성공했다. 공개 파일 5개 일치. 공개 ZIP(8fe69fe89c8383c15a6317f4c6032dd8ef56438de1b639a48d822841d1037ddf) 소켓 차단 시험과 IR 2.3, 사건 결과 및 JSON 묶음 대조 통과.
+
+## P20
+
+- 원격 main 3159f5e에서 기존 240개 시험과 빌드 통과. [EGL 도출 사실](../EGL_02.md)에 논리값 도출과 실제 행위 입력을 추가했다. IR 2.4의 도출 노드에 조건·근거·직접 의존 관계를 기록한다. 사건 JSON에서 각 조건의 발동과 상반된 근거를 확인할 수 있다.
+- 자체 검토에서 입력과 결론의 이름이 겹치면 순환으로 먼저 진단하는 문제를 수정했다. 3단계 도출 선언 순서 6가지, 완전 입력 16조합, 통지 의무와 이행 미상, 직접·간접 순환, 상반된 결론의 반례 재생, 제약 미확정 후보와 집합·기한 참조를 시험했다.
+- 논리값의 비순환 추론만 지원한다. 날짜 전수 탐색, 실제 PDF 및 독립 평가는 미실시다. 예외 우선순위는 P21, 기존 분석 ZIP 이관은 P23에서 다룬다.
+- 수정 후 로컬 시험 251개, 빌드, 소켓 차단 키트, 기존 notice IR 대조 및 512건 비교 통과.

@@ -1155,6 +1155,156 @@
           "additionalProperties": false
         }
       ]
+    },
+    "act": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "name",
+        "scope",
+        "actor",
+        "action",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "clause": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conclusion": {
+          "type": "boolean"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "id",
+        "when",
+        "conclusion",
+        "dependencies",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "inferenceNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/comparisonNode"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "DERIVE"
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "clauses": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/clause"
+              },
+              "minItems": 1
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "type",
+            "name",
+            "scope",
+            "clauses",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "oneOf": [
@@ -1430,6 +1580,100 @@
         "sets",
         "calendars",
         "deadlines"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": "2.4"
+        },
+        "languageVersion": {
+          "const": "0.2"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "minItems": 0
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dateFact"
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inferenceNode"
+          },
+          "minItems": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          },
+          "minItems": 0
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calendar"
+          },
+          "minItems": 0
+        },
+        "deadlines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deadline"
+          },
+          "minItems": 0
+        },
+        "acts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/act"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "irVersion",
+        "languageVersion",
+        "objects",
+        "facts",
+        "nodes",
+        "edition",
+        "constraints",
+        "rules",
+        "sets",
+        "calendars",
+        "deadlines",
+        "acts"
       ],
       "additionalProperties": false
     }
