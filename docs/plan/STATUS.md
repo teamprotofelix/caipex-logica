@@ -31,7 +31,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 전수 대조·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -260,3 +260,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토로 검증기 버전, 반례 타입·범위·제약과 모든 요청 규칙 발동을 재확인하도록 보완했다. 가상 통지 예제에서 7일째 의무와 금지가 충돌하고 8~30일 범위에서는 동시 발동하지 않았다. 논리·유한 정수의 존재 질문에 한하며 건수·법적 타당성·실제 PDF 품질은 평가하지 않았다. 다음 P25는 의존 그래프와 변경 영향 검사다.
 - python3 -m unittest discover -s tests -v 284개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교 통과. 표준 환경은 검증기 미설치를 NOT_RUN으로 표시했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52989260438)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52989351149)와 병합 458769b의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52989454125) 통과. 공개 파일 5개 일치, 키트 SHA-256 614f933aab1e61d16daf646922f6efe7439491f89ef57c9b119e8f337856dde2. 통지 7일째 SAT와 8~30일 UNSAT 재현.
+
+## P25
+
+- 원격 main 458769b의 284개 시험·빌드에서 시작했다. [개정 영향 검사](../IMPACT.md)에 두 판의 구간 표식, 별칭, 안전 조건, 실행 명령과 결과 판독법을 기록했다. 기존 체크포인트와 별도인 EGL 파일 두 개를 입력한다.
+- python3 -m unittest discover -s tests -p test_impact.py -v 10개 통과. 가상 112구간의 예외 삭제로 B001과 B112에서 충돌했다. 개정판 규칙 3개 재검사와 109개 결과 재사용이 전체 재검사와 일치했다. 별칭 재지정과 미사용 정의 삭제도 대조했다. 사용 중인 정의 삭제는 전체 컴파일과 같은 오류로 검사 미실행이다.
+- 자체 검토에서 구판의 삭제된 연결, 공유 S번호와 도출 결론, 남겨둔 반례와 발동 불가 규칙을 점검했다. 배경 모순이나 한도 초과 시 완료 규칙을 집계하지 않도록 보완했다. 확장 IR은 전체 재검사하고 별칭은 검토용으로만 쓴다. 실문서 품질 및 속도 향상은 미측정이다. 다음 P26은 절차와 상태 전이다.
+- python3 -m unittest discover -s tests -v 294개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교 통과. 추출 키트의 3구간 예제에서 부분 검사와 전체 검사 일치 및 R1/R3 재생을 확인했다.
