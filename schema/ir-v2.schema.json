@@ -1305,6 +1305,69 @@
           "additionalProperties": false
         }
       ]
+    },
+    "exception": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "예외",
+            "재예외"
+          ]
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "kind",
+        "rule",
+        "target",
+        "scope",
+        "actor",
+        "action",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
     }
   },
   "oneOf": [
@@ -1674,6 +1737,108 @@
         "calendars",
         "deadlines",
         "acts"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": "2.5"
+        },
+        "languageVersion": {
+          "const": "0.2"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "minItems": 0
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dateFact"
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inferenceNode"
+          },
+          "minItems": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          },
+          "minItems": 0
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calendar"
+          },
+          "minItems": 0
+        },
+        "deadlines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deadline"
+          },
+          "minItems": 0
+        },
+        "acts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/act"
+          },
+          "minItems": 0
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exception"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "irVersion",
+        "languageVersion",
+        "objects",
+        "facts",
+        "nodes",
+        "edition",
+        "constraints",
+        "rules",
+        "sets",
+        "calendars",
+        "deadlines",
+        "acts",
+        "exceptions"
       ],
       "additionalProperties": false
     }

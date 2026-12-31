@@ -100,6 +100,46 @@ def ordered(rows, inputs):
     yield from consumers
 
 
+def exception_links(rows, rules):
+    """Validate the target forest and emit parent edges before child edges."""
+    by_id = {r["id"]: r for r in rules}
+    links, locations = {}, {}
+    graph = TopologicalSorter()
+    for token, (child, parent, ref) in rows:
+        for key in (child, parent):
+            if identifier(key) not in by_id:
+                key.fail("대상 규칙 미선언 " + key.text)
+        c, p = child.text, parent.text
+        if c in links:
+            child.fail("예외 대상 중복")
+        if any(by_id[c][k] != by_id[p][k] for k in ("scope", "actor", "action")):
+            parent.fail("예외의 범위·주체·행위 불일치")
+        basis = (dict(source="-", sourceAt=ref.loc(), unitIds=[]) if ref.text == "-"
+                 else provenance(ref, "0.2"))
+        links[c] = dict(kind=token.text, rule=c, target=p, scope=by_id[p]["scope"],
+                        actor=by_id[p]["actor"], action=by_id[p]["action"], at=child.loc(), **basis)
+        locations[c] = child
+    for c in sorted(links):
+        graph.add(c, links[c]["target"])
+    try:
+        order = list(graph.static_order())
+    except CycleError as error:
+        cycle = error.args[1]
+        locations[cycle[0]].fail("순환 우선관계 " + " → ".join(cycle))
+    result = []
+    for c in order:
+        if c not in links:
+            continue
+        link = links[c]
+        parent = links.get(link["target"])
+        if link["kind"] == "예외" and parent:
+            locations[c].fail("예외 대상은 원칙 규칙이어야 합니다")
+        if link["kind"] == "재예외" and (not parent or parent["kind"] != "예외"):
+            locations[c].fail("재예외 대상은 예외 규칙이어야 합니다")
+        result.append(link)
+    return result
+
+
 def compile_source(src):
     version, edition = header(src)
     facts, nodes, constraints, rules = [], [], [], []
@@ -111,6 +151,8 @@ def compile_source(src):
     temporal = set()
     derived, acts = {}, {}
     rows = list(declarations(src, version))
+    exceptions = [(t, v) for t, v in rows if t.text in ("예외", "재예외")]
+    rows = [(t, v) for t, v in rows if t.text not in ("예외", "재예외")]
     inference = any(t.text in ("도출", "행위") for t, _ in rows)
     targets = {v[2].text for t, v in rows if t.text == "도출"}
 
@@ -368,10 +410,12 @@ def compile_source(src):
             or any(n["op"] == "CMP" for n in nodes)):
         ir.update(irVersion="2.3", sets=list(groups.values()), calendars=list(calendars.values()),
                   deadlines=list(deadlines.values()))
-    if inference:
+    if inference or exceptions:
         ir.update(irVersion="2.4", objects=list(objects.values()), sets=list(groups.values()),
                   calendars=list(calendars.values()), deadlines=list(deadlines.values()),
                   acts=list(acts.values()))
+    if exceptions:
+        ir.update(irVersion="2.5", exceptions=exception_links(exceptions, rules))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")

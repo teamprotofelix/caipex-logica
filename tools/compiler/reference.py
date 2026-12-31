@@ -114,6 +114,37 @@ def evaluate(ir, case):
     return run(ir, case)
 
 
+def apply_exceptions(links, result):
+    """Intersect ancestor guards first. Only grounded replacements suppress a target."""
+    active = result["activation"]
+    eligible = active.copy()
+    suppressed, pending, unranked = {}, {}, []
+    blocked = set()
+    for link in links:
+        child, target = link["rule"], link["target"]
+        pair = (eligible[target], eligible[child])
+        eligible[child] = False if False in pair else None if None in pair else True
+        if eligible[child] is False:
+            continue
+        # Even if the parent is unknown, a definite local override
+        # prevents it from winning in every completion.
+        if link["unitIds"] and active[child] is True:
+            blocked.add(target)
+        if not link["unitIds"]:
+            unranked.append(link)
+        elif eligible[child] is True:
+            suppressed.setdefault(target, []).append(link)
+        else:
+            pending.setdefault(target, []).append(link)
+
+    # A re-exception replaces the exception's effect, without re-emitting
+    # the original rule. Its own explicitly stated effect is the result.
+    for rid, value in eligible.items():
+        active[rid] = False if rid in blocked else None if rid in pending else value
+    result.update(eligible=eligible, suppressed=suppressed, pendingPriority=pending,
+                  unranked=unranked)
+
+
 def run(ir, case, trace=None):
     table = values(ir, case, trace)
     constraints = [table[i] for i in ir["constraints"]]
@@ -146,7 +177,10 @@ def run(ir, case, trace=None):
         exc = False if r["unless"] is None else table[r["unless"]]
         fired = False if guard is False or exc is True else None if None in (guard, exc) else True
         result["activation"][r["id"]] = fired
-        if fired:
+    if "exceptions" in ir:
+        apply_exceptions(ir["exceptions"], result)
+    for r in ir["rules"]:
+        if result["activation"][r["id"]]:
             key = "/".join(r[k] for k in ("scope", "actor", "action", "mode"))
             result["outputs"].setdefault(key, []).append(r["id"])
             result["evidence"][r["id"]] = {k: r[k] for k in ("source", "sourceAt", "unitIds", "at")}

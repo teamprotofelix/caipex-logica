@@ -114,13 +114,16 @@ def declarations(src, version):
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
         ref = None
-        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한", "행위"):
+        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한", "행위", "예외", "재예외"):
             parts = body.text.split("|")
             if len(parts) != 2:
                 body.fail("선언과 근거를 |로 구분하세요")
             left, right = parts
             ref = Token(right.strip(), line.line, body.column+len(left)+1+len(right)-len(right.lstrip()))
             body = Token(left.strip(), line.line, body.column)
+            if keyword.text in ("예외", "재예외"):
+                yield keyword, (*fields(body, 2, "예외 규칙 ID와 대상 ID 필요"), ref)
+                continue
             if keyword.text == "행위":
                 yield keyword, (*fields(body, 4, "행위 사실명 범위 주체 행위명 필요"), ref)
                 continue
