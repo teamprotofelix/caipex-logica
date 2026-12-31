@@ -28,7 +28,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 예외와 우선 근거 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -231,3 +231,10 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 상위 조건이 미상이어도 하위 대체 조건이 참이면 상위 규칙은 최종 발동할 수 없도록 처리했다. 참·거짓 8조합과 미상 포함 27조합을 독립 기대표로 대조했다. 대상·범위 오류, 순환, 병렬 예외, 우선 근거 누락 시 충돌 반례 재생, 도출 사실 연동, 저장 IR 변조를 시험했다.
 - 로컬 261개 시험, 빌드, 소켓 차단 키트, 기존 notice IR 및 512건 비교 통과. 가상 공개 모델만 사용했으며 실제 PDF와 우선 해석의 법적 타당성은 미검증이다. 양태 관계는 P22, 기존 분석 ZIP 이관은 P23에서 다룬다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52977498681)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52977587515)와 [15a6cd6의 main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52977675357)가 성공했다. 공개 파일 5개 일치. 공개 ZIP(5d9d07fe305d0cdea1f8a1fe55ffd5b4abdf17601aa475e4c15e428e8d5129b1) 소켓 차단 시험과 IR 2.5, 사건 결과 및 JSON 묶음 대조 통과.
+
+## P22
+
+- 원격 main 15a6cd6에서 기존 261개 시험과 빌드 통과. [양태 관계표](../EGL_02.md)에 의무·금지·허용·재량·면제와 작위·부작위를 정의했다. IR 2.6의 범위·주체·행위·대상·시점이 모두 같은 경우만 비교한다. 재량은 양쪽 선택을 보장하는 해석이다.
+- 자체 검토에서 우선 근거가 없으면 대상 규칙이 제3의 규칙과 일으키는 충돌도 보류하도록 보완했다. 양태와 방향 100쌍을 독립 기대표와 대조했다. 면제와 금지의 구별, 시점·주체 등 5개 항목 불일치, 예외 적용, 나머지 6개 양태의 검사 제외 표시, 가상 제출 모델 8조합과 R1/R3 반례 재생을 검증했다.
+- 로컬 271개 시험, 빌드, 소켓 차단 키트, 기존 notice IR 및 512건 비교 통과. 시점 구간 겹침, 동의어와 실제 법적 타당성을 자동 판단하지 않는다. 실제 PDF 독립 평가는 미실시다. 다음 P23은 이전 버전 변환 및 분석 묶음 통합이다.

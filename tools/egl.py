@@ -91,8 +91,8 @@ def main():
     parser.add_argument("--bundle", action="store_true", help="include IR, policy and inputs with --facts")
     args = parser.parse_args()
     model, ir = compile_file(args.file, args.v2)
-    if args.bundle and (args.facts is None or not ir or ir["irVersion"] not in ("2.3", "2.4", "2.5")):
-        raise ValueError("--bundle은 IR 2.3·2.4·2.5와 --facts 필요")
+    if args.bundle and (args.facts is None or not ir or ir["irVersion"] not in ("2.3", "2.4", "2.5", "2.6")):
+        raise ValueError("--bundle은 IR 2.3·2.4·2.5·2.6과 --facts 필요")
     if args.verify_ir is not None:
         saved = json.loads(Path(args.verify_ir).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
         if json.dumps(saved, sort_keys=True) != json.dumps(ir or model, sort_keys=True):

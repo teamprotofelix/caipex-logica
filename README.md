@@ -91,11 +91,12 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 
 [표현 한계 검토](docs/EGL_GAP_MAP.md)는 표본별 실행 결과를 원문 단위의 검토 근거와 연결합니다. 수동 전개가 가능한 경우와 번역 오류, 추가 문법이 필요한 경우를 구분합니다.
 
-### EGL 0.2 실험판 · 논리·정수·열거형, 청구항 집합, 기한 계산, 추론과 예외 처리
+### EGL 0.2 실험판 · 논리·정수·열거형, 청구항 집합, 기한 계산, 추론, 예외 처리와 양태 검사
 
 [컴파일러 실행과 IR v2 검증](docs/EGL_02.md)을 참고하세요. 기존 EGL 0.1 입력과 분석 묶음은 그대로 사용할 수 있습니다.
 
 ~~~sh
+python3 tools/egl.py examples/compiler/modalities.egl --facts "$(cat examples/compiler/modalities.case.json)" --bundle
 python3 tools/egl.py examples/compiler/exceptions.egl --facts "$(cat examples/compiler/exceptions.case.json)" --bundle
 python3 tools/egl.py examples/compiler/derived.egl --facts "$(cat examples/compiler/derived.case.json)" --bundle
 python3 tools/egl.py examples/compiler/deadlines.egl --facts "$(cat examples/compiler/deadlines.case.json)" --bundle

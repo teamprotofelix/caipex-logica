@@ -166,8 +166,13 @@ def declarations(src, version):
                 body.fail("규칙은 근거 포함 5개 필드 필요")
             head, guard, exc, effect, ref = parts
             rid, scope, actor = fields(head, 3, "규칙 ID 범위 주체 필요")
-            mode, action = fields(effect, 2, "양태 행위 필요")
+            context = None
+            if version == "0.2" and len(effect.text.split()) > 2:
+                mode, direction, action, target, time = fields(effect, 5, "양태 작위·부작위 행위 대상 시점 필요")
+                context = (direction, target, time)
+            else:
+                mode, action = fields(effect, 2, "양태 행위 필요")
             yield keyword, (rid, scope, actor, expression(guard),
-                            None if exc.text == "-" else expression(exc), mode, action, ref)
+                            None if exc.text == "-" else expression(exc), mode, action, ref, context)
         else:
             keyword.fail("알 수 없는 선언")
