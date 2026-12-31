@@ -27,6 +27,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P19 기한 | feat/egl-deadlines | [PR #19](https://github.com/teamprotofelix/caipex-logica/pull/19) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 3단계 추론과 행위 분리 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -220,3 +221,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 입력과 결론의 이름이 겹치면 순환으로 먼저 진단하는 문제를 수정했다. 3단계 도출 선언 순서 6가지, 완전 입력 16조합, 통지 의무와 이행 미상, 직접·간접 순환, 상반된 결론의 반례 재생, 제약 미확정 후보와 집합·기한 참조를 시험했다.
 - 논리값의 비순환 추론만 지원한다. 날짜 전수 탐색, 실제 PDF 및 독립 평가는 미실시다. 예외 우선순위는 P21, 기존 분석 ZIP 이관은 P23에서 다룬다.
 - 수정 후 로컬 시험 251개, 빌드, 소켓 차단 키트, 기존 notice IR 대조 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52974535300)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20)에 기록한다.
