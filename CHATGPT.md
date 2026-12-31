@@ -92,3 +92,6 @@ EGL 0.2 컴파일을 요청받으면 docs/EGL_02.md를 먼저 읽는다. tools/e
 원칙·예외·재예외는 examples/compiler/exceptions.egl을 참고한다. 원문의 적용 범위·주체·행위와 대상 규칙 ID를 먼저 확인한다. 우선 근거가 확인되면 해당 S번호를 연결한다. 대상은 확실하나 우선 근거가 없으면 -를 쓰고 unranked와 conflicts를 검토한다. 대상 자체가 불명확하면 임의로 연결하지 않는다. eligible과 activation을 대조하고 suppressed의 규칙 ID와 근거, pendingPriority의 미확정 관계를 구별해 보고한다.
 
 양태 충돌은 docs/EGL_02.md의 P22 관계표와 examples/compiler/modalities.egl을 확인한다. 같은 범위·주체·행위·대상·시점을 식별자로 통일하고 작위와 부작위를 명시한다. 면제를 금지로 번역하지 않는다. 재량은 양쪽 선택을 보장하는 경우에만 쓴다. modalStatus, pendingConflicts, uncheckedModes를 확인하여 보류·검사 제외와 충돌 후보를 구별한다. firstWitness는 --facts로 재현하고 두 규칙의 근거를 보고한다.
+
+### 선택형 존재 검사
+[Z3 실행 절차](docs/SOLVER.md)에 따라 지정한 규칙들의 동시 발동을 확인할 수 있다. 정수 범위의 근거, 질문과 해시, 실행 버전과 한도를 기록한다. SAT는 재생한 사건 하나이며 총건수를 추정하지 않는다. 발동과 충돌을 구분한다. UNSAT는 해당 범위에 한정하고 OUTSIDE는 배경 모순, UNKNOWN은 판단 보류, NOT_RUN은 미실행으로 보고한다.

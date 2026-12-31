@@ -16,6 +16,9 @@ def execute(*args, expected=0):
 
 
 def check():
+    limited = execute("tools/solve.py", "examples/compiler/receipt.egl", "--exists", "R1", expected=3)
+    if limited["status"] != "NOT_RUN" or not limited["reason"]:
+        raise ValueError("오프라인 검증기 부재 표시 오류")
     index = json.loads(Path("KIT.json").read_text(encoding="utf-8"))
     for name, digest in index["files"].items():
         if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:

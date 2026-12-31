@@ -30,7 +30,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P20 도출 사실 | feat/egl-derived-facts | [PR #20](https://github.com/teamprotofelix/caipex-logica/pull/20) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P21 예외 | feat/egl-exceptions | [PR #21](https://github.com/teamprotofelix/caipex-logica/pull/21) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 이관·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 전수 대조·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -250,3 +251,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 정의 첫 콜론 보존, 해시를 다시 쓴 변조 자료 거부, 양태 충돌 두 규칙의 효과와 행·열 표시를 확인했다. basic과 alert의 이관 전후 진단과 반례 파일 일치. 가상 제출 예제 8조합 중 R1/R3 충돌 반례와 별도 지정 사건을 구분했다.
 - 로컬 280개 시험, 빌드, 소켓 차단 키트, notice IR 및 512건 비교 통과. 구판 재생, 이관 폴더와 단일 모델 ZIP 검증·재생 성공. 확장 타입은 단일 파일로 검사하며 번역 폴더 질문 검증은 논리 모델에 한한다. 실제 PDF·법적 타당성 검증 미실시. 다음 P24는 선택적 SAT/SMT 검증이다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52987821514)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52987920049)와 병합 8401fef의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52988015197) 통과. 공개 파일 5개 일치, 키트 SHA-256 bcb06d2312d8312a0938cfaa008493ed714da0b0363a7978d3e0eb936922a74d. 이관·단일 모델 ZIP 재생 성공.
+
+## P24
+
+- 원격 main 8401fef의 기존 시험 280개와 빌드에서 시작했다. [선택형 존재 검사](../SOLVER.md)에 설치, 범위, 재현과 종료값을 기록했다. 검증기는 Linux 격리 자식에서 실행하며 표준 키트에는 포함하지 않는다.
+- 확장 환경에서 python -m unittest discover -s tests/extended -p solver_cases.py -v 통과. 시드 2401로 만든 128개 모델에서 전수검사와 일치했다. SAT 36개 모두 재생했고 UNSAT 84개와 배경 모순 8개를 구별했다. 논리값 30개 모델과 1ms 시간 초과도 시험했다.
+- 자체 검토로 검증기 버전, 반례 타입·범위·제약과 모든 요청 규칙 발동을 재확인하도록 보완했다. 가상 통지 예제에서 7일째 의무와 금지가 충돌하고 8~30일 범위에서는 동시 발동하지 않았다. 논리·유한 정수의 존재 질문에 한하며 건수·법적 타당성·실제 PDF 품질은 평가하지 않았다. 다음 P25는 의존 그래프와 변경 영향 검사다.
+- python3 -m unittest discover -s tests -v 284개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교 통과. 표준 환경은 검증기 미설치를 NOT_RUN으로 표시했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52989260438)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24)에 기록한다.

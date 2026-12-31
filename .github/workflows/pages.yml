@@ -33,8 +33,24 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           path: _site
+  solver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract exact source archive (supports 64-character commit IDs)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > "$RUNNER_TEMP/source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" --strip-components=1
+      - name: Compare bounded Z3 queries with exhaustive evaluation
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/smt"
+          "$RUNNER_TEMP/smt/bin/python" -m pip install --only-binary=:all: z3-solver==4.13.4.0
+          "$RUNNER_TEMP/smt/bin/python" -m unittest discover -s tests/extended -p solver_cases.py -v
   deploy:
-    needs: verify
+    needs: [verify, solver]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
