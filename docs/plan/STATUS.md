@@ -25,6 +25,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) 병합 완료 | main 검사·배포 및 공개 키트 확인 |
 | P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 수량자와 개수 경계 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -201,3 +202,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토 중 빈 집합에서도 조건 변경을 IR 재대조로 식별하도록 수정했다. 다른 출원 접근, 변수 범위 이탈, 중복 항과 서로 다른 필드 타입을 거부한다. 빈 목록은 변수와 문법만 검증한다.
 - 완전·불완전 목록과 원소 0~2개의 참·거짓·미상 조합 26건에서 수동 전개 결과와 대조했다. COUNT 비교 5종과 경계 0~3을 포함한다. 충돌 반례 재입력, 불완전한 제약의 UNKNOWN도 확인했다. 중첩 수량자와 실제 PDF 독립 평가는 미실시다. 일반 정수 비교는 P19에서 진행한다.
 - 로컬 시험 230개, 빌드, 소켓 차단 키트와 기존 notice IR 및 512건 비교가 통과했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52932134306)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18)에 기록한다.
