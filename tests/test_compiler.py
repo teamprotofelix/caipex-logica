@@ -80,7 +80,8 @@ class Compiler(unittest.TestCase):
             ("사실 철회", "사실 접수", "3행 4열"),
             ("금지 기록", "필요 기록", "6행 .*미선언"),
             ("ALL(접수,철회)", "ALL(접수)", "6행 .*인수"),
-            ("ALL(접수,철회)", "접수 >= 2", "6행 .*잔여"),
+            ("ALL(접수,철회)", "접수 >= 2", "6행 16열 대소 비교에는 정수 필요"),
+            ("ALL(접수,철회)", "접수 철회", "6행 .*잔여"),
         ]:
             with self.subTest(new=new), self.assertRaisesRegex(ValueError, error):
                 compile_source(SOURCE.replace(old, new))

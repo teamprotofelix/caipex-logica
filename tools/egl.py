@@ -88,8 +88,11 @@ def main():
     mode.add_argument("--facts", help="JSON facts by name or object.field")
     mode.add_argument("--target", help="scope/actor/action (exploration only)")
     mode.add_argument("--checks", help="checks.json for this model")
+    parser.add_argument("--bundle", action="store_true", help="include IR, policy and inputs with --facts")
     args = parser.parse_args()
     model, ir = compile_file(args.file, args.v2)
+    if args.bundle and (args.facts is None or not ir or ir["irVersion"] != "2.3"):
+        raise ValueError("--bundle은 IR 2.3과 --facts 필요")
     if args.verify_ir is not None:
         saved = json.loads(Path(args.verify_ir).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
         if json.dumps(saved, sort_keys=True) != json.dumps(ir or model, sort_keys=True):
@@ -105,6 +108,8 @@ def main():
             else:
                 from compiler.reference import evaluate
             result = evaluate(ir, case)
+            if args.bundle:
+                result = dict(bundleVersion="egl-case-1", ir=ir, facts=case, result=result)
         else:
             result = partial(model, case)
     elif model is None:

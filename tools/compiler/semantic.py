@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+from .deadlines import calendar_data, deadline_data
 from .frontend import header, declarations, Token, Expr
 
 if __package__ == "compiler":
@@ -32,6 +33,8 @@ def provenance(ref, version):
 def datatype(kind):
     if kind is None or kind.text == "논리":
         return dict(type="boolean")
+    if kind.text == "날짜":
+        return dict(type="date")
     if kind.text == "정수":
         return dict(type="integer")
     if kind.text.startswith("열거(") and kind.text.endswith(")"):
@@ -63,6 +66,8 @@ def compile_source(src):
 
     objects = {}
     groups = {}
+    calendars, deadlines = {}, {}
+    temporal = set()
 
     def resolve(t, scope):
         if t.text not in symbols:
@@ -81,7 +86,7 @@ def compile_source(src):
         if scope is not None and scope != data["owner"]:
             group.fail("규칙 범위 밖 집합")
         var = identifier(variable)
-        if var in objects or var in symbols or var in groups:
+        if var in temporal or var in objects or var in symbols or var in groups:
             variable.fail("변수와 기존 이름 충돌")
         node.update(op=expr.token.text, group=group.text, variable=var, args=[])
         if comparison:
@@ -116,13 +121,13 @@ def compile_source(src):
             if member is None:
                 if term.literal and not re.fullmatch(r"-?[0-9]+", term.literal.text):
                     identifier(term.literal)
-                return t.text + ("=" + term.literal.text if term.literal else "")
+                return t.text + (term.comparator + term.literal.text if term.literal else "")
             path = Token(member+"."+field, t.line, t.column)
             fact = facts[resolve(path, member)]
             signature = (fact["type"], fact.get("choices"), fact["expert"])
             if signatures.setdefault(field, signature) != signature:
                 t.fail("집합 필드 타입 또는 판단 방식 불일치")
-            return bind(Expr(path, literal=term.literal), member)
+            return bind(Expr(path, literal=term.literal, comparator=term.comparator), member)
 
         predicate = expr.children[0]
         # Preserve the predicate for replay even when no member can be expanded.
@@ -143,19 +148,47 @@ def compile_source(src):
             if expr.literal:
                 if version != "0.2":
                     t.fail("0.2 비교식 필요")
-                node.update(op="EQ", fact=index, value=equality(fact, expr.literal))
+                if fact["type"] == "date":
+                    deadline = deadlines.get(expr.literal.text)
+                    if deadline is None:
+                        expr.literal.fail("선언된 기한 필요")
+                    origin = facts[deadline["start"]]
+                    resolve(Token(origin["name"], t.line, t.column), scope)
+                    node.update(op="DUE", fact=index, comparator=expr.comparator, deadline=deadline["id"])
+                elif expr.comparator != "=":
+                    if fact["type"] != "integer":
+                        t.fail("대소 비교에는 정수 필요")
+                    node.update(op="CMP", fact=index, comparator=expr.comparator,
+                                value=equality(fact, expr.literal))
+                else:
+                    node.update(op="EQ", fact=index, value=equality(fact, expr.literal))
             elif fact["type"] != "boolean":
-                t.fail("논리값 필요. 정수와 열거형은 상수와 비교하세요")
+                t.fail("논리값 필요. 비논리 타입은 비교식 필요")
             else:
                 node.update(op="FACT", fact=index)
         nodes.append(node)
         return len(nodes)-1
 
     for token, value in declarations(src, version):
-        if token.text == "집합":
+        if token.text in ("달력", "기한"):
+            parts, ref = value
+            key = parts[0]
+            ident = identifier(key)
+            if ident in temporal or ident in groups or ident in objects or ident in symbols:
+                key.fail("달력 또는 기한 ID 중복")
+            temporal.add(ident)
+            meta = dict(id=ident, at=key.loc(), **provenance(ref, version))
+            if token.text == "달력":
+                calendars[ident] = dict(meta, **calendar_data(parts[1:]))
+            else:
+                start = resolve(parts[1], None)
+                if facts[start]["type"] != "date":
+                    parts[1].fail("기산일은 날짜 타입 필요")
+                deadlines[ident] = dict(meta, start=start, **deadline_data(parts[2:], calendars))
+        elif token.text == "집합":
             (key, owner, flag, listing), ref = value
             gid = identifier(key)
-            if gid in groups or gid in objects or gid in symbols:
+            if gid in temporal or gid in groups or gid in objects or gid in symbols:
                 key.fail("집합 ID 중복")
             if objects.get(owner.text, {}).get("kind") != "출원":
                 owner.fail("집합의 소속 출원 필요")
@@ -173,7 +206,7 @@ def compile_source(src):
             parts, ref = value
             key, category = parts[:2]
             oid = identifier(key)
-            if oid in objects or oid in symbols or oid in groups:
+            if oid in temporal or oid in objects or oid in symbols or oid in groups:
                 key.fail("객체 ID 중복")
             obj = dict(id=oid, kind=category.text, at=key.loc(), **provenance(ref, version))
             if category.text == "청구항" and len(parts) == 3:
@@ -199,7 +232,7 @@ def compile_source(src):
                             **provenance(ref, version))
             else:
                 identifier(key)
-            if key.text in symbols or key.text in objects or key.text in groups:
+            if key.text in temporal or key.text in symbols or key.text in objects or key.text in groups:
                 key.fail("사실 중복")
             symbols[key.text] = len(facts)
             facts.append(fact)
@@ -230,6 +263,10 @@ def compile_source(src):
         ir.update(irVersion="2.1", objects=list(objects.values()))
     if groups:
         ir.update(irVersion="2.2", sets=list(groups.values()))
+    if (temporal or any(f["type"] == "date" for f in facts)
+            or any(n["op"] == "CMP" for n in nodes)):
+        ir.update(irVersion="2.3", sets=list(groups.values()), calendars=list(calendars.values()),
+                  deadlines=list(deadlines.values()))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")
