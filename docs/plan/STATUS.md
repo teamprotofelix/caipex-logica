@@ -21,6 +21,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P11 검증 범위 | feat/domain-scaling | [PR #11](https://github.com/teamprotofelix/caipex-logica/pull/11) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P12 장문 통합 | feat/corpus-integration | [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) 병합 완료 | main 검증·배포·공개 키트 확인, 실사용 인수 보류 |
+| P14 EGL 기준선 | feat/egl-baseline | [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14) | 5행 기대값 일치, 실제 4행 미실시. 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -163,3 +164,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 원격 main 3ed9b25에서 182개 시험과 빌드 통과. [통합 계획](CAIPEX_LOGICA_P14-P34.md)과 [진행관리표](CAIPEX_LOGICA_P14-P34.csv)를 등록하고 [표본별 검증 도구](../EGL_BASELINE.md)를 구현했다. 현행 EGL 문법과 실행 의미는 유지했다.
 - 자체 검토에서 건수만 같은 오답을 구분하도록 첫 변화 입력과 전후 출력 키를 검사했다. 미상·미실시를 0건으로 저장하지 않는지, 임의 명령·링크·덮어쓰기 거부와 비공개 인용·경로 제외를 확인했다.
 - 로컬 시험 190개, 빌드, 소켓 차단 키트, IR과 512건 비교 통과. [집계](../BENCHMARK.md)는 완료 3행, 부분 2행, 미실시 4행이다. 다음 P15는 표현 한계와 번역 오류를 구분하고 비공개 실측이 없는 항목은 보류한다.
+- [d273bac의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52924311065)가 통과했다. 최종 커밋과 main 검증 및 공개 키트 대조 결과는 [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14)에 기록한다.
