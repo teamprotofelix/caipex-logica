@@ -67,6 +67,11 @@ def check():
     result = execute("tools/egl.py", model, "--facts", facts)
     if result["activation"] != {"R1": True, "R2": None} or result["actualActs"]["통지기록"]["value"] is not None:
         raise ValueError("통지 의무와 실제 행위 구분 오류")
+    model = Path("examples/compiler/exceptions.egl")
+    facts = model.with_suffix(".case.json").read_text(encoding="utf8")
+    result = execute("tools/egl.py", model, "--facts", facts, "--bundle")["result"]
+    if result["activation"] != {"R1": False, "R2": False, "R3": True} or set(result["suppressed"]) != {"R1", "R2"}:
+        raise ValueError("재예외와 억제 근거 불일치")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:
