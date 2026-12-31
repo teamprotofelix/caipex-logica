@@ -16,6 +16,11 @@ def execute(*args, expected=0):
 
 
 def check():
+    impact = ("tools/impact.py", "examples/compiler/impact-before.egl", "examples/compiler/impact-after.egl")
+    scoped, full = execute(*impact), execute(*impact, "--full")
+    if (scoped["verification"] != full["verification"] or scoped["reusedRules"] != ["R2"]
+            or scoped["replayed"] != ["LOG-001 사건/담당자/통지"]):
+        raise ValueError("개정 영향 재검사 불일치")
     limited = execute("tools/solve.py", "examples/compiler/receipt.egl", "--exists", "R1", expected=3)
     if limited["status"] != "NOT_RUN" or not limited["reason"]:
         raise ValueError("오프라인 검증기 부재 표시 오류")
