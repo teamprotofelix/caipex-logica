@@ -47,6 +47,14 @@ def check():
                 or len(rows) != 9 or not all(r["matches"] for r in rows[:5])
                 or not (baseline / "baseline.md").is_file()):
             raise ValueError("EGL 기준 표본 결과 오류")
+        gaps = out.parent / "gaps"
+        counts = execute("tools/egl_gap_map.py", "--samples", "tests/fixtures/egl-baseline/samples.json",
+                         "--gaps", "tests/fixtures/egl-gap-map/gaps.json", "--out", gaps, expected=3)
+        report = json.loads((gaps / "gap-map.json").read_bytes())
+        if (counts != report["sampleCounts"] or sum(counts.values()) != 9
+                or sum(report["unitCounts"].values()) != 11 or counts["미지원"] != 1
+                or report["controls"][1]["different"] != [1, 2] or not (gaps / "gap-map.md").is_file()):
+            raise ValueError("EGL 표현 한계 검토 결과 오류")
         d = Path("tests/fixtures/resume")
         cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", d / "plan.json", "--audit"]
         first = execute(*cmd, "--batch", d / "B003.json", "--out", out.parent / "cut", expected=3)

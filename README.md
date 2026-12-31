@@ -88,3 +88,5 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 [진단보고서 첫 장과 재생 안내](docs/REVIEW.md)에서 같은 사건의 원안과 수정 가설을 비교할 수 있습니다. [가상 비상 통보 예제](tests/fixtures/review/alert/source-map.jsonl)는 허용과 의무의 차이를 보여 줍니다.
 
 [표본별 EGL 실행 결과 측정](docs/EGL_BASELINE.md)에서 기존 모델과 변이, 번역 대조 및 구간 재개 결과를 한 표로 확인할 수 있습니다. 원문 미제공 항목은 미실시로 남습니다.
+
+[표현 한계 검토](docs/EGL_GAP_MAP.md)는 표본별 실행 결과를 원문 단위의 검토 근거와 연결합니다. 수동 전개가 가능한 경우와 번역 오류, 추가 문법이 필요한 경우를 구분합니다.
