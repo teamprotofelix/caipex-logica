@@ -7,11 +7,41 @@ else:
     from ..egl_checks import LIMIT, conflict_keys
 
 
-def values(ir, case):
+def count_test(op, n, low, high):
+    """An open list has no finite upper bound. A straddled threshold stays unknown."""
+    if op == "=":
+        if low > n or (high is not None and high < n):
+            return False
+        return True if low == high == n else None
+    if op in ("<", "<="):
+        opposite = count_test(">=" if op == "<" else ">", n, low, high)
+        return None if opposite is None else not opposite
+    minimum = n + (op == ">")
+    if low >= minimum:
+        return True
+    return False if high is not None and high < minimum else None
+
+
+def values(ir, case, trace=None):
     result = []
-    for node in ir["nodes"]:
+    groups = {g["id"]: g for g in ir.get("sets", [])}
+    for index, node in enumerate(ir["nodes"]):
         op = node["op"]
-        if op == "EQ":
+        if "group" in node:
+            group = groups[node["group"]]
+            members = {m: result[i] for m, i in zip(group["members"], node["args"])}
+            low = sum(v is True for v in members.values())
+            high = low + list(members.values()).count(None) if group["complete"] else None
+            if op == "COUNT":
+                v = count_test(node["comparator"], node["threshold"], low, high)
+            elif op == "EXISTS":
+                v = count_test(">=", 1, low, high)
+            else:
+                v = False if False in members.values() else True if low == high else None
+            if trace is not None:
+                trace.append(dict(node=index, group=group["id"], op=op, at=node["at"],
+                                  members=members, lower=low, upper=high, value=v))
+        elif op == "EQ":
             raw = case.get(ir["facts"][node["fact"]]["name"])
             v = None if raw is None else raw == node["value"]
         elif op == "FACT":
@@ -29,9 +59,12 @@ def values(ir, case):
 
 
 def evaluate(ir, case):
-    if ir["irVersion"] == "2.1":
+    if ir["irVersion"] != "2":
         clean, evidence = validate_case(ir, case)
-        result = run(ir, clean)
+        trace = []
+        result = run(ir, clean, trace)
+        if "sets" in ir:
+            result["quantifiers"] = trace
         result["expertEvidence"] = evidence
         result["conflicts"] = conflict_keys(result["outputs"], None, [])
         return result
@@ -42,8 +75,8 @@ def evaluate(ir, case):
     return run(ir, case)
 
 
-def run(ir, case):
-    table = values(ir, case)
+def run(ir, case, trace=None):
+    table = values(ir, case, trace)
     constraints = [table[i] for i in ir["constraints"]]
     result = dict(status="COMPATIBLE", constraints=constraints, activation={}, outputs={}, evidence={})
     if False in constraints:
@@ -55,11 +88,17 @@ def run(ir, case):
         domains = classes(ir, case)
         if domains is None:
             return dict(result, status="UNKNOWN", reason="입력 조합 한도 초과")
+        uncertain = False
         for bits in product(*domains):
             full = values(ir, case | dict(zip(free, bits)))
-            if all(full[i] for i in ir["constraints"]):
+            checks = [full[i] for i in ir["constraints"]]
+            if all(checks):
                 break
+            if False not in checks:
+                uncertain = True
         else:
+            if uncertain:
+                return dict(result, status="UNKNOWN", reason="불완전 목록으로 제약 미확정")
             return dict(result, status="OUTSIDE")
     for r in ir["rules"]:
         guard = table[r["when"]]
@@ -132,12 +171,18 @@ def check_typed(ir):
     witnesses = {}
     fired = set()
     total = compatible = 0
+    uncertain = False
     for row in product(*domains):
         total += 1
         case = {f["name"]: v for f, v in zip(ir["facts"], row)}
         result = run(ir, case)
         if result["status"] == "OUTSIDE":
             continue
+        if result["status"] == "UNKNOWN":
+            uncertain = True
+            continue
+        if None in result["activation"].values():
+            uncertain = True
         compatible += 1
         fired.update(k for k, v in result["activation"].items() if v)
         for key in conflict_keys(result["outputs"], None, []):
@@ -145,6 +190,9 @@ def check_typed(ir):
                 witnesses[key] = {
                     f["name"]: dict(value=v, evidence="가상 탐색값") if f.get("expert") else v
                     for f, v in zip(ir["facts"], row)}
+    if uncertain:
+        return dict(status="UNKNOWN", reason="불완전 목록으로 검사 미확정", classes=total,
+                    firstWitness=witnesses, unreachable=None)
     return dict(status="ENUMERATED" if compatible else "OUTSIDE", domain="EQUALITY_CLASSES",
                 classes=total, compatible=compatible, firstWitness=witnesses,
                 unreachable=[r["id"] for r in ir["rules"] if r["id"] not in fired] if compatible else None)

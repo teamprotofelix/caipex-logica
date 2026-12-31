@@ -52,6 +52,11 @@ def check():
     case = execute("tools/egl.py", claims, "--facts", facts)
     if case["activation"] != {"R1": True, "R2": False}:
         raise ValueError("청구항별 발동 불일치")
+    sets = Path("examples/compiler/sets.egl")
+    facts = sets.with_suffix(".case.json").read_text(encoding="utf8")
+    case = execute("tools/egl.py", sets, "--facts", facts)
+    if case["activation"] != {"R1": False, "R2": True, "R3": False} or case["quantifiers"][2]["lower"] != 1:
+        raise ValueError("집합 수량자 결과 불일치")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

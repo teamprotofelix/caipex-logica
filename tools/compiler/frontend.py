@@ -26,11 +26,12 @@ class Expr:
     token: Token
     children: tuple = ()
     literal: Token | None = None
+    binding: tuple = ()
 
 
 def expression(field):
     tokens = [Token(m[0], field.line, field.column + m.start())
-              for m in re.finditer(NAME + r"(?:\." + NAME + r")?|-?[0-9]+|\S", field.text)]
+              for m in re.finditer(NAME + r"(?:\." + NAME + r")?|-?[0-9]+|>=|<=|\S", field.text)]
     end = Token("", field.line, field.column + len(field.text))
     stream = iter(tokens)
     current = next(stream, end)
@@ -47,6 +48,20 @@ def expression(field):
         if depth > 40:
             current.fail("중첩 한도 초과")
         t = take()
+        if t.text in ("FORALL", "EXISTS", "COUNT") and current.text == "(":
+            take("(")
+            group = take()
+            take(",")
+            variable = take()
+            take(",")
+            predicate = read(depth+1)
+            take(")")
+            binding = (group, variable)
+            if t.text == "COUNT":
+                if current.text not in ("=", "<", ">", "<=", ">="):
+                    current.fail("COUNT 비교 연산자 필요")
+                binding += (take(), take())
+            return Expr(t, (predicate,), binding=binding)
         if t.text not in ("ALL", "ANY", "NOT"):
             if current.text == "=":
                 take("=")
@@ -98,13 +113,16 @@ def declarations(src, version):
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
         ref = None
-        if version == "0.2" and keyword.text in ("객체", "필드", "판단"):
+        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합"):
             parts = body.text.split("|")
             if len(parts) != 2:
                 body.fail("선언과 근거를 |로 구분하세요")
             left, right = parts
             ref = Token(right.strip(), line.line, body.column+len(left)+1+len(right)-len(right.lstrip()))
             body = Token(left.strip(), line.line, body.column)
+            if keyword.text == "집합":
+                yield keyword, (fields(body, 4, "집합 ID 출원 완전성 구성원 필요"), ref)
+                continue
             if keyword.text == "객체":
                 count = 3 if len(body.text.split()) == 3 else 2
                 yield keyword, (fields(body, count, "객체 선언 오류"), ref)

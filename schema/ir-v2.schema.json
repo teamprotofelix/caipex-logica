@@ -630,6 +630,174 @@
           "additionalProperties": false
         }
       ]
+    },
+    "set": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "complete",
+        "members",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "setNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/typedNode"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "enum": [
+                "FORALL",
+                "EXISTS"
+              ]
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 0
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            },
+            "predicate": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "op",
+            "type",
+            "group",
+            "variable",
+            "args",
+            "at",
+            "predicate"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "COUNT"
+            },
+            "comparator": {
+              "enum": [
+                "=",
+                "<",
+                ">",
+                "<=",
+                ">="
+              ]
+            },
+            "threshold": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "group": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 0
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            },
+            "predicate": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "op",
+            "comparator",
+            "threshold",
+            "type",
+            "group",
+            "variable",
+            "args",
+            "at",
+            "predicate"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "oneOf": [
@@ -749,6 +917,76 @@
         "edition",
         "constraints",
         "rules"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": "2.2"
+        },
+        "languageVersion": {
+          "const": "0.2"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "minItems": 0
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/typedFact"
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/setNode"
+          },
+          "minItems": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "irVersion",
+        "languageVersion",
+        "objects",
+        "facts",
+        "nodes",
+        "edition",
+        "constraints",
+        "rules",
+        "sets"
       ],
       "additionalProperties": false
     }
