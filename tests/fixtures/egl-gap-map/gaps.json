@@ -1,0 +1,101 @@
+{
+  "samplesSha256": "c1095e30c65444a0318846bbd7d7756f837ebcac0fb3da464bacedcd1d29ae0b",
+  "units": [
+    {
+      "sample": "B01",
+      "unit": "S01",
+      "reason": "RULE",
+      "note": "R1 접수 시 기록 의무. 충돌 여부는 표현 가능성과 분리한다."
+    },
+    {
+      "sample": "B01",
+      "unit": "S02",
+      "reason": "READINGS",
+      "note": "A와 B에서 철회를 원칙의 예외로 볼지에 따라 1건이 달라진다."
+    },
+    {
+      "sample": "B02",
+      "unit": "S07",
+      "reason": "RULE",
+      "note": "A7의 허용은 표현 가능하다. B7은 의무로 바꾼 비교용 가설이다."
+    },
+    {
+      "sample": "A04",
+      "unit": null,
+      "reason": "EXPAND",
+      "note": "(1)과 (3)을 N1과 N3으로 나누고 선행 요건을 사실로 풀어 쓴다."
+    },
+    {
+      "sample": "B03",
+      "unit": "S09",
+      "reason": "DATE",
+      "note": "기준일접수의 참·거짓은 외부에서 계산한다. 날짜 비교 자체는 EGL 0.1에 없다."
+    },
+    {
+      "sample": "B03",
+      "unit": "S12",
+      "reason": "EXPAND",
+      "note": "두 첨부의 개별 요건을 A6·A7로 전개했다."
+    },
+    {
+      "sample": "B03",
+      "unit": "S13",
+      "reason": "READINGS",
+      "note": "A8과 B8에서 또는과 및의 결합 순서에 따라 결과 차이가 있다."
+    },
+    {
+      "sample": "B03",
+      "unit": "S14",
+      "reason": "UNREAD",
+      "note": "제9조와 별표 3 원문 확보 전 보류한다."
+    },
+    {
+      "sample": "A09",
+      "unit": "S01",
+      "reason": "RULE",
+      "note": "R1이 두 쪽에 걸친 한 문장의 기록 의무를 표현한다."
+    },
+    {
+      "sample": "A09",
+      "unit": "S02",
+      "reason": "UNREAD",
+      "note": "부표 본문을 판독하지 못했다."
+    },
+    {
+      "sample": "A09",
+      "unit": "S03",
+      "reason": "RULE",
+      "note": "R2의 금지 조건은 접수와 철회의 논리곱이다."
+    },
+    {
+      "sample": "A09",
+      "unit": "S04",
+      "reason": "EXPECTED",
+      "note": "사례의 예상 출력과 원안의 판단이 다르므로 예외 귀속을 확인한다."
+    },
+    {
+      "sample": "A01",
+      "unit": null,
+      "reason": "MISSING",
+      "note": "지정 판본의 PDF가 제공되지 않았다."
+    },
+    {
+      "sample": "A02",
+      "unit": null,
+      "reason": "MISSING",
+      "note": "지정 판본의 PDF가 제공되지 않았다."
+    },
+    {
+      "sample": "A03",
+      "unit": null,
+      "reason": "MISSING",
+      "note": "지정 판본의 PDF가 제공되지 않았다."
+    },
+    {
+      "sample": "A05",
+      "unit": null,
+      "reason": "MISSING",
+      "note": "지정 판본의 PDF가 제공되지 않았다."
+    }
+  ]
+}
