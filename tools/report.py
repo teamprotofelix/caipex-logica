@@ -5,10 +5,10 @@ from string import Template
 
 if __package__:
     from .egl_eval import observations
-    from .review import VERSION
+    from .review import VERSION, MODERN
 else:
     from egl_eval import observations
-    from review import VERSION
+    from review import VERSION, MODERN
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "templates/report.md"
 
@@ -87,7 +87,7 @@ def render(manifest, source, data, details, files, coverage, models):
     unknown = sum(r["status"] != "ENUMERATED" for r in runs)
     requested = manifest["requested"]
     count_label = f"기록한 진단 {len(findings)}건."
-    if manifest["toolVersion"] == VERSION and not findings and len(runs) == unknown:
+    if manifest["toolVersion"] in (VERSION, MODERN) and not findings and len(runs) == unknown:
         count_label = "진단 건수 미확인."
     summary = (f"**{manifest['status']}** · {literal(manifest['edition'])} · 시행일 {manifest['effective'] or '미확인'}"
                f" · 요청 {requested['start']}~{requested['end']}쪽\n\n"
@@ -118,7 +118,7 @@ def render(manifest, source, data, details, files, coverage, models):
         locations[uid] = (f"{uid} PDF {pages['start']}~{pages['end']}쪽 / 인쇄 {literal(u['printed'])} "
                           f"{literal(u['section'])} {literal(u['item'])} {literal(u['location'])}")
         rows.append(f"- {locations[uid]} · {literal(u['quote'])} → {literal(u['ruleIds'] or u['excludedReason'])}")
-    if manifest["toolVersion"] == VERSION:
+    if manifest["toolVersion"] in (VERSION, MODERN):
         summary += "\n\n" + overview(source, data, models, locations)
     if coverage["status"] != "NOT_RUN":
         rows.append("\n### 원문 위치와 규칙 역추적")

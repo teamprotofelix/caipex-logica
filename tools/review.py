@@ -18,6 +18,7 @@ else:
     from translation_audit import inspect_translation
 
 VERSION = "LOGICA 0.2 P13"
+MODERN = "LOGICA 0.2 P23"
 ADVICE = {
     "LOG-001": ("상반된 조치가 동시에 발동할 수 있음", "같은 주체·시점인지 확인하고 단서의 적용 대상을 명시한다."),
     "LOG-002": ("배경 제약에서 원조건을 만족할 수 없음", "제약의 독립 근거와 조건의 부정 범위를 확인한다."),

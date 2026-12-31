@@ -1,0 +1,133 @@
+"""Versioned, reproducible single-model EGL 0.2 analyses. Never execute supplied IR."""
+import stat
+
+if __package__:
+    from .compiler.migration import canonical, compile_source, digest, locations
+    from .compiler.reference import check_typed, evaluate, conflicts
+    from .report import literal
+    from .validate_bundle import decode, encode, hashes, require
+else:
+    from compiler.migration import canonical, compile_source, digest, locations
+    from compiler.reference import check_typed, evaluate, conflicts
+    from report import literal
+    from validate_bundle import decode, encode, hashes, require
+
+
+FILES = {"model.egl", "ir.json", "run.json", "diagnostics.json", "witnesses.jsonl",
+         "manifest.json", "report.md"}
+
+
+def regular(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"일반 파일 필요 {path}")
+    return path.read_bytes()
+
+
+def execute(ir, case):
+    result = evaluate(ir, case)
+    if ir["irVersion"] == "2":
+        result["conflicts"] = conflicts(ir, result)
+    return result
+
+
+def generate(source, case_bytes=None):
+    ir = compile_source(source.decode("utf-8-sig"))
+    require(ir["languageVersion"] == "0.2", "단일 모델은 EGL 0.2 필요. migrate로 먼저 변환하세요")
+    data = {"model.egl": source, "ir.json": canonical(ir)}
+    run = check_typed(ir)
+    witnesses, findings = [], []
+    index = locations(ir, source)
+    rules = {r["id"]: r for r in ir["rules"]}
+
+    def record(label, case, state, result):
+        wid = f"W{len(witnesses)+1}"
+        witnesses.append(dict(witnessId=wid, input=case, result=result))
+        if label.startswith("DERIVATION "):
+            name = label.split()[1]
+            relevant = [c for c in result["derived"][name]["clauses"] if c["active"]]
+        elif ir["irVersion"] == "2.6":
+            relevant = [rules[k] for k in label.split()[-1].split("/")]
+        else:
+            target = label.split()[1]
+            relevant = [r for r in rules.values() if result["activation"].get(r["id"])
+                        and "/".join(r[k] for k in ("scope", "actor", "action")) == target
+                        and r["mode"] in ("의무", "허용", "금지", "재량")]
+        findings.append(dict(findingId=f"D{len(findings)+1}", claim=label, state=state,
+                             witnessId=wid, irSha256=index["irSha256"],
+                             rules=[{k: r[k] for k in ("id", "at", "sourceAt", "unitIds")} for r in relevant]))
+
+    for bucket in ("firstWitness", "unresolvedWitness"):
+        for label, case in sorted(run.get(bucket, {}).items()):
+            result = execute(ir, case)
+            require(label in result.get("conflicts", []) + result.get("pendingConflicts", []),
+                    f"반례 재생 불일치 {label}")
+            record(label, case, "CANDIDATE" if bucket == "firstWitness" else "UNKNOWN", result)
+    if case_bytes is not None:
+        data["case.json"] = case_bytes
+        case = decode(data, "case.json")
+        result = execute(ir, case)
+        run["caseResult"] = result
+        if result["status"] != "OUTSIDE":
+            for label in result["conflicts"] + result.get("pendingConflicts", []):
+                pending = result["status"] == "UNKNOWN" or label in result.get("pendingConflicts", [])
+                record(label, case, "UNKNOWN" if pending else "CASE", result)
+
+    complete = run["status"] == "ENUMERATED"
+    if case_bytes is not None:
+        complete &= (result["status"] == "COMPATIBLE" and result.get("modalStatus") != "UNKNOWN"
+                     and None not in result["activation"].values()
+                     and all(d["status"] == "CALCULATED" for d in result.get("deadlines", {}).values()))
+    run["locations"] = index
+    data["run.json"] = encode(run)
+    data["diagnostics.json"] = encode(findings)
+    data["witnesses.jsonl"] = encode(witnesses, True)
+    lines = ["# EGL 0.2 모델 진단", "", f"판본 {literal(ir['edition'])} · IR {ir['irVersion']}",
+             f"전체 검사 {run['status']} · 입력 조합 {run.get('classes', '미산출')} · 진단 기록 {len(findings)}건",
+             "모델의 충돌 후보와 미확정 결과를 표시한다. PDF 대조와 법적 판단은 별도다.",
+             f"IR SHA-256 {index['irSha256']}", ""]
+    if "reason" in run:
+        lines.append(literal(run["reason"]))
+    if run.get("unreachable"):
+        lines.append("발동 불가 규칙 " + literal(run["unreachable"]))
+    for finding, witness in zip(findings, witnesses):
+        lines.extend(["", f"## {finding['findingId']} · {finding['state']} · {literal(finding['claim'])}",
+                      f"{witness['witnessId']} 입력 {literal(witness['input'])}"])
+        for rule in finding["rules"]:
+            at = rule["at"]
+            item = rules.get(rule["id"])
+            effect = (" ".join(item[k] for k in ("actor", "mode", "direction", "action", "target", "time")
+                               if k in item) if item else "도출 근거")
+            lines.append(f"- {rule['id']} · {literal(effect)} · model.egl {at['line']}행 {at['column']}열 · "
+                         + " ".join(rule["unitIds"]))
+        lines.append("각 근거와 적용 범위, 예외 우선관계를 대조한다.")
+    if case_bytes is not None:
+        lines.extend(["", "## 지정 사건", "", "입력 " + literal(case), "",
+                      f"제약 적합성 {result['status']}", ""])
+        for rid, value in result["activation"].items():
+            label = {True: "발동", False: "미발동", None: "미상"}[value]
+            lines.append(f"- {rid} · {label}")
+        for key, label in (("outputs", "효과"), ("suppressed", "억제"), ("conflicts", "충돌 후보"),
+                           ("pendingConflicts", "보류"), ("uncheckedModes", "양태 검사 제외"),
+                           ("deadlines", "기한"), ("reason", "사유")):
+            if result.get(key):
+                lines.append(f"- {label} " + literal(result[key]))
+        lines.extend(["", "전체 입력별 근거와 추론 경로는 run.json의 caseResult에서 확인한다."])
+    data["report.md"] = ("\n".join(lines)+"\n").encode()
+    files = hashes(data)
+    manifest = dict(formatVersion="egl-analysis-1", toolVersion="LOGICA P23",
+                    runId=digest(canonical(files)), status="complete" if complete else "partial",
+                    languageVersion="0.2", irVersion=ir["irVersion"], files=files)
+    data["manifest.json"] = encode(manifest)
+    return manifest, data
+
+
+def verify(root):
+    names = {p.name for p in root.iterdir()}
+    require(names == FILES or names == FILES | {"case.json"}, "단일 모델 묶음 파일 목록 오류")
+    data = {name: regular(root/name) for name in sorted(names)}
+    saved = decode(data, "manifest.json")
+    require(isinstance(saved, dict) and saved.get("files") == hashes(data), "단일 모델 해시 불일치")
+    manifest, expected = generate(data["model.egl"], data.get("case.json"))
+    for key in expected:
+        require(expected[key] == data[key], f"모델 재생 불일치 {key}")
+    return manifest, data

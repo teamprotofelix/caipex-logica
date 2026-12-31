@@ -1,4 +1,4 @@
-# EGL 0.2 실험판 · P22 양태와 부작위
+# EGL 0.2 실험판 · P23 분석 묶음과 이관
 
 [기존 0.1 문법](EGL.md)의 논리식, 10개 양태와 줄 단위 선언을 지원하며 P22에서 면제를 추가했다. 파일 첫 선언을 `EGL 0.2 판본명`으로 쓰면 새 경로가 선택된다. [실행 예제](../examples/compiler/receipt.egl)와 [저장한 IR](../examples/compiler/receipt.ir.json)을 함께 확인한다.
 
@@ -46,7 +46,7 @@ python3 tools/egl.py examples/notice.egl --v2 --compare examples/notice-mutant.e
 
 스키마는 구조를 검사한다. 인덱스 유효성과 원본 일치는 소스에서 다시 컴파일해 확인한다. --verify-ir은 JSON 객체 키 순서를 무시하고 전체 구조를 비교하며 외부 IR을 직접 실행하지 않는다. 0.1에서 --v2로 저장했다면 검증에도 --v2를 붙인다. MATCH는 컴파일 결과가 같다는 뜻이다. 원본 바이트의 동일성이나 해석의 타당성은 별도 확인한다.
 
-P22의 0.2 지원 범위는 tools/egl.py CLI다. 기존 logica.py 분석 묶음, 구간 통합과 번역 대조는 계속 0.1을 사용한다. 새 IR을 기존 묶음에 덮어쓰지 않는다. P23에서 묶음 이관을 검토한다.
+[이관 및 실행 안내](MIGRATION.md)에 따라 tools/logica.py에서 원문 대응표가 있는 논리 모델 또는 단일 확장 모델을 검토한다.
 
 ## 청구항별 판단과 IR 2.1
 
@@ -149,7 +149,7 @@ python3 tools/egl.py "$demo" --facts "$facts" --bundle > case-bundle.json
 | 2024-03-04 | 참 | 거짓 |
 | 2024-03-05 | 거짓 | 참 |
 
-IR 2.3의 deadlines에는 기산일 인덱스·기간·정책이, calendars에는 달력 판본과 적용 범위가 있다. 각 선언의 source·unitIds·위치를 확인한다. --bundle은 IR 2.3·2.4·2.5·2.6과 --facts를 함께 사용할 때 egl-case-1 JSON에 ir, facts, result를 기록한다. 원본 EGL과 함께 보관하고 같은 입력으로 재실행해 비교한다. 이 사건 묶음은 P23에서 이관할 기존 logica.py 분석 ZIP과 별개다.
+IR 2.3의 deadlines에는 기산일 인덱스·기간·정책이, calendars에는 달력 판본과 적용 범위가 있다. 각 선언의 source·unitIds·위치를 확인한다. --bundle은 IR 2.3·2.4·2.5·2.6과 --facts를 함께 사용할 때 egl-case-1 JSON에 ir, facts, result를 기록한다. 원본 EGL과 함께 보관하고 같은 입력으로 재실행해 비교한다. 이 사건 묶음은 logica.py의 재생 가능한 분석 ZIP과 별개다.
 
 ## 도출 사실과 실제 행위 · IR 2.4
 
@@ -286,4 +286,4 @@ python3 tools/egl.py "$demo" --facts '{"신청":true,"기제출":false,"제한":
 
 - 제약 적합성은 status, 양태 검사 상태는 modalStatus에서 읽는다. CHECKED는 검사 실행을 뜻한다. modalCandidates에서 두 규칙 ID를 찾고 evidence로 원문 근거를 대조한다. conflicts에는 도출 충돌도 포함될 수 있다.
 - 우선 근거를 -로 두면 그 관계의 대상 규칙이 배제될 수 있으므로 관련 충돌은 pendingConflicts로 보류한다. 발동이 미상이거나 적용 가능한 우선 근거가 빠지면 modalStatus는 UNKNOWN이다. 전수 검사도 UNKNOWN을 반환하고 보류 입력은 unresolvedWitness에, 독립적으로 확인된 충돌 입력은 firstWitness에 기록한다.
-- 관계표는 실험판의 명시적 해석이다. 실제 원문의 재량 범위와 예외 적용 여부를 별도로 확인한다. 분석 ZIP 이관은 P23 대상이다.
+- 관계표는 실험판의 명시적 해석이다. 실제 원문의 재량 범위와 예외 적용 여부를 별도로 확인한다. 분석 ZIP은 단일 모델 경로로 생성한다.

@@ -129,6 +129,22 @@ def check():
                 result = Path(clean).resolve().relative_to(Path.cwd()) / "result"
                 archive.extractall(result)
                 execute("tools/logica.py", "replay", "--bundle", result)
+        migrated = out.parent / "migrated"
+        converted = execute("tools/logica.py", "migrate", "--input", fixture, "--out", migrated)
+        if converted["models"]["models/A/main.egl"]["allowed"] != 4:
+            raise ValueError("이관 사건 수 오류")
+        for i, model in enumerate((migrated, Path("examples/compiler/modalities.egl"))):
+            folder = out.parent / f"modern{i}"
+            execute("tools/logica.py", "review", "--input", model, "--out", folder)
+            execute("tools/logica.py", "validate", "--bundle", folder)
+            archive = folder.with_suffix(".zip")
+            execute("tools/logica.py", "pack", "--bundle", folder, "--out", archive)
+            clean = out.parent / f"replay{i}"
+            with ZipFile(archive) as zipped:
+                zipped.extractall(clean)
+            execute("tools/logica.py", "replay", "--bundle", clean)
+            if "LOG-001" not in (clean/"diagnostics.json").read_text(encoding="utf8"):
+                raise ValueError("신판 충돌 누락")
         alert = out.parent / "alert"
         execute("tools/logica.py", "review", "--input", fixture.parent / "alert", "--out", alert)
         execute("tools/logica.py", "replay", "--bundle", alert)

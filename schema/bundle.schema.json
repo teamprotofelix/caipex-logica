@@ -23,7 +23,7 @@
       "type": "object",
       "properties": {
         "formatVersion": {
-          "const": "0.2"
+          "enum": ["0.2", "0.3"]
         },
         "runId": {
           "type": "string",
