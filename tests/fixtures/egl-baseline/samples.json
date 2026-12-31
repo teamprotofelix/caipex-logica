@@ -1,0 +1,195 @@
+{
+  "samples": [
+    {
+      "id": "B01",
+      "kind": "review",
+      "edition": "SYNTHETIC_CONFLICT",
+      "location": {
+        "start": 1,
+        "end": 1,
+        "item": "basic",
+        "unitIds": [
+          "S01",
+          "S02"
+        ]
+      },
+      "reading": "prepared",
+      "input": "tests/fixtures/review/basic",
+      "compare": [
+        "A/main",
+        "B/main"
+      ],
+      "expected": {
+        "cases": 4,
+        "findings": 1,
+        "beforeConflicts": 1,
+        "afterConflicts": 0,
+        "effect": 1,
+        "basisOnly": 0,
+        "witnesses": 2,
+        "effectMatch": 1
+      },
+      "firstEffect": {
+        "input": {
+          "접수": true,
+          "철회": true
+        },
+        "before": [
+          "사건/담당자/기록/의무",
+          "사건/담당자/기록/금지"
+        ],
+        "after": [
+          "사건/담당자/기록/금지"
+        ]
+      }
+    },
+    {
+      "id": "B02",
+      "kind": "review",
+      "edition": "ALERT",
+      "location": {
+        "start": 7,
+        "end": 7,
+        "item": "alert",
+        "unitIds": [
+          "S07"
+        ]
+      },
+      "reading": "prepared",
+      "input": "tests/fixtures/review/alert",
+      "compare": [
+        "A/main",
+        "B/main"
+      ],
+      "expected": {
+        "cases": 2,
+        "findings": 0,
+        "beforeConflicts": 0,
+        "afterConflicts": 0,
+        "effect": 1,
+        "basisOnly": 0,
+        "witnesses": 1,
+        "effectMatch": 1
+      },
+      "firstEffect": {
+        "input": {
+          "긴급": true
+        },
+        "before": [
+          "경보/센터/통보/허용"
+        ],
+        "after": [
+          "경보/센터/통보/의무"
+        ]
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "notice",
+      "edition": "KR7_20260312_재통지허용경로",
+      "location": {
+        "start": 801,
+        "end": 801,
+        "item": "8301",
+        "unitIds": []
+      },
+      "reading": "prepared",
+      "expected": {
+        "cases": 512,
+        "effect": 15,
+        "basisOnly": 1,
+        "irMatch": 1
+      }
+    },
+    {
+      "id": "B03",
+      "kind": "translation",
+      "edition": "DEMO_KO_1",
+      "location": {
+        "start": 1,
+        "end": 1,
+        "item": "가상 번역",
+        "unitIds": [
+          "S14"
+        ]
+      },
+      "reading": "prepared",
+      "expected": {
+        "mapped": 9,
+        "held": 1,
+        "candidates": 1,
+        "differences": 256
+      }
+    },
+    {
+      "id": "A09",
+      "kind": "resume",
+      "edition": "가상_발췌",
+      "location": {
+        "start": 1,
+        "end": 4,
+        "item": "가상 발췌",
+        "unitIds": [
+          "S01",
+          "S02",
+          "S03",
+          "S04"
+        ]
+      },
+      "reading": "prepared",
+      "expected": {
+        "identical": 1,
+        "pending": 1,
+        "conflicts": 1
+      }
+    },
+    {
+      "id": "A01",
+      "kind": "review",
+      "edition": "KR7_20260312",
+      "location": {
+        "start": 201,
+        "end": 201,
+        "item": "2421",
+        "unitIds": []
+      },
+      "reading": "missing"
+    },
+    {
+      "id": "A02",
+      "kind": "review",
+      "edition": "KR7_20260312",
+      "location": {
+        "start": 367,
+        "end": 369,
+        "item": "기간 표",
+        "unitIds": []
+      },
+      "reading": "missing"
+    },
+    {
+      "id": "A03",
+      "kind": "review",
+      "edition": "KR7_20260312",
+      "location": {
+        "start": 801,
+        "end": 801,
+        "item": "8301",
+        "unitIds": []
+      },
+      "reading": "missing"
+    },
+    {
+      "id": "A05",
+      "kind": "review",
+      "edition": "KR7_20260312",
+      "location": {
+        "start": 785,
+        "end": 785,
+        "item": "8101",
+        "unitIds": []
+      },
+      "reading": "missing"
+    }
+  ]
+}

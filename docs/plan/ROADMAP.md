@@ -1,5 +1,7 @@
 # CAIPEX LOGICA 후속 개발 계획
 
+[P14–P34 통합 개발계획](CAIPEX_LOGICA_P14-P34.md) · [PR 진행관리표](CAIPEX_LOGICA_P14-P34.csv) · [P14 표본 실행](../EGL_BASELINE.md)
+
 기준판은 P07 병합본 `2b5eee2`이다. [개발 기록](STATUS.md)에 실제 결과를 남긴다. P08은 [기존 개발계획서](CODEX_RUNBOOK.md)의 인수시험이며 P09 이후는 시험 결과에 따라 순서를 조정할 제안이다. 단계 번호와 GitHub PR 번호는 독립적이다.
 
 ## 제품 목표와 현재 판단

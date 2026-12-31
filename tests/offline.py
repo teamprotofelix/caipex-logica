@@ -39,6 +39,14 @@ def check():
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:
         out = Path(folder).resolve().relative_to(Path.cwd()) / "example"
+        baseline = out.parent / "baseline"
+        counts = execute("tools/egl_baseline.py", "--samples", "tests/fixtures/egl-baseline",
+                         "--out", baseline, expected=3)
+        rows = json.loads((baseline / "baseline.json").read_bytes())["rows"]
+        if (counts != dict(PASS=3, MISMATCH=0, PARTIAL=2, UNKNOWN=0, NOT_RUN=4)
+                or len(rows) != 9 or not all(r["matches"] for r in rows[:5])
+                or not (baseline / "baseline.md").is_file()):
+            raise ValueError("EGL 기준 표본 결과 오류")
         d = Path("tests/fixtures/resume")
         cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", d / "plan.json", "--audit"]
         first = execute(*cmd, "--batch", d / "B003.json", "--out", out.parent / "cut", expected=3)

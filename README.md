@@ -86,3 +86,5 @@ python3 tools/logica.py pack --bundle private/run01 --out private/run01.zip
 [구간별 실습](docs/BATCHING.md)에서 `python3 tools/batches.py`에 `--audit`를 붙이면 장 간 참조, 용어 변경에 따른 재검토 후보와 실제로 검사한 구간을 JSON으로 받습니다. 진행표와 복구 기록은 비공개로 보관하세요.
 
 [진단보고서 첫 장과 재생 안내](docs/REVIEW.md)에서 같은 사건의 원안과 수정 가설을 비교할 수 있습니다. [가상 비상 통보 예제](tests/fixtures/review/alert/source-map.jsonl)는 허용과 의무의 차이를 보여 줍니다.
+
+[표본별 EGL 실행 결과 측정](docs/EGL_BASELINE.md)에서 기존 모델과 변이, 번역 대조 및 구간 재개 결과를 한 표로 확인할 수 있습니다. 원문 미제공 항목은 미실시로 남습니다.
