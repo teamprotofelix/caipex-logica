@@ -109,7 +109,7 @@ def main():
             result = partial(model, case)
     elif model is None:
         if any(x is not None for x in (args.checks, args.compare, args.target)):
-            raise ValueError("IR 2.1은 비교·질문·대상 지정 미지원")
+            raise ValueError("타입·집합 모델은 비교·질문·대상 지정 미지원")
         if __package__:
             from .compiler.reference import check_typed
         else:
@@ -120,7 +120,7 @@ def main():
     else:
         other = compile_file(args.compare, args.v2)[0] if args.compare is not None else None
         if args.compare is not None and other is None:
-            raise ValueError("IR 2.1 비교 미지원")
+            raise ValueError("타입·집합 모델 비교 미지원")
         result = check(model, other, args.target)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

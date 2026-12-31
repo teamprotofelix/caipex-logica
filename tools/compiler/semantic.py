@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import re
-from .frontend import header, declarations
+from .frontend import header, declarations, Token, Expr
 
 if __package__ == "compiler":
     from egl_parser import MODES, name
@@ -62,6 +62,7 @@ def compile_source(src):
     symbols, ids = {}, set()
 
     objects = {}
+    groups = {}
 
     def resolve(t, scope):
         if t.text not in symbols:
@@ -72,10 +73,69 @@ def compile_source(src):
             t.fail("규칙 범위 밖 객체 필드")
         return index
 
+    def quantify(expr, scope, node):
+        group, variable, *comparison = expr.binding
+        if group.text not in groups:
+            group.fail("미선언 집합")
+        data = groups[group.text]
+        if scope is not None and scope != data["owner"]:
+            group.fail("규칙 범위 밖 집합")
+        var = identifier(variable)
+        if var in objects or var in symbols or var in groups:
+            variable.fail("변수와 기존 이름 충돌")
+        node.update(op=expr.token.text, group=group.text, variable=var, args=[])
+        if comparison:
+            op, bound = comparison
+            if not re.fullmatch(r"[0-9]+", bound.text):
+                bound.fail("COUNT 경계는 음이 아닌 정수 필요")
+            try:
+                node.update(comparator=op.text, threshold=int(bound.text))
+            except ValueError:
+                bound.fail("COUNT 경계 범위 오류")
+
+        # Only bound field paths are legal inside the predicate. Check the
+        # path even for an empty set, where there is no concrete field type.
+        signatures = {}
+
+        def expand(term, member):
+            t = term.token
+            if len(nodes) >= 100000:
+                t.fail("수량자 전개 노드 한도 초과")
+            if term.binding:
+                t.fail("중첩 수량자 미지원")
+            if term.children:
+                args = [expand(a, member) for a in term.children]
+                if member is not None:
+                    nodes.append(dict(op=t.text, type="boolean", at=t.loc(), args=args))
+                    return len(nodes)-1
+                return t.text + "(" + ",".join(args) + ")"
+            prefix, _, field = t.text.partition(".")
+            if prefix != var or not field:
+                t.fail("수량자 변수의 필드만 허용")
+            identifier(Token(field, t.line, t.column+len(var)+1))
+            if member is None:
+                if term.literal and not re.fullmatch(r"-?[0-9]+", term.literal.text):
+                    identifier(term.literal)
+                return t.text + ("=" + term.literal.text if term.literal else "")
+            path = Token(member+"."+field, t.line, t.column)
+            fact = facts[resolve(path, member)]
+            signature = (fact["type"], fact.get("choices"), fact["expert"])
+            if signatures.setdefault(field, signature) != signature:
+                t.fail("집합 필드 타입 또는 판단 방식 불일치")
+            return bind(Expr(path, literal=term.literal), member)
+
+        predicate = expr.children[0]
+        # Preserve the predicate for replay even when no member can be expanded.
+        node["predicate"] = expand(predicate, None)
+        for member in data["members"]:
+            node["args"].append(expand(predicate, member))
+
     def bind(expr, scope=None):
         t = expr.token
         node = dict(type="boolean", at=t.loc())
-        if expr.children:
+        if expr.binding:
+            quantify(expr, scope, node)
+        elif expr.children:
             node.update(op=t.text, args=[bind(a, scope) for a in expr.children])
         else:
             index = resolve(t, scope)
@@ -92,11 +152,28 @@ def compile_source(src):
         return len(nodes)-1
 
     for token, value in declarations(src, version):
-        if token.text == "객체":
+        if token.text == "집합":
+            (key, owner, flag, listing), ref = value
+            gid = identifier(key)
+            if gid in groups or gid in objects or gid in symbols:
+                key.fail("집합 ID 중복")
+            if objects.get(owner.text, {}).get("kind") != "출원":
+                owner.fail("집합의 소속 출원 필요")
+            if flag.text not in ("완전", "불완전"):
+                flag.fail("완전 또는 불완전 표시 필요")
+            members = [] if listing.text == "-" else listing.text.split(",")
+            if len(set(members)) != len(members):
+                listing.fail("집합 원소 중복")
+            for member in members:
+                if objects.get(member, {}).get("parent") != owner.text:
+                    listing.fail(f"소속 청구항 필요 {member}")
+            groups[gid] = dict(id=gid, owner=owner.text, complete=flag.text == "완전",
+                               members=members, at=key.loc(), **provenance(ref, version))
+        elif token.text == "객체":
             parts, ref = value
             key, category = parts[:2]
             oid = identifier(key)
-            if oid in objects or oid in symbols:
+            if oid in objects or oid in symbols or oid in groups:
                 key.fail("객체 ID 중복")
             obj = dict(id=oid, kind=category.text, at=key.loc(), **provenance(ref, version))
             if category.text == "청구항" and len(parts) == 3:
@@ -122,7 +199,7 @@ def compile_source(src):
                             **provenance(ref, version))
             else:
                 identifier(key)
-            if key.text in symbols or key.text in objects:
+            if key.text in symbols or key.text in objects or key.text in groups:
                 key.fail("사실 중복")
             symbols[key.text] = len(facts)
             facts.append(fact)
@@ -151,6 +228,8 @@ def compile_source(src):
               constraints=constraints, rules=rules)
     if objects or any(f["type"] != "boolean" for f in facts):
         ir.update(irVersion="2.1", objects=list(objects.values()))
+    if groups:
+        ir.update(irVersion="2.2", sets=list(groups.values()))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")

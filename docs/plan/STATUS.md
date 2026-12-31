@@ -24,7 +24,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P14 EGL 기준선 | feat/egl-baseline | [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14) 병합 완료 | main 검사·공개 키트 확인, 실제 4행 미실시 |
 | P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) 병합 완료 | main 검사·배포 및 공개 키트 확인 |
 | P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | IR 2.1과 청구항별 입력 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -193,3 +193,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 조건·예외·필요 요건의 다른 항 참조, 다른 출원 접근, 논리와 정수 혼용, 근거 누락, 필수 키 누락과 미상, 변조된 IR을 시험했다. 가상 2개 항의 판단을 맞바꾸면 발동 규칙도 R1에서 R2로 바뀐다. 동일 대상 충돌 반례를 다시 입력해 재현했다.
 - 로컬 222개 시험, 빌드, 소켓 차단 키트, 기존 notice IR과 512건 비교 통과. 예제는 등가 입력 32조합에서 충돌과 도달 불가 규칙이 없었다. 실제 PDF와 독립 평가 미실시. 0.2는 CLI 실험판이며 집합은 P18, 정수 대소 비교는 P19, 분석 묶음 이관은 P23에서 다룬다.
 - [8557f48의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52930678342)가 통과했다. 최종 CI와 main 배포, 공개 키트 실측은 [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52930785289)와 [ee6a570의 main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52930890349)가 성공했다. 공개 파일 5개 일치, ZIP(de6eda7453c8885005f31e250f0ea32e9d981d5620f5bbaa055d4d8008e58449) 소켓 차단 시험과 IR 2.1 및 사건 결과 대조 통과.
+
+## P18
+
+- 원격 main ee6a570에서 222개 시험과 빌드 통과. [EGL 0.2 집합](../EGL_02.md)에 같은 출원의 청구항 집합, 목록 완전성, FORALL·EXISTS·COUNT, 조건별 항 ID와 개수 범위를 추가했다.
+- 자체 검토 중 빈 집합에서도 조건 변경을 IR 재대조로 식별하도록 수정했다. 다른 출원 접근, 변수 범위 이탈, 중복 항과 서로 다른 필드 타입을 거부한다. 빈 목록은 변수와 문법만 검증한다.
+- 완전·불완전 목록과 원소 0~2개의 참·거짓·미상 조합 26건에서 수동 전개 결과와 대조했다. COUNT 비교 5종과 경계 0~3을 포함한다. 충돌 반례 재입력, 불완전한 제약의 UNKNOWN도 확인했다. 중첩 수량자와 실제 PDF 독립 평가는 미실시다. 일반 정수 비교는 P19에서 진행한다.
+- 로컬 시험 230개, 빌드, 소켓 차단 키트와 기존 notice IR 및 512건 비교가 통과했다.
