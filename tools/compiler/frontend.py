@@ -1,4 +1,4 @@
-"""P16 syntax tree with one-based Unicode character positions."""
+"""EGL syntax tree with one-based Unicode character positions."""
 from dataclasses import dataclass
 import re
 
@@ -25,11 +25,12 @@ class Token:
 class Expr:
     token: Token
     children: tuple = ()
+    literal: Token | None = None
 
 
 def expression(field):
     tokens = [Token(m[0], field.line, field.column + m.start())
-              for m in re.finditer(NAME + r"|\S", field.text)]
+              for m in re.finditer(NAME + r"(?:\." + NAME + r")?|-?[0-9]+|\S", field.text)]
     end = Token("", field.line, field.column + len(field.text))
     stream = iter(tokens)
     current = next(stream, end)
@@ -47,6 +48,9 @@ def expression(field):
             current.fail("중첩 한도 초과")
         t = take()
         if t.text not in ("ALL", "ANY", "NOT"):
+            if current.text == "=":
+                take("=")
+                return Expr(t, literal=take())
             return Expr(t)
         take("(")
         args = [read(depth+1)]
@@ -93,13 +97,28 @@ def declarations(src, version):
     next(source)
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
-        if keyword.text == "사실":
+        ref = None
+        if version == "0.2" and keyword.text in ("객체", "필드", "판단"):
+            parts = body.text.split("|")
+            if len(parts) != 2:
+                body.fail("선언과 근거를 |로 구분하세요")
+            left, right = parts
+            ref = Token(right.strip(), line.line, body.column+len(left)+1+len(right)-len(right.lstrip()))
+            body = Token(left.strip(), line.line, body.column)
+            if keyword.text == "객체":
+                count = 3 if len(body.text.split()) == 3 else 2
+                yield keyword, (fields(body, count, "객체 선언 오류"), ref)
+                continue
+        if keyword.text == "사실" or ref is not None:
             key, definition = fields(body, 2, "사실명과 정의 필요", rest=True)
+            kind = None
             if version == "0.2" and definition.text.startswith(":"):
-                sep, kind, definition = fields(definition, 3, ": 논리 정의 필요", rest=True)
-                if sep.text != ":" or kind.text != "논리":
-                    kind.fail("P16은 논리 타입만 지원")
-            yield keyword, (key, definition)
+                sep, kind, definition = fields(definition, 3, ": 타입 정의 필요", rest=True)
+                if sep.text != ":":
+                    sep.fail("타입 구분자 오류")
+            elif ref is not None:
+                key.fail("필드 타입 필요")
+            yield keyword, (key, kind, definition, ref)
         elif keyword.text == "제약":
             yield keyword, expression(body)
         elif keyword.text == "규칙":

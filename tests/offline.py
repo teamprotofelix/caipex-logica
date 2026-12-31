@@ -47,6 +47,11 @@ def check():
     if case["evidence"]["R2"]["unitIds"] != ["S02"]:
         raise ValueError("IR v2 근거 오류")
     execute("tools/egl.py", "examples/notice.egl", "--v2", "--ir")
+    claims = Path("examples/compiler/claims.egl")
+    facts = claims.with_suffix(".case.json").read_text(encoding="utf8")
+    case = execute("tools/egl.py", claims, "--facts", facts)
+    if case["activation"] != {"R1": True, "R2": False}:
+        raise ValueError("청구항별 발동 불일치")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

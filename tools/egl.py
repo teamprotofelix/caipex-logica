@@ -71,7 +71,7 @@ def compile_file(path, force):
     else:
         from compiler.semantic import compile_source, lower
     ir = compile_source(src)
-    model = lower(ir)
+    model = lower(ir) if ir["irVersion"] == "2" else None
     if version == "0.1" and model != parse(src):
         raise ValueError("0.1 구문 분석 결과와 IR v2 변환 결과 불일치")
     return model, ir
@@ -85,7 +85,7 @@ def main():
     mode.add_argument("--verify-ir", help="check saved IR against recompiled source")
     mode.add_argument("--ir", action="store_true")
     mode.add_argument("--compare")
-    mode.add_argument("--facts", help="JSON boolean/null object")
+    mode.add_argument("--facts", help="JSON facts by name or object.field")
     mode.add_argument("--target", help="scope/actor/action (exploration only)")
     mode.add_argument("--checks", help="checks.json for this model")
     args = parser.parse_args()
@@ -107,10 +107,20 @@ def main():
             result = evaluate(ir, case)
         else:
             result = partial(model, case)
+    elif model is None:
+        if any(x is not None for x in (args.checks, args.compare, args.target)):
+            raise ValueError("IR 2.1은 비교·질문·대상 지정 미지원")
+        if __package__:
+            from .compiler.reference import check_typed
+        else:
+            from compiler.reference import check_typed
+        result = check_typed(ir)
     elif args.checks is not None:
         result = run_questions(model, args.file, args.checks)
     else:
         other = compile_file(args.compare, args.v2)[0] if args.compare is not None else None
+        if args.compare is not None and other is None:
+            raise ValueError("IR 2.1 비교 미지원")
         result = check(model, other, args.target)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
