@@ -35,6 +35,18 @@ def check():
             or scaled["domain"]["visited"] != 52 or scaled["domain"]["replayed"] != 2
             or any(len(hit["input"]) != 20 for hit in scaled["firstWitness"].values())):
         raise ValueError("독립 탐색 결과 오류")
+    sample = "examples/compiler/receipt.egl"
+    saved = "examples/compiler/receipt.ir.json"
+    if execute("tools/egl.py", sample, "--verify-ir", saved)["status"] != "MATCH":
+        raise ValueError("IR v2 재생 오류")
+    for facts, active in (({"접수": True}, None), ({"접수": True, "철회": False}, True),
+                          ({"접수": True, "철회": True}, False)):
+        case = execute("tools/egl.py", sample, "--facts", json.dumps(facts))
+        if case["activation"]["R1"] is not active:
+            raise ValueError("IR v2 발동 오류")
+    if case["evidence"]["R2"]["unitIds"] != ["S02"]:
+        raise ValueError("IR v2 근거 오류")
+    execute("tools/egl.py", "examples/notice.egl", "--v2", "--ir")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

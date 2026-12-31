@@ -1,0 +1,164 @@
+{
+  "irVersion": "2",
+  "languageVersion": "0.2",
+  "edition": "가상_접수",
+  "facts": [
+    {
+      "name": "접수",
+      "type": "boolean",
+      "definition": "신청이 접수되었다",
+      "at": {
+        "line": 2,
+        "column": 4
+      }
+    },
+    {
+      "name": "철회",
+      "type": "boolean",
+      "definition": "같은 신청이 철회되었다",
+      "at": {
+        "line": 3,
+        "column": 4
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "type": "boolean",
+      "at": {
+        "line": 4,
+        "column": 8
+      },
+      "op": "FACT",
+      "fact": 0
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 4,
+        "column": 15
+      },
+      "op": "FACT",
+      "fact": 1
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 4,
+        "column": 11
+      },
+      "op": "NOT",
+      "args": [
+        1
+      ]
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 4,
+        "column": 4
+      },
+      "op": "ANY",
+      "args": [
+        0,
+        2
+      ]
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 5,
+        "column": 16
+      },
+      "op": "FACT",
+      "fact": 0
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 5,
+        "column": 21
+      },
+      "op": "FACT",
+      "fact": 1
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 6,
+        "column": 20
+      },
+      "op": "FACT",
+      "fact": 0
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 6,
+        "column": 23
+      },
+      "op": "FACT",
+      "fact": 1
+    },
+    {
+      "type": "boolean",
+      "at": {
+        "line": 6,
+        "column": 16
+      },
+      "op": "ALL",
+      "args": [
+        6,
+        7
+      ]
+    }
+  ],
+  "constraints": [
+    3
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "at": {
+        "line": 5,
+        "column": 4
+      },
+      "scope": "사건",
+      "actor": "담당자",
+      "when": 4,
+      "unless": 5,
+      "mode": "의무",
+      "action": "기록",
+      "source": "S01 S02 가상 원칙과 단서",
+      "sourceAt": {
+        "line": 5,
+        "column": 34
+      },
+      "unitIds": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "R2",
+      "at": {
+        "line": 6,
+        "column": 4
+      },
+      "scope": "사건",
+      "actor": "담당자",
+      "when": 8,
+      "unless": null,
+      "mode": "금지",
+      "action": "기록",
+      "source": "S02 가상 단서",
+      "sourceAt": {
+        "line": 6,
+        "column": 41
+      },
+      "unitIds": [
+        "S02"
+      ]
+    }
+  ]
+}

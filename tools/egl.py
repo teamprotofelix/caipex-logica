@@ -1,4 +1,4 @@
-"""EGL 0.1 CLI and compatibility imports for existing callers."""
+"""EGL 0.1 and experimental 0.2 CLI and compatibility imports for existing callers."""
 import argparse
 import json
 import sys
@@ -57,31 +57,67 @@ def run_questions(model, file, path):
     return {"questions": results}
 
 
+def compile_file(path, force):
+    if __package__:
+        from .compiler.frontend import header
+    else:
+        from compiler.frontend import header
+    src = Path(path).read_text(encoding="utf-8-sig")
+    version, _ = header(src)
+    if version == "0.1" and not force:
+        return parse(src), None
+    if __package__:
+        from .compiler.semantic import compile_source, lower
+    else:
+        from compiler.semantic import compile_source, lower
+    ir = compile_source(src)
+    model = lower(ir)
+    if version == "0.1" and model != parse(src):
+        raise ValueError("0.1 구문 분석 결과와 IR v2 변환 결과 불일치")
+    return model, ir
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
+    parser.add_argument("--v2", action="store_true", help="compile EGL 0.1 via the Boolean IR v2 path")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify-ir", help="check saved IR against recompiled source")
     mode.add_argument("--ir", action="store_true")
     mode.add_argument("--compare")
     mode.add_argument("--facts", help="JSON boolean/null object")
     mode.add_argument("--target", help="scope/actor/action (exploration only)")
     mode.add_argument("--checks", help="checks.json for this model")
     args = parser.parse_args()
-    model = load(args.file)
-    if args.ir:
-        result = model
+    model, ir = compile_file(args.file, args.v2)
+    if args.verify_ir is not None:
+        saved = json.loads(Path(args.verify_ir).read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
+        if json.dumps(saved, sort_keys=True) != json.dumps(ir or model, sort_keys=True):
+            raise ValueError("저장 IR과 원문 재컴파일 결과 불일치")
+        result = {"status": "MATCH", "irVersion": ir["irVersion"] if ir else "legacy"}
+    elif args.ir:
+        result = ir or model
     elif args.facts is not None:
-        result = partial(model, json.loads(args.facts, object_pairs_hook=unique_keys))
+        case = json.loads(args.facts, object_pairs_hook=unique_keys)
+        if ir:
+            if __package__:
+                from .compiler.reference import evaluate
+            else:
+                from compiler.reference import evaluate
+            result = evaluate(ir, case)
+        else:
+            result = partial(model, case)
     elif args.checks is not None:
         result = run_questions(model, args.file, args.checks)
     else:
-        result = check(model, load(args.compare) if args.compare is not None else None, args.target)
+        other = compile_file(args.compare, args.v2)[0] if args.compare is not None else None
+        result = check(model, other, args.target)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, ImportError) as error:
+    except (ValueError, OSError, ImportError, RecursionError) as error:
         print(json.dumps({"status": "FAILED", "reason": str(error)}, ensure_ascii=False), file=sys.stderr)
         sys.exit(2)

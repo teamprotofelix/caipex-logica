@@ -22,7 +22,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P12 장문 통합 | feat/corpus-integration | [PR #12](https://github.com/teamprotofelix/caipex-logica/pull/12) 병합 완료 | main 검증·배포·공개 키트 확인 |
 | P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) 병합 완료 | main 검증·배포·공개 키트 확인, 실사용 인수 보류 |
 | P14 EGL 기준선 | feat/egl-baseline | [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14) 병합 완료 | main 검사·공개 키트 확인, 실제 4행 미실시 |
-| P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) | 9표본과 원문 11단위 분류, 최종 배포는 PR 본문 참조 |
+| P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) 병합 완료 | main 검사·배포 및 공개 키트 확인 |
+| P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 논리값 IR v2 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -174,3 +175,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 목록 변경, 근거 누락·중복, 미제공 자료의 정상 분류, 자유기술 유출과 출력 덮어쓰기를 검사했다. 199개 시험, 빌드, 소켓 차단 키트, IR과 512건 비교가 통과했다.
 - [평가 설계](../ACCEPTANCE.md)에 P33 경로별 100단위·300건과 판정 기준을 고정했다. [표본 결과](../BENCHMARK.md)는 실제 PDF와 독립 평가의 성적을 포함하지 않는다. 다음 P16에서는 현행 불리언 규칙의 출력과 근거를 보존하는 새 컴파일 경로를 개발한다.
 - [eaea07d의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52927506842)가 통과했다. 최종 커밋과 main 배포 및 공개 결과 대조는 [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52927605081)와 [d4ee9df의 main 검사와 배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52927680945)가 성공했다. 공개 파일 5개와 로컬 빌드가 일치했다. 공개 ZIP(808bb3059a106392543df88258b476bf295d433771d2584caa1f294292cb3e06) 소켓 차단 시험과 JSON·Markdown 대조 통과.
+
+## P16
+
+- 원격 main d4ee9df에서 기존 199개 시험과 빌드가 통과했다. [EGL 0.2 논리값 실험판](../EGL_02.md)에 버전 분기, AST와 위치 진단, 의미 IR 및 참조 실행기를 추가했다. 기존 0.1 IR은 보존한다.
+- 자체 검토에서 미상값에 대한 제약 만족 가능성과 규칙 발동을 구분하고 저장 IR의 참조 변조, 중복·미정의 이름, 잘못된 타입과 S번호 누락을 검사했다. --v2로 0.1을 처리할 때 구판 파서의 구조와도 대조한다.
+- 기존 소형 예제 6개에서 참·거짓·미상 입력 157,710조합의 상태·제약·발동·출력·근거가 일치했다. 20개 사실 예제는 구조 및 대표 입력 3건만 대조했다. 로컬 시험 212개, 빌드, 소켓 차단 키트와 기존 notice IR 및 512건 비교 통과.
+- P17에서 정수·객체·열거형을 확장한다. 현재 0.2 입력은 tools/egl.py에서만 지원하며 분석 묶음 이관은 P23 대상이다. 실제 PDF와 독립 인수 평가는 미실시다.
+- [ff85223의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52928453789)가 통과했다. 최종 커밋과 main 검사·배포 및 공개 키트 대조는 [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16)에 기록한다.

@@ -82,7 +82,7 @@ def build_files(root, commit):
     for name, digest in allow.items():
         if not (name in {"README.md", "CHATGPT.md", "docs/batches.csv", "schema/requirements-test.txt"}
                 or re.fullmatch(r"(docs|templates|prompts)/[\w.-]+\.md|schema/[\w.-]+\.schema\.json"
-                                r"|(?:tools|tests)/[\w.-]+\.py", name)
+                                r"|(?:tools|tools/compiler|tests)/[\w.-]+\.py", name)
                 or name.startswith(("examples/", "tests/fixtures/"))):
             raise ValueError(f"키트 공개 범위 밖 {name}")
         if name.startswith(("examples/", "tests/fixtures/")) and not digest:
