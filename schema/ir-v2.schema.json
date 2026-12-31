@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "position": {
+      "type": "object",
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "line",
+        "column"
+      ],
+      "additionalProperties": false
+    },
+    "fact": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "const": "boolean"
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "name",
+        "definition",
+        "type",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "FACT"
+            },
+            "fact": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "fact",
+            "type",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "NOT"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 1,
+              "maxItems": 1
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "args",
+            "type",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "enum": [
+                "ALL",
+                "ANY"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 2
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "args",
+            "type",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "의무",
+            "금지",
+            "허용",
+            "재량",
+            "간주",
+            "추정",
+            "원칙",
+            "필요",
+            "불가",
+            "권고"
+          ]
+        },
+        "when": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unless": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "id",
+        "scope",
+        "actor",
+        "action",
+        "mode",
+        "when",
+        "unless",
+        "source",
+        "unitIds",
+        "at",
+        "sourceAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "irVersion": {
+      "const": "2"
+    },
+    "languageVersion": {
+      "enum": [
+        "0.1",
+        "0.2"
+      ]
+    },
+    "edition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/fact"
+      },
+      "minItems": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      },
+      "minItems": 1
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "minItems": 0
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "irVersion",
+    "languageVersion",
+    "edition",
+    "facts",
+    "nodes",
+    "constraints",
+    "rules"
+  ],
+  "additionalProperties": false
+}

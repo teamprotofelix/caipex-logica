@@ -1,0 +1,119 @@
+"""P16 syntax tree with one-based Unicode character positions."""
+from dataclasses import dataclass
+import re
+
+if __package__ == "compiler":
+    from egl_parser import NAME
+else:
+    from ..egl_parser import NAME
+
+
+@dataclass(frozen=True)
+class Token:
+    text: str
+    line: int
+    column: int
+
+    def loc(self):
+        return dict(line=self.line, column=self.column)
+
+    def fail(self, message):
+        raise ValueError(f"{self.line}행 {self.column}열 {message}")
+
+
+@dataclass(frozen=True)
+class Expr:
+    token: Token
+    children: tuple = ()
+
+
+def expression(field):
+    tokens = [Token(m[0], field.line, field.column + m.start())
+              for m in re.finditer(NAME + r"|\S", field.text)]
+    end = Token("", field.line, field.column + len(field.text))
+    stream = iter(tokens)
+    current = next(stream, end)
+
+    def take(expected=None):
+        nonlocal current
+        t = current
+        if not t.text or (expected and t.text != expected):
+            t.fail(f"{expected} 필요" if expected else "미완성 조건")
+        current = next(stream, end)
+        return t
+
+    def read(depth):
+        if depth > 40:
+            current.fail("중첩 한도 초과")
+        t = take()
+        if t.text not in ("ALL", "ANY", "NOT"):
+            return Expr(t)
+        take("(")
+        args = [read(depth+1)]
+        while current.text == ",":
+            take(",")
+            args.append(read(depth+1))
+        take(")")
+        if (t.text == "NOT") != (len(args) == 1):
+            t.fail("연산자 인수 개수 오류")
+        return Expr(t, tuple(args))
+
+    tree = read(0)
+    if current.text:
+        current.fail("SYN-003 잔여 토큰")
+    return tree
+
+
+def lines(src):
+    for i, line in enumerate(src.splitlines(), 1):
+        if line.strip() and not line.lstrip().startswith("#"):
+            yield Token(line.strip(), i, len(line)-len(line.lstrip())+1)
+
+
+def fields(t, n, message, rest=False):
+    words = list(re.finditer(r"\S+", t.text))
+    if len(words) < n or (not rest and len(words) > n):
+        t.fail(message)
+    return [Token(t.text[m.start():] if rest and i == n-1 else m[0], t.line, t.column+m.start())
+            for i, m in enumerate(words[:n])]
+
+
+def header(src):
+    t = next(lines(src), Token("", 1, 1))
+    keyword, version, edition = fields(t, 3, "EGL 버전 판본 필요", rest=True)
+    if keyword.text != "EGL":
+        keyword.fail("EGL 헤더 필요")
+    if version.text not in ("0.1", "0.2"):
+        version.fail("지원하지 않는 EGL 버전")
+    return version.text, edition.text
+
+
+def declarations(src, version):
+    source = lines(src)
+    next(source)
+    for line in source:
+        keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
+        if keyword.text == "사실":
+            key, definition = fields(body, 2, "사실명과 정의 필요", rest=True)
+            if version == "0.2" and definition.text.startswith(":"):
+                sep, kind, definition = fields(definition, 3, ": 논리 정의 필요", rest=True)
+                if sep.text != ":" or kind.text != "논리":
+                    kind.fail("P16은 논리 타입만 지원")
+            yield keyword, (key, definition)
+        elif keyword.text == "제약":
+            yield keyword, expression(body)
+        elif keyword.text == "규칙":
+            parts = []
+            offset = body.column
+            for raw in body.text.split("|"):
+                parts.append(Token(raw.strip(), line.line, offset+len(raw)-len(raw.lstrip())))
+                offset += len(raw)+1
+            if len(parts) != 5:
+                body.fail("규칙은 근거 포함 5개 필드 필요")
+            head, guard, exc, effect, ref = parts
+            rid, scope, actor = fields(head, 3, "규칙 ID 범위 주체 필요")
+            mode, action = fields(effect, 2, "양태 행위 필요")
+            yield keyword, (rid, scope, actor, expression(guard),
+                            None if exc.text == "-" else expression(exc), mode, action, ref)
+        else:
+            keyword.fail("알 수 없는 선언")
