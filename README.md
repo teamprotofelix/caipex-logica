@@ -109,3 +109,5 @@ python3 tools/egl.py examples/compiler/claims.egl --facts "$(cat examples/compil
 python3 tools/egl.py examples/compiler/receipt.egl --ir
 python3 tools/egl.py examples/compiler/receipt.egl --facts '{"접수":true,"철회":false}'
 ~~~
+
+[선택형 Z3 검사](docs/SOLVER.md)로 논리·유한 정수 모델에서 지정한 규칙들의 동시 발동 가능성을 검사하고 반례를 재생할 수 있다.
