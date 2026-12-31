@@ -27,6 +27,7 @@ class Expr:
     children: tuple = ()
     literal: Token | None = None
     binding: tuple = ()
+    comparator: str = "="
 
 
 def expression(field):
@@ -63,9 +64,9 @@ def expression(field):
                 binding += (take(), take())
             return Expr(t, (predicate,), binding=binding)
         if t.text not in ("ALL", "ANY", "NOT"):
-            if current.text == "=":
-                take("=")
-                return Expr(t, literal=take())
+            if current.text in ("=", "<", "<=", ">", ">="):
+                op = take()
+                return Expr(t, literal=take(), comparator=op.text)
             return Expr(t)
         take("(")
         args = [read(depth+1)]
@@ -113,13 +114,17 @@ def declarations(src, version):
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
         ref = None
-        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합"):
+        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한"):
             parts = body.text.split("|")
             if len(parts) != 2:
                 body.fail("선언과 근거를 |로 구분하세요")
             left, right = parts
             ref = Token(right.strip(), line.line, body.column+len(left)+1+len(right)-len(right.lstrip()))
             body = Token(left.strip(), line.line, body.column)
+            if keyword.text in ("달력", "기한"):
+                count = 6 if keyword.text == "달력" else 9
+                yield keyword, (fields(body, count, "선언 항목 수 오류. 미지정 정책은 - 사용"), ref)
+                continue
             if keyword.text == "집합":
                 yield keyword, (fields(body, 4, "집합 ID 출원 완전성 구성원 필요"), ref)
                 continue

@@ -1,5 +1,10 @@
 """Three-valued evaluation of freshly compiled IR, independent of legacy tree walkers."""
 from itertools import product
+import operator
+from .deadlines import calculate, civil
+
+COMPARE = {"=": operator.eq, "<": operator.lt, ">": operator.gt,
+           "<=": operator.le, ">=": operator.ge}
 
 if __package__ == "compiler":
     from egl_checks import LIMIT, conflict_keys
@@ -24,6 +29,7 @@ def count_test(op, n, low, high):
 
 def values(ir, case, trace=None):
     result = []
+    dates = calculate(ir, case) if ir.get("deadlines") else {}
     groups = {g["id"]: g for g in ir.get("sets", [])}
     for index, node in enumerate(ir["nodes"]):
         op = node["op"]
@@ -41,6 +47,10 @@ def values(ir, case, trace=None):
             if trace is not None:
                 trace.append(dict(node=index, group=group["id"], op=op, at=node["at"],
                                   members=members, lower=low, upper=high, value=v))
+        elif op in ("CMP", "DUE"):
+            left = case.get(ir["facts"][node["fact"]]["name"])
+            right = node["value"] if op == "CMP" else dates[node["deadline"]].get("due")
+            v = None if left is None or right is None else COMPARE[node["comparator"]](left, right)
         elif op == "EQ":
             raw = case.get(ir["facts"][node["fact"]]["name"])
             v = None if raw is None else raw == node["value"]
@@ -63,6 +73,8 @@ def evaluate(ir, case):
         clean, evidence = validate_case(ir, case)
         trace = []
         result = run(ir, clean, trace)
+        if ir.get("deadlines"):
+            result["deadlines"] = calculate(ir, clean)
         if "sets" in ir:
             result["quantifiers"] = trace
         result["expertEvidence"] = evidence
@@ -98,7 +110,7 @@ def run(ir, case, trace=None):
                 uncertain = True
         else:
             if uncertain:
-                return dict(result, status="UNKNOWN", reason="불완전 목록으로 제약 미확정")
+                return dict(result, status="UNKNOWN", reason="목록 또는 날짜 정보 부족으로 제약 미확정")
             return dict(result, status="OUTSIDE")
     for r in ir["rules"]:
         guard = table[r["when"]]
@@ -131,9 +143,14 @@ def validate_case(ir, case):
                 raise ValueError(f"{key} 전문가 판단과 근거 필요")
             evidence[key] = value["evidence"]
             value = value["value"]
-        expected = {"boolean": bool, "integer": int, "enum": str}[f["type"]]
+        expected = {"boolean": bool, "integer": int, "enum": str, "date": str}[f["type"]]
         if type(value) is not expected:
             raise ValueError(f"{key} 타입 불일치 ({f['type']})")
+        if f["type"] == "date":
+            try:
+                civil(value)
+            except ValueError:
+                raise ValueError(f"{key} 유효한 YYYY-MM-DD 날짜 필요") from None
         if "choices" in f and value not in f["choices"]:
             raise ValueError(f"{key} 열거 범위 오류")
         clean[key] = value
@@ -141,17 +158,27 @@ def validate_case(ir, case):
 
 
 def classes(ir, case):
-    """Equality is the only integer predicate, so one fresh value covers all other integers."""
+    """Preserve cut points and one representative per nonempty integer gap."""
+    ordered = set()
     literals = {}
     for node in ir["nodes"]:
-        if node["op"] == "EQ":
+        if node["op"] == "CMP":
+            ordered.add(node["fact"])
+        if node["op"] in ("EQ", "CMP"):
             literals.setdefault(node["fact"], set()).add(node["value"])
     groups = []
     size = 1
     for i, f in enumerate(ir["facts"]):
         if case.get(f["name"]) is not None:
             continue
-        if f["type"] == "integer":
+        if f["type"] == "date":
+            # Unknown civil dates cannot be completed with Boolean samples.
+            domain = [None]
+        elif i in ordered:
+            cuts = sorted(literals[i])
+            domain = [cuts[0]-1, *cuts, cuts[-1]+1]
+            domain.extend(a+1 for a, b in zip(cuts, cuts[1:]) if a+1 < b)
+        elif f["type"] == "integer":
             used = literals.get(i, set())
             other = next(n for n in range(len(used)+1) if n not in used)
             domain = sorted(used) + [other]
@@ -165,6 +192,8 @@ def classes(ir, case):
 
 
 def check_typed(ir):
+    if any(f["type"] == "date" for f in ir["facts"]):
+        return dict(status="UNKNOWN", reason="날짜 전체 탐색 미지원. --facts로 사건을 입력하세요")
     domains = classes(ir, {})
     if domains is None:
         return dict(status="UNKNOWN", reason="입력 조합 한도 초과")
@@ -193,6 +222,7 @@ def check_typed(ir):
     if uncertain:
         return dict(status="UNKNOWN", reason="불완전 목록으로 검사 미확정", classes=total,
                     firstWitness=witnesses, unreachable=None)
-    return dict(status="ENUMERATED" if compatible else "OUTSIDE", domain="EQUALITY_CLASSES",
+    domain = "INTEGER_INTERVALS" if any(n["op"] == "CMP" for n in ir["nodes"]) else "EQUALITY_CLASSES"
+    return dict(status="ENUMERATED" if compatible else "OUTSIDE", domain=domain,
                 classes=total, compatible=compatible, firstWitness=witnesses,
                 unreachable=[r["id"] for r in ir["rules"] if r["id"] not in fired] if compatible else None)

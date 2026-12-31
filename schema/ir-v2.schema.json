@@ -798,6 +798,363 @@
           "additionalProperties": false
         }
       ]
+    },
+    "calendar": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        },
+        "weekends": {
+          "enum": [
+            "토일",
+            "없음"
+          ]
+        },
+        "holidays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "start",
+        "end",
+        "weekends",
+        "holidays",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "일",
+            "개월",
+            "년"
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "unit"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "first": {
+          "enum": [
+            "포함",
+            "제외",
+            "-"
+          ]
+        },
+        "monthEnd": {
+          "enum": [
+            "말일",
+            "보류",
+            "-"
+          ]
+        },
+        "roll": {
+          "enum": [
+            "다음",
+            "그대로",
+            "-"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calendar": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "first",
+        "monthEnd",
+        "roll",
+        "version",
+        "calendar"
+      ],
+      "additionalProperties": false
+    },
+    "deadline": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        },
+        "policy": {
+          "$ref": "#/$defs/policy"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "period",
+        "policy",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "dateFact": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/typedFact"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "date"
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "name",
+            "definition",
+            "type",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "definition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "date"
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            },
+            "objectId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expert": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceAt": {
+              "$ref": "#/$defs/position"
+            },
+            "unitIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^S[0-9]+$"
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "name",
+            "definition",
+            "type",
+            "at",
+            "objectId",
+            "field",
+            "expert",
+            "source",
+            "sourceAt",
+            "unitIds"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "comparisonNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/setNode"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "CMP"
+            },
+            "comparator": {
+              "enum": [
+                "<",
+                ">",
+                "<=",
+                ">="
+              ]
+            },
+            "value": {
+              "type": "integer"
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "fact": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "comparator",
+            "value",
+            "type",
+            "fact",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "DUE"
+            },
+            "comparator": {
+              "enum": [
+                "=",
+                "<",
+                ">",
+                "<=",
+                ">="
+              ]
+            },
+            "deadline": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "fact": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "at": {
+              "$ref": "#/$defs/position"
+            }
+          },
+          "required": [
+            "op",
+            "comparator",
+            "deadline",
+            "type",
+            "fact",
+            "at"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   },
   "oneOf": [
@@ -987,6 +1344,92 @@
         "constraints",
         "rules",
         "sets"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": "2.3"
+        },
+        "languageVersion": {
+          "const": "0.2"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "minItems": 0
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dateFact"
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/comparisonNode"
+          },
+          "minItems": 1
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          },
+          "minItems": 0
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calendar"
+          },
+          "minItems": 0
+        },
+        "deadlines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deadline"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "irVersion",
+        "languageVersion",
+        "objects",
+        "facts",
+        "nodes",
+        "edition",
+        "constraints",
+        "rules",
+        "sets",
+        "calendars",
+        "deadlines"
       ],
       "additionalProperties": false
     }

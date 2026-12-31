@@ -25,7 +25,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) 병합 완료 | main 검사·배포 및 공개 키트 확인 |
 | P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 수량자와 개수 경계 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P18 유한 집합 | feat/egl-sets | [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -203,3 +203,10 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 완전·불완전 목록과 원소 0~2개의 참·거짓·미상 조합 26건에서 수동 전개 결과와 대조했다. COUNT 비교 5종과 경계 0~3을 포함한다. 충돌 반례 재입력, 불완전한 제약의 UNKNOWN도 확인했다. 중첩 수량자와 실제 PDF 독립 평가는 미실시다. 일반 정수 비교는 P19에서 진행한다.
 - 로컬 시험 230개, 빌드, 소켓 차단 키트와 기존 notice IR 및 512건 비교가 통과했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52932134306)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #18](https://github.com/teamprotofelix/caipex-logica/pull/18)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52932216273)와 [6b89eac의 main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52932321405)가 성공했다. 공개 파일 5개 일치. 공개 ZIP(c63862c53627d2293a7367cbff4f84c457fae3ba6c3ad418f513024f3a39578a)의 소켓 차단 시험, IR 2.2와 사건 결과 대조 통과.
+
+## P19
+
+- 원격 main 6b89eac에서 기존 230개 시험과 빌드 통과. [EGL 기한 계산](../EGL_02.md)에 정수 구간 비교, 날짜·기간·기한과 계산 정책을 추가했다. IR 2.3과 사건별 JSON 묶음에 정책과 달력의 근거·판본을 보존한다.
+- 가상 기대표 9건과 기한 전날·당일·다음 날을 대조했다. 초일, 윤년, 월말, 주말과 연속 휴일, 정책·판본 미상, 달력 범위 이탈, 다른 객체 기산일 접근, 정수 구간 충돌 반례를 시험했다. 자체 검토에서 최대 날짜 초일 포함 계산의 중간 오버플로를 고쳤다. 비교 문법 도입 후 기존 오류 시험 1건이 실패하여 논리값 대소 비교 진단과 잔여 토큰 진단을 분리했다.
+- 수정 후 로컬 240개 시험, 빌드, 소켓 차단 키트, 기존 notice IR과 512건 비교 통과. 실제 법정 달력·PDF 검증은 미실시다. 날짜 전수 탐색은 UNKNOWN이다. P20은 도출 사실, 기존 분석 ZIP 이관은 P23에서 다룬다.
