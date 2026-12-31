@@ -1,6 +1,7 @@
 """Three-valued evaluation of freshly compiled IR, independent of legacy tree walkers."""
 from itertools import product
 import operator
+from .modalities import assess, CONTEXT
 from .deadlines import calculate, civil
 
 COMPARE = {"=": operator.eq, "<": operator.lt, ">": operator.gt,
@@ -95,6 +96,12 @@ def values(ir, case, trace=None):
     return result
 
 
+def conflicts(ir, result):
+    keys = (result.get("modalCandidates", []) if ir["irVersion"] == "2.6"
+            else conflict_keys(result["outputs"], None, []))
+    return keys + result.get("derivationConflicts", [])
+
+
 def evaluate(ir, case):
     if ir["irVersion"] != "2":
         clean, evidence = validate_case(ir, case)
@@ -105,7 +112,7 @@ def evaluate(ir, case):
         if ir.get("sets") or ir["irVersion"] in ("2.2", "2.3"):
             result["quantifiers"] = trace
         result["expertEvidence"] = evidence
-        result["conflicts"] = conflict_keys(result["outputs"], None, []) + result.get("derivationConflicts", [])
+        result["conflicts"] = conflicts(ir, result)
         return result
     names = [f["name"] for f in ir["facts"]]
     if not isinstance(case, dict) or case.keys()-set(names) or any(
@@ -179,9 +186,13 @@ def run(ir, case, trace=None):
         result["activation"][r["id"]] = fired
     if "exceptions" in ir:
         apply_exceptions(ir["exceptions"], result)
+    modal = ir["irVersion"] == "2.6"
+    if modal:
+        result.update(assess(ir, result))
+    parts = CONTEXT + ("direction", "mode") if modal else ("scope", "actor", "action", "mode")
     for r in ir["rules"]:
         if result["activation"][r["id"]]:
-            key = "/".join(r[k] for k in ("scope", "actor", "action", "mode"))
+            key = "/".join(r[k] for k in parts)
             result["outputs"].setdefault(key, []).append(r["id"])
             result["evidence"][r["id"]] = {k: r[k] for k in ("source", "sourceAt", "unitIds", "at")}
     for ids in result["outputs"].values():
@@ -276,17 +287,20 @@ def check_typed(ir):
             uncertain = True
         else:
             compatible += 1
-        if None in result["activation"].values():
+        if None in result["activation"].values() or result.get("modalStatus") == "UNKNOWN":
             uncertain = True
         fired.update(k for k, v in result["activation"].items() if v)
-        for key in conflict_keys(result["outputs"], None, []) + result.get("derivationConflicts", []):
-            bucket = pending if unresolved else witnesses
+        deferred = result.get("pendingConflicts", [])
+        if deferred:
+            uncertain = True
+        for key in conflicts(ir, result) + deferred:
+            bucket = pending if unresolved or key in deferred else witnesses
             if key not in bucket:
                 bucket[key] = {
                     f["name"]: dict(value=v, evidence="가상 탐색값") if f.get("expert") else v
                     for f, v in zip(ir["facts"], row)}
     if uncertain:
-        return dict(status="UNKNOWN", reason="불완전 목록 또는 도출 사실로 검사 미확정", classes=total,
+        return dict(status="UNKNOWN", reason="목록·도출 사실 또는 우선관계로 검사 미확정", classes=total,
                     firstWitness=witnesses, unresolvedWitness=pending, unreachable=None)
     domain = "INTEGER_INTERVALS" if any(n["op"] == "CMP" for n in ir["nodes"]) else "EQUALITY_CLASSES"
     return dict(status="ENUMERATED" if compatible else "OUTSIDE", domain=domain,

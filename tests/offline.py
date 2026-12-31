@@ -72,6 +72,12 @@ def check():
     result = execute("tools/egl.py", model, "--facts", facts, "--bundle")["result"]
     if result["activation"] != {"R1": False, "R2": False, "R3": True} or set(result["suppressed"]) != {"R1", "R2"}:
         raise ValueError("재예외와 억제 근거 불일치")
+    model = Path("examples/compiler/modalities.egl")
+    witness = execute("tools/egl.py", model)["firstWitness"]
+    key, = witness
+    result = execute("tools/egl.py", model, "--facts", json.dumps(witness[key]))
+    if key != "LOG-001 사건/신청인/제출/증명서/접수시 R1/R3" or result["conflicts"] != [key]:
+        raise ValueError("양태 충돌 반례 재현 실패")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

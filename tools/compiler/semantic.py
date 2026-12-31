@@ -3,6 +3,7 @@ from graphlib import CycleError, TopologicalSorter
 import json
 from pathlib import Path
 import re
+from .modalities import MODES as MODAL_MODES
 from .deadlines import calendar_data, deadline_data
 from .frontend import header, declarations, Token, Expr
 
@@ -114,6 +115,8 @@ def exception_links(rows, rules):
             child.fail("예외 대상 중복")
         if any(by_id[c][k] != by_id[p][k] for k in ("scope", "actor", "action")):
             parent.fail("예외의 범위·주체·행위 불일치")
+        if any(by_id[c].get(k) != by_id[p].get(k) for k in ("target", "time")):
+            parent.fail("예외의 대상·시점 불일치")
         basis = (dict(source="-", sourceAt=ref.loc(), unitIds=[]) if ref.text == "-"
                  else provenance(ref, "0.2"))
         links[c] = dict(kind=token.text, rule=c, target=p, scope=by_id[p]["scope"],
@@ -151,6 +154,9 @@ def compile_source(src):
     temporal = set()
     derived, acts = {}, {}
     rows = list(declarations(src, version))
+    modal = version == "0.2" and any(t.text == "규칙" and (v[-1] or v[5].text == "면제")
+                                     for t, v in rows)
+    explicit = modal and any(t.text == "규칙" and v[-1] for t, v in rows)
     exceptions = [(t, v) for t, v in rows if t.text in ("예외", "재예외")]
     rows = [(t, v) for t, v in rows if t.text not in ("예외", "재예외")]
     inference = any(t.text in ("도출", "행위") for t, _ in rows)
@@ -382,11 +388,11 @@ def compile_source(src):
         elif token.text == "제약":
             constraints.append(bind(value))
         else:
-            rid, scope, actor, guard, exc, mode, action, ref = value
+            rid, scope, actor, guard, exc, mode, action, ref, context = value
             if identifier(rid) in ids:
                 rid.fail("규칙 ID 중복")
             ids.add(rid.text)
-            if mode.text not in MODES:
+            if mode.text not in MODES and not (modal and mode.text == "면제"):
                 mode.fail("양태 오류")
             if mode.text == "필요":
                 if action.text not in symbols:
@@ -395,9 +401,21 @@ def compile_source(src):
                     action.fail("필요 요건은 논리 타입이어야 합니다")
             else:
                 identifier(action)
+            extra = {}
+            if context:
+                direction, target, time = context
+                if direction.text not in ("작위", "부작위"):
+                    direction.fail("작위 또는 부작위 필요")
+                if mode.text not in MODAL_MODES and direction.text == "부작위":
+                    direction.fail("이 양태는 부작위 미지원")
+                extra = dict(direction=direction.text, target=identifier(target), time=identifier(time))
+            elif explicit and mode.text in MODAL_MODES:
+                mode.fail("비교 양태의 대상·시점을 모두 명시하세요")
+            elif modal:
+                extra = dict(direction="작위", target=scope.text, time="-")
             rules.append(dict(id=rid.text, at=rid.loc(), scope=identifier(scope), actor=identifier(actor),
                               when=bind(guard, scope.text), unless=bind(exc, scope.text) if exc else None,
-                              mode=mode.text, action=action.text, **provenance(ref, version)))
+                              mode=mode.text, action=action.text, **extra, **provenance(ref, version)))
     if not rules:
         raise ValueError(f"{max(1, len(src.splitlines()))}행 1열 SYN-002 규칙 없음")
     ir = dict(irVersion="2", languageVersion=version, edition=edition, facts=facts, nodes=nodes,
@@ -410,12 +428,14 @@ def compile_source(src):
             or any(n["op"] == "CMP" for n in nodes)):
         ir.update(irVersion="2.3", sets=list(groups.values()), calendars=list(calendars.values()),
                   deadlines=list(deadlines.values()))
-    if inference or exceptions:
+    if inference or exceptions or modal:
         ir.update(irVersion="2.4", objects=list(objects.values()), sets=list(groups.values()),
                   calendars=list(calendars.values()), deadlines=list(deadlines.values()),
                   acts=list(acts.values()))
     if exceptions:
         ir.update(irVersion="2.5", exceptions=exception_links(exceptions, rules))
+    if modal:
+        ir.update(irVersion="2.6", exceptions=ir.get("exceptions", []))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")
