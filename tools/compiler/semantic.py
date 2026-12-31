@@ -22,30 +22,110 @@ def identifier(t):
         t.fail(str(error))
 
 
+def provenance(ref, version):
+    anchors = list(dict.fromkeys(re.findall(r"\bS[0-9]+\b", ref.text, re.ASCII)))
+    if not ref.text or (version == "0.2" and not anchors):
+        ref.fail("원문 근거 필요 (0.2는 S번호 필수)")
+    return dict(source=ref.text, sourceAt=ref.loc(), unitIds=anchors)
+
+
+def datatype(kind):
+    if kind is None or kind.text == "논리":
+        return dict(type="boolean")
+    if kind.text == "정수":
+        return dict(type="integer")
+    if kind.text.startswith("열거(") and kind.text.endswith(")"):
+        choices = kind.text[3:-1].split(",")
+        if len(set(choices)) < 2 or len(set(choices)) != len(choices):
+            kind.fail("서로 다른 열거값 2개 이상 필요")
+        try:
+            return dict(type="enum", choices=[name(x) for x in choices])
+        except ValueError:
+            kind.fail("열거값 식별자 오류")
+    kind.fail("지원하지 않는 타입")
+
+
+def equality(fact, literal):
+    if fact["type"] == "integer" and re.fullmatch(r"-?[0-9]+", literal.text):
+        try:
+            return int(literal.text)
+        except ValueError:
+            literal.fail("정수 범위 오류")
+    if literal.text in fact.get("choices", []):
+        return literal.text
+    literal.fail("비교값 타입 또는 열거 범위 오류")
+
+
 def compile_source(src):
     version, edition = header(src)
     facts, nodes, constraints, rules = [], [], [], []
     symbols, ids = {}, set()
 
-    def bind(expr):
+    objects = {}
+
+    def resolve(t, scope):
+        if t.text not in symbols:
+            t.fail(f"COM-004 미정의 사실 {t.text}")
+        index = symbols[t.text]
+        owner = facts[index].get("objectId")
+        if owner and scope is not None and owner not in (scope, objects.get(scope, {}).get("parent")):
+            t.fail("규칙 범위 밖 객체 필드")
+        return index
+
+    def bind(expr, scope=None):
         t = expr.token
         node = dict(type="boolean", at=t.loc())
         if expr.children:
-            node.update(op=t.text, args=[bind(a) for a in expr.children])
+            node.update(op=t.text, args=[bind(a, scope) for a in expr.children])
         else:
-            if identifier(t) not in symbols:
-                t.fail(f"COM-004 미정의 사실 {t.text}")
-            node.update(op="FACT", fact=symbols[t.text])
+            index = resolve(t, scope)
+            fact = facts[index]
+            if expr.literal:
+                if version != "0.2":
+                    t.fail("0.2 비교식 필요")
+                node.update(op="EQ", fact=index, value=equality(fact, expr.literal))
+            elif fact["type"] != "boolean":
+                t.fail("논리값 필요. 정수와 열거형은 상수와 비교하세요")
+            else:
+                node.update(op="FACT", fact=index)
         nodes.append(node)
         return len(nodes)-1
 
     for token, value in declarations(src, version):
-        if token.text == "사실":
-            key, definition = value
-            if identifier(key) in symbols:
+        if token.text == "객체":
+            parts, ref = value
+            key, category = parts[:2]
+            oid = identifier(key)
+            if oid in objects or oid in symbols:
+                key.fail("객체 ID 중복")
+            obj = dict(id=oid, kind=category.text, at=key.loc(), **provenance(ref, version))
+            if category.text == "청구항" and len(parts) == 3:
+                parent = parts[2]
+                if objects.get(parent.text, {}).get("kind") != "출원":
+                    parent.fail("선언된 소속 출원 필요")
+                obj["parent"] = parent.text
+            elif category.text != "출원" or len(parts) != 2:
+                category.fail("출원 또는 청구항과 소속 출원 필요")
+            objects[oid] = obj
+        elif token.text in ("사실", "필드", "판단"):
+            key, kind, definition, ref = value
+            fact = dict(name=key.text, definition=definition.text, at=key.loc(), **datatype(kind))
+            if ref:
+                oid, _, field = key.text.partition(".")
+                if oid not in objects:
+                    key.fail("선언된 객체 필요")
+                try:
+                    name(field)
+                except ValueError:
+                    key.fail("객체.필드 형식 필요")
+                fact.update(objectId=oid, field=field, expert=token.text == "판단",
+                            **provenance(ref, version))
+            else:
+                identifier(key)
+            if key.text in symbols or key.text in objects:
                 key.fail("사실 중복")
             symbols[key.text] = len(facts)
-            facts.append(dict(name=key.text, type="boolean", definition=definition.text, at=key.loc()))
+            facts.append(fact)
         elif token.text == "제약":
             constraints.append(bind(value))
         else:
@@ -55,19 +135,22 @@ def compile_source(src):
             ids.add(rid.text)
             if mode.text not in MODES:
                 mode.fail("양태 오류")
-            if mode.text == "필요" and action.text not in symbols:
-                action.fail("필요 요건 사실 미선언")
-            anchors = list(dict.fromkeys(re.findall(r"\bS[0-9]+\b", ref.text, re.ASCII)))
-            if not ref.text or (version == "0.2" and not anchors):
-                ref.fail("원문 근거 필요 (0.2는 S번호 필수)")
+            if mode.text == "필요":
+                if action.text not in symbols:
+                    action.fail("필요 요건 사실 미선언")
+                if facts[resolve(action, scope.text)]["type"] != "boolean":
+                    action.fail("필요 요건은 논리 타입이어야 합니다")
+            else:
+                identifier(action)
             rules.append(dict(id=rid.text, at=rid.loc(), scope=identifier(scope), actor=identifier(actor),
-                              when=bind(guard), unless=bind(exc) if exc else None,
-                              mode=mode.text, action=identifier(action), source=ref.text,
-                              sourceAt=ref.loc(), unitIds=anchors))
+                              when=bind(guard, scope.text), unless=bind(exc, scope.text) if exc else None,
+                              mode=mode.text, action=action.text, **provenance(ref, version)))
     if not rules:
         raise ValueError(f"{max(1, len(src.splitlines()))}행 1열 SYN-002 규칙 없음")
     ir = dict(irVersion="2", languageVersion=version, edition=edition, facts=facts, nodes=nodes,
               constraints=constraints, rules=rules)
+    if objects or any(f["type"] != "boolean" for f in facts):
+        ir.update(irVersion="2.1", objects=list(objects.values()))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")
@@ -76,6 +159,8 @@ def compile_source(src):
 
 def lower(ir):
     """Project the compiled Boolean graph onto the existing verification engine."""
+    if ir["irVersion"] != "2":
+        raise ValueError("타입 모델은 논리 전용 경로로 변환할 수 없습니다")
     names = {f["name"]: f["definition"] for f in ir["facts"]}
     tree = []
     for node in ir["nodes"]:

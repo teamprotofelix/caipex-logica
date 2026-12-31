@@ -23,7 +23,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P13 진단보고서 | feat/review-evidence | [PR #13](https://github.com/teamprotofelix/caipex-logica/pull/13) 병합 완료 | main 검증·배포·공개 키트 확인, 실사용 인수 보류 |
 | P14 EGL 기준선 | feat/egl-baseline | [PR #14](https://github.com/teamprotofelix/caipex-logica/pull/14) 병합 완료 | main 검사·공개 키트 확인, 실제 4행 미실시 |
 | P15 표현 한계 | feat/egl-gap-map | [PR #15](https://github.com/teamprotofelix/caipex-logica/pull/15) 병합 완료 | main 검사·배포 및 공개 키트 확인 |
-| P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 논리값 IR v2 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P16 컴파일러 | feat/egl-ir-contract | [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P17 타입과 객체 | feat/egl-types | [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17) | IR 2.1과 청구항별 입력 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -184,3 +185,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 기존 소형 예제 6개에서 참·거짓·미상 입력 157,710조합의 상태·제약·발동·출력·근거가 일치했다. 20개 사실 예제는 구조 및 대표 입력 3건만 대조했다. 로컬 시험 212개, 빌드, 소켓 차단 키트와 기존 notice IR 및 512건 비교 통과.
 - P17에서 정수·객체·열거형을 확장한다. 현재 0.2 입력은 tools/egl.py에서만 지원하며 분석 묶음 이관은 P23 대상이다. 실제 PDF와 독립 인수 평가는 미실시다.
 - [ff85223의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52928453789)가 통과했다. 최종 커밋과 main 검사·배포 및 공개 키트 대조는 [PR #16](https://github.com/teamprotofelix/caipex-logica/pull/16)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52928540802)와 [7054275의 main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52928622251)가 성공했다. 공개 파일 5개가 로컬과 일치했다. 공개 ZIP(4432f7ce7d63e6d6340185c14b2d9903be6b2d794923650789fff3a1677d1c73)의 소켓 차단 시험, IR v2·사건 출력과 512건 비교 통과.
+
+## P17
+
+- 원격 main 7054275에서 기존 212개 시험과 빌드 통과. [EGL 0.2 타입과 객체](../EGL_02.md)에 출원·청구항 필드, 판단 근거와 정수·열거형 동등 비교를 추가했다. IR 2.1의 객체 ID, 소속, 필드 타입과 원문 위치를 재컴파일로 대조한다.
+- 자체 검토에서 조건·예외·필요 요건의 다른 항 참조, 다른 출원 접근, 논리와 정수 혼용, 근거 누락, 필수 키 누락과 미상, 변조된 IR을 시험했다. 가상 2개 항의 판단을 맞바꾸면 발동 규칙도 R1에서 R2로 바뀐다. 동일 대상 충돌 반례를 다시 입력해 재현했다.
+- 로컬 222개 시험, 빌드, 소켓 차단 키트, 기존 notice IR과 512건 비교 통과. 예제는 등가 입력 32조합에서 충돌과 도달 불가 규칙이 없었다. 실제 PDF와 독립 평가 미실시. 0.2는 CLI 실험판이며 집합은 P18, 정수 대소 비교는 P19, 분석 묶음 이관은 P23에서 다룬다.
+- [8557f48의 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52930678342)가 통과했다. 최종 CI와 main 배포, 공개 키트 실측은 [PR #17](https://github.com/teamprotofelix/caipex-logica/pull/17)에 기록한다.

@@ -72,7 +72,7 @@ class Compiler(unittest.TestCase):
     def test_rejections(self):
         for old, new, error in [
             ("0.2", "0.3", "1행 5열"),
-            ("논리", "정수", "2행 9열"),
+            ("논리", "실수", "2행 9열"),
             ("NOT(철회)", "NOT(탈퇴)", "4행 15열"),
             ("S01 S02 가상 원칙과 단서", "", "5행 .*근거"),
             ("S02 가상 단서", "출처 없음", "6행 .*근거"),
