@@ -27,6 +27,31 @@ def count_test(op, n, low, high):
     return False if high is not None and high < minimum else None
 
 
+def conclusion(clauses, table):
+    """Only an activated clause supports its sign. Preserve possible opposition."""
+    supported = {c["conclusion"] for c in clauses if table[c["when"]] is True}
+    possible = {c["conclusion"] for c in clauses if table[c["when"]] is None}
+    if len(supported) == 1 and possible <= supported:
+        return next(iter(supported))
+    return None
+
+
+def inference_trace(ir, table, case):
+    steps, conflicts = {}, []
+    for index, node in enumerate(ir["nodes"]):
+        if node["op"] != "DERIVE":
+            continue
+        clauses = [dict(c, active=table[c["when"]]) for c in node["clauses"]]
+        signs = {c["conclusion"] for c in clauses if c["active"] is True}
+        conflict = len(signs) == 2
+        if conflict:
+            conflicts.append("DERIVATION " + node["name"])
+        steps[node["name"]] = dict(node=index, scope=node["scope"], value=table[index],
+                                   conflict=conflict, clauses=clauses)
+    acts = {a["name"]: dict(a, value=case.get(a["name"])) for a in ir["acts"]}
+    return dict(derived=steps, actualActs=acts, derivationConflicts=conflicts)
+
+
 def values(ir, case, trace=None):
     result = []
     dates = calculate(ir, case) if ir.get("deadlines") else {}
@@ -47,6 +72,8 @@ def values(ir, case, trace=None):
             if trace is not None:
                 trace.append(dict(node=index, group=group["id"], op=op, at=node["at"],
                                   members=members, lower=low, upper=high, value=v))
+        elif op == "DERIVE":
+            v = conclusion(node["clauses"], result)
         elif op in ("CMP", "DUE"):
             left = case.get(ir["facts"][node["fact"]]["name"])
             right = node["value"] if op == "CMP" else dates[node["deadline"]].get("due")
@@ -75,10 +102,10 @@ def evaluate(ir, case):
         result = run(ir, clean, trace)
         if ir.get("deadlines"):
             result["deadlines"] = calculate(ir, clean)
-        if "sets" in ir:
+        if ir.get("sets") or ir["irVersion"] in ("2.2", "2.3"):
             result["quantifiers"] = trace
         result["expertEvidence"] = evidence
-        result["conflicts"] = conflict_keys(result["outputs"], None, [])
+        result["conflicts"] = conflict_keys(result["outputs"], None, []) + result.get("derivationConflicts", [])
         return result
     names = [f["name"] for f in ir["facts"]]
     if not isinstance(case, dict) or case.keys()-set(names) or any(
@@ -91,6 +118,8 @@ def run(ir, case, trace=None):
     table = values(ir, case, trace)
     constraints = [table[i] for i in ir["constraints"]]
     result = dict(status="COMPATIBLE", constraints=constraints, activation={}, outputs={}, evidence={})
+    if "acts" in ir:
+        result.update(inference_trace(ir, table, case))
     if False in constraints:
         return dict(result, status="OUTSIDE")
     if None in constraints:
@@ -110,7 +139,7 @@ def run(ir, case, trace=None):
                 uncertain = True
         else:
             if uncertain:
-                return dict(result, status="UNKNOWN", reason="목록 또는 날짜 정보 부족으로 제약 미확정")
+                return dict(result, status="UNKNOWN", reason="목록·날짜 또는 도출 사실로 제약 미확정")
             return dict(result, status="OUTSIDE")
     for r in ir["rules"]:
         guard = table[r["when"]]
@@ -198,6 +227,7 @@ def check_typed(ir):
     if domains is None:
         return dict(status="UNKNOWN", reason="입력 조합 한도 초과")
     witnesses = {}
+    pending = {}
     fired = set()
     total = compatible = 0
     uncertain = False
@@ -207,21 +237,23 @@ def check_typed(ir):
         result = run(ir, case)
         if result["status"] == "OUTSIDE":
             continue
-        if result["status"] == "UNKNOWN":
+        unresolved = result["status"] == "UNKNOWN"
+        if unresolved:
             uncertain = True
-            continue
+        else:
+            compatible += 1
         if None in result["activation"].values():
             uncertain = True
-        compatible += 1
         fired.update(k for k, v in result["activation"].items() if v)
-        for key in conflict_keys(result["outputs"], None, []):
-            if key not in witnesses:
-                witnesses[key] = {
+        for key in conflict_keys(result["outputs"], None, []) + result.get("derivationConflicts", []):
+            bucket = pending if unresolved else witnesses
+            if key not in bucket:
+                bucket[key] = {
                     f["name"]: dict(value=v, evidence="가상 탐색값") if f.get("expert") else v
                     for f, v in zip(ir["facts"], row)}
     if uncertain:
-        return dict(status="UNKNOWN", reason="불완전 목록으로 검사 미확정", classes=total,
-                    firstWitness=witnesses, unreachable=None)
+        return dict(status="UNKNOWN", reason="불완전 목록 또는 도출 사실로 검사 미확정", classes=total,
+                    firstWitness=witnesses, unresolvedWitness=pending, unreachable=None)
     domain = "INTEGER_INTERVALS" if any(n["op"] == "CMP" for n in ir["nodes"]) else "EQUALITY_CLASSES"
     return dict(status="ENUMERATED" if compatible else "OUTSIDE", domain=domain,
                 classes=total, compatible=compatible, firstWitness=witnesses,

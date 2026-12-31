@@ -62,6 +62,11 @@ def check():
     bundle = execute("tools/egl.py", model, "--facts", facts, "--bundle")
     if bundle["result"]["deadlines"]["마감"]["due"] != "2024-03-04":
         raise ValueError("달력 조정 오류")
+    model = Path("examples/compiler/derived.egl")
+    facts = model.with_suffix(".case.json").read_text(encoding="utf8")
+    result = execute("tools/egl.py", model, "--facts", facts)
+    if result["activation"] != {"R1": True, "R2": None} or result["actualActs"]["통지기록"]["value"] is not None:
+        raise ValueError("통지 의무와 실제 행위 구분 오류")
     fixture = Path("tests/fixtures/review/basic")
     ir = execute("tools/egl.py", fixture / "models/A/main.egl", "--ir")
     with TemporaryDirectory(dir=".") as folder:

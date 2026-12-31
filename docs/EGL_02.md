@@ -1,4 +1,4 @@
-# EGL 0.2 실험판 · P19 정수 비교와 기한 계산
+# EGL 0.2 실험판 · P20 도출 사실과 실제 행위
 
 [기존 0.1 문법](EGL.md)의 논리식, 10개 양태와 줄 단위 선언을 사용한다. 파일 첫 선언을 `EGL 0.2 판본명`으로 쓰면 새 경로가 선택된다. [실행 예제](../examples/compiler/receipt.egl)와 [저장한 IR](../examples/compiler/receipt.ir.json)을 함께 확인한다.
 
@@ -46,7 +46,7 @@ python3 tools/egl.py examples/notice.egl --v2 --compare examples/notice-mutant.e
 
 스키마는 구조를 검사한다. 인덱스 유효성과 원본 일치는 소스에서 다시 컴파일해 확인한다. --verify-ir은 JSON 객체 키 순서를 무시하고 전체 구조를 비교하며 외부 IR을 직접 실행하지 않는다. 0.1에서 --v2로 저장했다면 검증에도 --v2를 붙인다. MATCH는 컴파일 결과가 같다는 뜻이다. 원본 바이트의 동일성이나 해석의 타당성은 별도 확인한다.
 
-P19의 0.2 지원 범위는 tools/egl.py CLI다. 기존 logica.py 분석 묶음, 구간 통합과 번역 대조는 계속 0.1을 사용한다. 새 IR을 기존 묶음에 덮어쓰지 않는다. P23에서 묶음 이관을 검토한다.
+P20의 0.2 지원 범위는 tools/egl.py CLI다. 기존 logica.py 분석 묶음, 구간 통합과 번역 대조는 계속 0.1을 사용한다. 새 IR을 기존 묶음에 덮어쓰지 않는다. P23에서 묶음 이관을 검토한다.
 
 ## 청구항별 판단과 IR 2.1
 
@@ -149,4 +149,47 @@ python3 tools/egl.py "$demo" --facts "$facts" --bundle > case-bundle.json
 | 2024-03-04 | 참 | 거짓 |
 | 2024-03-05 | 거짓 | 참 |
 
-IR 2.3의 deadlines에는 기산일 인덱스·기간·정책이, calendars에는 달력 판본과 적용 범위가 있다. 각 선언의 source·unitIds·위치를 확인한다. --bundle은 IR 2.3과 --facts를 함께 사용할 때 egl-case-1 JSON에 ir, facts, result를 기록한다. 원본 EGL과 함께 보관하고 같은 입력으로 재실행해 비교한다. 이 사건 묶음은 P23에서 이관할 기존 logica.py 분석 ZIP과 별개다.
+IR 2.3의 deadlines에는 기산일 인덱스·기간·정책이, calendars에는 달력 판본과 적용 범위가 있다. 각 선언의 source·unitIds·위치를 확인한다. --bundle은 IR 2.3·2.4와 --facts를 함께 사용할 때 egl-case-1 JSON에 ir, facts, result를 기록한다. 원본 EGL과 함께 보관하고 같은 입력으로 재실행해 비교한다. 이 사건 묶음은 P23에서 이관할 기존 logica.py 분석 ZIP과 별개다.
+
+## 도출 사실과 실제 행위 · IR 2.4
+
+[가상 통지 규칙](../examples/compiler/derived.egl)과 [사건 입력](../examples/compiler/derived.case.json)을 함께 실행한다.
+
+~~~sh
+demo=examples/compiler/derived.egl
+facts=$(cat examples/compiler/derived.case.json)
+python3 tools/egl.py "$demo" --ir > derived.ir.json
+python3 tools/egl.py "$demo" --verify-ir derived.ir.json
+python3 tools/egl.py "$demo" --facts "$facts" --bundle
+python3 tools/egl.py "$demo"
+~~~
+
+~~~text
+EGL 0.2 가상_통지
+사실 접수 신청을 접수했다
+사실 흠결 서류에 흠결이 있다
+사실 철회 신청을 철회했다
+행위 통지기록 사건 심사관 통지 | S01 실제 통지 여부
+도출 D3 사건 통지대상 참 | ALL(보완대상,NOT(철회)) | S04
+도출 D2 사건 보완대상 참 | ALL(심사대상,흠결) | S03
+도출 D1 사건 심사대상 참 | 접수 | S02
+규칙 R1 사건 심사관 | 통지대상 | - | 의무 통지 | S05
+규칙 R2 사건 심사관 | ALL(통지대상,통지기록) | - | 의무 후속검토 | S06
+~~~
+
+접수와 흠결이 참이고 철회가 거짓이면 심사대상 → 보완대상 → 통지대상 순으로 참이 된다. R1은 통지 의무를 출력한다. 통지기록이 null이면 R2는 미상이다. 실제 통지기록을 참으로 입력해야 R2가 발동한다. 예제 파일에는 거짓을 명시적으로 도출하는 별도의 가상 근거 D4~D6도 포함했다.
+
+| 구분 | 작성과 해석 |
+|---|---|
+| 입력 사실 | 사실·필드·판단에 해당하는 사건 값을 --facts로 제공한다. |
+| 실제 행위 | 행위 뒤에 입력명, 범위, 주체, 행위명과 근거를 쓴다. 참·거짓은 관찰 결과다. 생략 또는 null은 미상이다. actualActs에서 확인한다. |
+| 도출 사실 | 도출 뒤에 ID, 범위, 결론명, 참 또는 거짓을 적고 조건과 근거를 세로줄로 구분한다. 입력으로 덮어쓸 수 없다. |
+| 규범 출력 | 규칙의 발동 결과는 outputs에 쌓인다. 도출이나 행위의 입력으로 자동 변환하지 않는다. |
+
+도출은 논리값만 지원한다. 도출 ID와 규칙 ID는 서로 달라야 한다. 같은 결론명에는 같은 범위의 근거를 여러 개 둘 수 있다. 도출과 행위는 해당 범위의 조건과 예외, 모델의 전역 제약에서 읽는다. 입력 및 객체 선언에는 기존 소속 관계와 타입 검사가 적용된다. 도출 간 의존 관계에 따라 순서를 정하며 자기 참조 또는 순환이 있으면 경로와 위치를 표시하고 컴파일을 중단한다.
+
+조건이 참인 도출만 그 방향의 근거가 된다. 발동 근거가 없으면 미상이다. 한쪽 근거만 있고 반대쪽 조건이 미상이면 결과도 미상으로 보존한다. 두 방향이 모두 발동하면 derivationConflicts에 결론명을 남기고 값은 null로 둔다. 이때 NOT도 미상이다. 원문에 근거가 없는 역방향 규칙을 만들지 않는다.
+
+IR의 DERIVE 노드는 clauses에 조건 노드 인덱스, 결론 방향, 직접 참조하는 이름, S번호와 위치를 기록한다. 실행 결과의 derived에서 해당 결론의 value, conflict와 각 근거의 active를 확인한다. dependencies의 도출 이름을 따라 입력까지 추적할 수 있다. ANY 조건의 참조 목록에는 발동에 필수적이지 않은 항목도 포함된다.
+
+기본 검사는 입력과 실제 행위만 열거하고 매번 도출을 다시 계산한다. firstWitness는 제약을 만족하는 충돌 입력이다. 제약 자체가 미상이면 unresolvedWitness에 후보를 남긴다. --facts로 재입력하여 근거를 확인한다. 완전 입력에서도 발동 여부가 미상이면 전체 검사 상태는 UNKNOWN이며 도달 불가를 확정하지 않는다. 날짜 전수 탐색과 기존 분석 ZIP 이관의 제한은 유지된다.

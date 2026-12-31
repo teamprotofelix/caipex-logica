@@ -114,13 +114,16 @@ def declarations(src, version):
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
         ref = None
-        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한"):
+        if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한", "행위"):
             parts = body.text.split("|")
             if len(parts) != 2:
                 body.fail("선언과 근거를 |로 구분하세요")
             left, right = parts
             ref = Token(right.strip(), line.line, body.column+len(left)+1+len(right)-len(right.lstrip()))
             body = Token(left.strip(), line.line, body.column)
+            if keyword.text == "행위":
+                yield keyword, (*fields(body, 4, "행위 사실명 범위 주체 행위명 필요"), ref)
+                continue
             if keyword.text in ("달력", "기한"):
                 count = 6 if keyword.text == "달력" else 9
                 yield keyword, (fields(body, count, "선언 항목 수 오류. 미지정 정책은 - 사용"), ref)
@@ -144,12 +147,18 @@ def declarations(src, version):
             yield keyword, (key, kind, definition, ref)
         elif keyword.text == "제약":
             yield keyword, expression(body)
-        elif keyword.text == "규칙":
+        elif keyword.text == "규칙" or (version == "0.2" and keyword.text == "도출"):
             parts = []
             offset = body.column
             for raw in body.text.split("|"):
                 parts.append(Token(raw.strip(), line.line, offset+len(raw)-len(raw.lstrip())))
                 offset += len(raw)+1
+            if keyword.text == "도출":
+                if len(parts) != 3:
+                    body.fail("도출은 조건과 근거 포함 3개 필드 필요")
+                head, guard, ref = parts
+                yield keyword, (*fields(head, 4, "도출 ID 범위 사실명 참·거짓 필요"), expression(guard), ref)
+                continue
             if len(parts) != 5:
                 body.fail("규칙은 근거 포함 5개 필드 필요")
             head, guard, exc, effect, ref = parts
