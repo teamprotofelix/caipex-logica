@@ -37,7 +37,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 근거 대조 통과, 최종 배포 결과는 PR 본문 참조 |
+| P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P31 개정 영향 | feat/revision-effects | 구현 | 적용판 선택과 전후 비교 |
 
 ## P01
 
@@ -320,3 +321,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 가상 자료만 사용했다. 공식 자료 조회·판례 사실관계 판단·전문가 인증·실제 PDF 인수는 미실시다. 기존 EGL 판정과 ZIP은 유지한다. 배포 확인 후 P31에서 시행일·경과규정과 개정 영향을 다룬다.
 - python3 -m unittest discover -s tests -v 345개(신규 9개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 잘못된 입력은 종료값 2로 거부했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53108469922) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53108563495)와 병합 e9b9476의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53108638298)가 통과했다. 공개 파일 5개 일치, 키트 SHA-256 62e146793de1ef567c50f1e44bd5124aae6c89e36195b031995a9825f0f17dd5. 인용 진단 6개와 누락 4건 재현.
+
+## P31
+
+- 원격 main e9b9476에서 시작했다. [개정 영향 대조](../REVISION.md)의 명령으로 가상 사건 6건을 실행했다. 시행 전날 구판, 당일 및 이후 신판, 경과규정 구판을 확인했다. 접수일 미상의 적용판 보류와 흠결 미상의 비교 불가를 분리했다. 예상 종료값은 3이다.
+- 자체 검토에서 접수일이 판단일보다 늦어도 양쪽 결과가 나오는 문제를 수정했다. 같은 효과라도 마감일이 바뀌면 판단 변화로 기록한다. 판본 파일을 바꿔 넣으면 해시 대조로 거부했다.
+- 한 쌍의 판본과 접수일 경과규정을 다룬다. 소급 시행·복수 경과규정·절차 경로 비교와 실제 PDF 독립 인수는 미실시다. 배포 확인 후 P32에서 전권 실행과 재개를 점검한다.
+- python3 -m unittest discover -s tests -v 355개(신규 10개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.

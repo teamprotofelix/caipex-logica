@@ -16,6 +16,10 @@ def execute(*args, expected=0):
 
 
 def check():
+    rev = "examples/compiler/revision"
+    comparison = execute("tools/revision.py", rev+"-before.egl", rev+"-after.egl", rev+".json", expected=3)
+    if comparison["pending"] != ["접수일미상", "흠결미상"] or comparison["cases"]["경과규정"]["selected"] != "before":
+        raise ValueError("경과규정 대조 오류")
     refs = execute("tools/authorities.py", "examples/translation", "examples/authorities.json", expected=3)
     if refs["results"][1]["codes"] != ["EDITION_MISMATCH", "MOVED"] or len(refs["missingCitations"]) != 4:
         raise ValueError("법적 근거 대조 오류")
