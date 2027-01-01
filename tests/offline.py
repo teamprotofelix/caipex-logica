@@ -16,6 +16,9 @@ def execute(*args, expected=0):
 
 
 def check():
+    refs = execute("tools/authorities.py", "examples/translation", "examples/authorities.json", expected=3)
+    if refs["results"][1]["codes"] != ["EDITION_MISMATCH", "MOVED"] or len(refs["missingCitations"]) != 4:
+        raise ValueError("법적 근거 대조 오류")
     terms = execute("tools/concepts.py", "examples/translation", "examples/concepts.json", expected=3)
     if terms["pending"] != ["R2"] or terms["findings"][0]["code"] != "EMPTY_CONCEPT":
         raise ValueError("개념 관계 재현 오류")

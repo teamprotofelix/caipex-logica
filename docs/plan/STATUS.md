@@ -36,7 +36,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 판본·범위·관계 검사 통과, 최종 배포 결과는 PR 본문 참조 |
+| P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P30 법적 근거 | feat/legal-authorities | 구현 | 인용·판본·효력 범위 대조 |
 
 ## P01
 
@@ -310,3 +311,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 가상 자료만 사용했다. 자연어 관계의 진위와 승인자 신원은 수동 확인한다. 기존 EGL 판정·ZIP은 그대로 유지한다. 실제 PDF 독립 인수 미실시. 배포 확인 뒤 P30에서 법적 근거 유형과 효력 범위를 다룬다.
 - python3 -m unittest discover -s tests -v 336개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53106488284) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53106556351)와 병합 0fe6700의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53106638157)가 통과했다. 공개 파일 5개 일치, 키트 SHA-256 37b4dbec2f0d6c4017b528751d487dec75f5b7c7d0907d0c88a1159f2624ebc9. 동명 분리·후보 보류·배타 상충 재현.
+
+## P30
+
+- 원격 main 0fe6700에서 시작했다. [법적 근거 대조](../AUTHORITIES.md)는 해석별 EGL과 원문 지도에 인용 목록을 연결한다. python3 tools/authorities.py examples/translation examples/authorities.json 실행 시 A1 충돌 후보, A2 이동과 판본 차이, A3 삭제, A4 출처 누락과 위법성 검토 사유, A5~A8 인용 누락을 재현했다. 예상 종료값은 3이다.
+- 자체 검토에서 원문 지도만으로는 같은 판본의 EGL 변경을 알 수 없어 모델 해시 대조를 추가했다. 충돌 조합 외의 양태 차이도 검토 대상으로 남긴다. 전문가 확인으로 후보를 확정하거나 진단을 지우지 않는다.
+- 가상 자료만 사용했다. 공식 자료 조회·판례 사실관계 판단·전문가 인증·실제 PDF 인수는 미실시다. 기존 EGL 판정과 ZIP은 유지한다. 배포 확인 후 P31에서 시행일·경과규정과 개정 영향을 다룬다.
+- python3 -m unittest discover -s tests -v 345개(신규 9개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 잘못된 입력은 종료값 2로 거부했다.
