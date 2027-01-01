@@ -36,7 +36,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P29 개념 사전 | feat/legal-concepts | 구현 | 판본·범위·관계 검사 |
+| P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 판본·범위·관계 검사 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -309,3 +309,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 원문 지도 해시와 별도로 sourceId와 EGL 판본을 각각 확인하고, 사실 ID 연결 시 이름과 정의까지 대조하도록 보완했다. python3 -m unittest discover -s tests -p test_concepts.py -v 9개 통과. 3개 개념의 방향별 관계 4,096개 조합을 각각 8가지 소속 할당과 대조해 불일치 0건이었다.
 - 가상 자료만 사용했다. 자연어 관계의 진위와 승인자 신원은 수동 확인한다. 기존 EGL 판정·ZIP은 그대로 유지한다. 실제 PDF 독립 인수 미실시. 배포 확인 뒤 P30에서 법적 근거 유형과 효력 범위를 다룬다.
 - python3 -m unittest discover -s tests -v 336개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53106488284) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29)에 기록한다.
