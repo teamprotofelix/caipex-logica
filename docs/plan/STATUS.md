@@ -39,7 +39,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 가상 구간 일괄·재개 일치, 병합 승인 대기 |
+| P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 실제 대화 39행 미실시 |
 
 ## P01
 
@@ -340,3 +341,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - test_inventory_112에서 독립된 가상 112쪽·112구간을 56구간 이후 재개해 일괄 진행표 및 집계와 일치했다. 열거 연결 문장 112건, 미실행 0건이다. 실제 KR7 PDF는 제공되지 않아 판독·번역·실측하지 않았다. 목록 자체의 완전성은 별도 확인이 필요하다. 병합과 배포 검증 뒤 P33 독립 인수로 진행한다.
 - 새 판독 보류 ID 검사가 중복 귀속 오류보다 먼저 실행돼 기존 시험 1건이 실패했다. 두 조건의 입력을 분리해 재개 시험 17건을 재확인했다. python3 -m unittest discover -s tests -v 364개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53117507232) 통과. 최종 CI는 [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) 본문 참조. 병합·배포 미실시.
+- [최종 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53117583721)와 구간 시험 20개를 확인하고 5cdcd59로 병합했다. [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53118660033) 성공, 공개 파일 5개 일치, ZIP SHA-256 55e040aeddbe80676fceba1809b147ddc9a4ee098f3fa8c8547ae7ef8aee6e5d. 소켓 차단과 가상 발췌본의 일괄·재개 진행표 및 집계 바이트 대조 통과.
+
+## P33
+
+- 원격 main 5cdcd59에서 시작했다. [독립 평가 절차](../ACCEPTANCE.md)와 [실측 기록](../BENCHMARK.md)을 갱신했다. tests/e2e/independent.py의 seal, freeze, score로 원본·비공개 정답과 최초 응답을 분리해 고정하고 재생 기록과 대조한다. 개인정보와 정답은 공개하지 않는다.
+- 자체 검토 후 다른 대화의 재생 로그를 해시만 바꿔 연결하지 못하도록 대화 ID·판본·고정 파일·재생자를 대조했다. 해석 혼합과 불완전한 사건, 의무·금지 역전의 합격을 차단했다. python3 -m unittest discover -s tests -p test_independent.py -v 합성 11건 통과.
+- 공개 키트의 별도 폴더에서 기본 합성 묶음 validate·replay를 실행했다. 개발자 자체 확인이며 제3자 실적은 없다. 배포 5cdcd59 A10은 PASS, 새 대화는 URL·TXT·ZIP 각 13행 NOT_RUN, score 종료값 3이다. 독립 표본·정답, 최초 응답과 별도 평가자 재생 증거가 없어 품질 점수는 산출하지 않았다. P34 공개 판정에는 미충족으로 이관하고 후보판을 유지한다.
+- python3 -m unittest discover -s tests -v 375개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53119119549) 통과. 최종 CI는 [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) 본문 참조. 병합·배포 미실시.

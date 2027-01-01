@@ -59,3 +59,53 @@ P33 독립 평가에 적용할 프로젝트 내부 기준이다. 아래 숫자�
 - URL·TXT·ZIP 각 경로에서 최초 무수정 출력으로 원문 추적 100/100, 실행 및 재생에 성공한 단위 95/100 이상, 기대 판단과 행위 주체·효과·양태가 일치하는 사건 285/300 이상을 모두 요구한다. 미실행·미지원·판독 보류는 성공 수에 넣지 않는다. 하나의 단위에서는 같은 해석이 세 사건에 일관되게 적용되어야 한다.
 - 근거 없는 규칙 추가, 원문 누락 은폐, 의무와 금지의 역전, 재생 실패 반례는 각각 0건이어야 한다. 따라서 단순 일치율로 중대 결함을 상쇄할 수 없다. 표본 수가 부족하거나 한 경로라도 빠지면 독립 인수는 미완료다. 수정본과 최초본의 점수는 분리한다.
 - 기준 변경이 필요하면 평가 시작 전에 별도 PR로 사유와 판본을 기록한다. 이미 열람한 정답의 표본은 독립 재시험에 재사용하지 않는다.
+
+## P33 비공개 독립 평가 실행
+
+저장소의 `tests/e2e/independent.py`는 최초 응답 전용이다. 개발 예제와 수정본은 점수에 넣지 않는다. 파일별 원본을 별도 접근 권한으로 보관하고 private 아래 새 평가 폴더를 사용한다. 공개 키트에는 정답과 채점 도구를 넣지 않는다. 다음은 역할별 절차다.
+
+### 1. 진단관이 표본을 고정한다
+
+진단관은 판독 가능하고 개발자가 보지 않은 표본의 원본 파일 또는 묶음을 source.bin으로 보관한다. answers.json에 edition, examiner, units를 기록한다. units는 표본 ID별 객체다. group은 simple, compound, exception, quantity, time 중 하나로 위 순서대로 각 20개를 넣는다. location은 판본·쪽·항목·문장까지 구분한다. reason은 판단의 근거다. inputs에는 normal, opposite, boundary별 서로 다른 사건 서술을 넣고 alternatives에는 인정 가능한 해석별 정답 세트를 넣는다. 각 세트의 세 사건은 judgment, actor, effect, mode 문자열을 갖는다. 미발동도 명시한다.
+
+~~~sh
+d=private/independent
+python3 tests/e2e/independent.py seal "$d"
+~~~
+
+seal.json만 시험자에게 넘기고 정답은 분리 보관한다. 문서와 질문에 필요한 표본 ID·사건은 정답을 제외한 사본으로 전달한다.
+
+### 2. 시험자가 최초 응답을 고정한다
+
+시험자는 별도 폴더에 seal.json을 복사하고 first.json에 아래 형식으로 새 대화를 기록한다. revision에는 시험 대상 배포 파일의 전체 커밋 ID를 쓴다. rows 키는 기존 채점표의 경로와 시험을 하이픈으로 잇는다. URL-A12-missing처럼 세부 시험도 구분한다. 응답 전문과 첨부 산출물의 해시를 response에 보존하고 실제 파일도 비공개로 보관한다. 미실시는 행을 생략한다.
+
+~~~json
+{
+  "revision": "<배포 커밋>",
+  "rows": {
+    "URL-A01": {"session":"<고유 대화 ID>","operator":"<시험자>","environment":"<실행 환경>","response":"<최초 응답 전문과 첨부 해시>"}
+  }
+}
+~~~
+
+~~~sh
+python3 tests/e2e/independent.py freeze "$d"
+~~~
+
+시험자는 frozen.json을 독립 보관한 뒤 진단관에게 제출한다. 두 고정 명령은 기존 파일을 덮어쓰지 않는다. 수정본은 별도 폴더와 P08 채점표에 기록한다. 최초 응답이 고정된 뒤에만 진단관이 원본·정답과 응답 파일을 하나의 평가 폴더로 모은다.
+
+### 3. 제3자가 별도 환경에서 재생한다
+
+시험자·진단관과 다른 사람이 새 작업 폴더의 동일 판본 키트에서 첨부 해시를 확인한다. 신뢰한 키트의 validate와 replay를 실행한다. 응답 자체가 시험 대상인 경우 동일 입력과 관찰 기준을 독립적으로 대조한다. 새 대화 없이 개발용 CLI를 실행한 기록은 대체 증거가 될 수 없다.
+
+각 행마다 URL-A01.log와 같은 이름의 JSON을 작성한다. session, revision, frozen(frozen.json 파일의 SHA-256), operator(제3자), environment(시험자와 다른 환경), passed(재생 성공 여부), detail(재현 명령, 실제 결과와 증거 위치)을 포함한다. A11은 observed에 100개 표본 ID별 location, replayed(실행과 재생 모두 성공한 경우만 true), cases를 추가한다. cases는 정답 세트와 같은 형식이며 미실행 사건은 null, 미추적 위치는 빈 문자열이다. 경로마다 동일한 정답으로 대조한다.
+
+### 4. 진단관이 채점한다
+
+review.json에는 revision, frozen, rows를 넣는다. 각 행에 reviewer(진단관), reason, result(PASS, FAIL, PARTIAL), critical, replay를 기록한다. critical에는 unsupportedRule, hiddenOmission, reversal, failedWitness 네 가지 결함 건수를 정수로 쓴다. replay에는 재생 로그의 operator, environment, passed와 파일 SHA-256인 logSha256을 쓴다. A10.log는 위 소켓 차단 시험의 표준 출력을 새 파일에 보관한다.
+
+~~~sh
+python3 tests/e2e/independent.py score "$d" --revision "$(git rev-parse HEAD)"
+~~~
+
+시험한 배포 커밋을 체크아웃한 상태에서 실행한다. 로그가 없으면 해당 행은 NOT_RUN이다. 불일치·중복·입력 오류는 종료값 2, 미실시·실패·부분 결과는 3이다. 39행과 A10 모두 통과한 경우에만 0이다. A11의 matched는 한 해석 안에서 일치한 사건 수이며, 서로 다른 해석을 섞어야만 더 많이 일치하는 표본은 mixed로 집계해 통과를 막는다. 사건 하나라도 null이면 해당 단위는 재생 성공 수와 일치 건수에서 제외한다. 모든 허용 해석과 의무·금지가 뒤집힌 사건은 reversals에 집계하고 통과를 막는다. 점수는 최초 응답에만 귀속된다. 도구는 신원, 기록 시각, 로그 진위, 의미 판독의 정확성을 인증하지 않는다. 진단관이 별도 보관한 고정 기록과 대조하고 정식 공개는 별도로 심사한다.
