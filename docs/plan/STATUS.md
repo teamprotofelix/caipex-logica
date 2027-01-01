@@ -38,7 +38,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P31 개정 영향 | feat/revision-effects | 구현 | 적용판 선택과 전후 비교 |
+| P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 적용판 선택·비교 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -329,3 +329,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 접수일이 판단일보다 늦어도 양쪽 결과가 나오는 문제를 수정했다. 같은 효과라도 마감일이 바뀌면 판단 변화로 기록한다. 판본 파일을 바꿔 넣으면 해시 대조로 거부했다.
 - 한 쌍의 판본과 접수일 경과규정을 다룬다. 소급 시행·복수 경과규정·절차 경로 비교와 실제 PDF 독립 인수는 미실시다. 배포 확인 후 P32에서 전권 실행과 재개를 점검한다.
 - python3 -m unittest discover -s tests -v 355개(신규 10개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53114870939) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31)에 기록한다.
