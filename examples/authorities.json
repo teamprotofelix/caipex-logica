@@ -1,0 +1,20 @@
+{
+  "sourceId": "DEMO_KO_1",
+  "edition": "DEMO_KO_1",
+  "model": "A/main",
+  "modelSha256": "20680ab89bd0096412427fedb85972f1491538f5aa2fde87e159eca116a5d979",
+  "mapSha256": "4bb4ae13c1b6be4ab82dad417e02fc1403362f6e4c645314bfc50e186f7791dd",
+  "authorities": [
+    {"id":"L1","kind":"법령","title":"가상 신청법","edition":"2판","article":"제1조","status":"active","scope":"건","facts":"서명된 신청을 접수한 경우","actor":"담당자","action":"등록","mode":"금지","source":"가상 관보 2호 1면"},
+    {"id":"L2","kind":"법령","title":"가상 신청법","edition":"2판","article":"제2조","status":"moved","movedTo":"L4","scope":"건","facts":"서명 누락","actor":"담당자","action":"보완요청","mode":"의무","source":"가상 관보 2호 2면"},
+    {"id":"L4","kind":"법령","title":"가상 신청법","edition":"2판","article":"제4조","status":"active","scope":"건","facts":"서명 누락","actor":"담당자","action":"보완요청","mode":"의무","source":"가상 관보 2호 4면"},
+    {"id":"G1","kind":"지침","title":"가상 기록 지침","edition":"개정판","article":"제3항","status":"deleted","scope":"건","facts":"기준일 이후 신청","actor":"담당자","action":"일자기록","mode":"의무","source":"가상 개정표 3행"},
+    {"id":"J1","kind":"판례","title":"가상 법원 연습 사건","edition":"가상판결1","article":"이유 4","status":"active","scope":"건","facts":"기준일 당일 접수한 신청의 번호 누락","actor":"담당자","action":"번호표시","mode":"의무"}
+  ],
+  "links": [
+    {"ruleId":"A1","authorityId":"L1","edition":"2판","article":"제1조","expert":"pending"},
+    {"ruleId":"A2","authorityId":"L2","edition":"1판","article":"제2조","expert":"pending"},
+    {"ruleId":"A3","authorityId":"G1","edition":"개정판","article":"제3항","expert":"checked","reviewer":"가상 검토자","note":"삭제 확인, 근거 보완 필요"},
+    {"ruleId":"A4","authorityId":"J1","edition":"가상판결1","article":"이유 4","expert":"pending","concern":"번호 표시 의무를 모든 신청에 확대할 수 있는지 검토"}
+  ]
+}
