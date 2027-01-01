@@ -1,0 +1,125 @@
+{
+  "edition": "SYNTHETIC_38",
+  "models": [
+    {
+      "id": "A",
+      "reading": {
+        "condition": {
+          "text": "자료 2개 이상이며 반려·보류가 아님",
+          "unitIds": [
+            "S01"
+          ]
+        },
+        "actor": {
+          "text": "담당자",
+          "unitIds": [
+            "S01"
+          ]
+        },
+        "action": {
+          "text": "기록",
+          "unitIds": [
+            "S01"
+          ]
+        },
+        "mode": {
+          "text": "의무",
+          "unitIds": [
+            "S01"
+          ]
+        },
+        "exception": {
+          "text": "철회",
+          "unitIds": [
+            "S01"
+          ]
+        },
+        "time": {
+          "text": "판단 시점 기준",
+          "unitIds": []
+        }
+      },
+      "assumptions": [
+        "자료 수는 출원 단위"
+      ],
+      "cases": [
+        {
+          "id": "N",
+          "kind": "normal",
+          "input": {
+            "출원A.수량": 3,
+            "출원A.반려": false,
+            "출원A.보류": false,
+            "출원A.철회": false
+          },
+          "expected": [
+            "출원A/담당자/기록/의무"
+          ],
+          "reason": "조건 충족"
+        },
+        {
+          "id": "O",
+          "kind": "opposite",
+          "input": {
+            "출원A.수량": 3,
+            "출원A.반려": true,
+            "출원A.보류": false,
+            "출원A.철회": false
+          },
+          "expected": [],
+          "reason": "반려에 해당"
+        },
+        {
+          "id": "E",
+          "kind": "opposite",
+          "input": {
+            "출원A.수량": 3,
+            "출원A.반려": false,
+            "출원A.보류": false,
+            "출원A.철회": true
+          },
+          "expected": [],
+          "reason": "철회 예외"
+        },
+        {
+          "id": "B1",
+          "kind": "boundary",
+          "input": {
+            "출원A.수량": 1,
+            "출원A.반려": false,
+            "출원A.보류": false,
+            "출원A.철회": false
+          },
+          "expected": [],
+          "reason": "기준 미만"
+        },
+        {
+          "id": "B2",
+          "kind": "boundary",
+          "input": {
+            "출원A.수량": 2,
+            "출원A.반려": false,
+            "출원A.보류": false,
+            "출원A.철회": false
+          },
+          "expected": [
+            "출원A/담당자/기록/의무"
+          ],
+          "reason": "기준 포함"
+        },
+        {
+          "id": "U",
+          "kind": "boundary",
+          "input": {
+            "출원A.수량": 2,
+            "출원A.반려": false,
+            "출원A.보류": true,
+            "출원A.철회": false
+          },
+          "expected": null,
+          "reason": "보류의 적용 시점 미확정"
+        }
+      ]
+    }
+  ]
+}
