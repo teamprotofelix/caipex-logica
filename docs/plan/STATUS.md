@@ -43,7 +43,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 도구 병합·배포 완료, 실제 대화 39행 미실시 |
 | P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 병합 완료 | 0.2 후보판 유지 · 정식 공개 보류 |
 | P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 병합 완료 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
-| P36 원본 대장 | feat/source-intake | [PR #36](https://github.com/teamprotofelix/caipex-logica/pull/36) 검토 중 | [실측 절차](../SOURCE.md) · 의미 검토 미실시 |
+| P36 원본 대장 | feat/source-intake | [PR #36](https://github.com/teamprotofelix/caipex-logica/pull/36) 병합 완료 | [실측 절차](../SOURCE.md) · 의미 검토 미실시 |
+| P37 판독 구조 | feat/layout-evidence | [PR #37](https://github.com/teamprotofelix/caipex-logica/pull/37) 검토 중 | [판독 작업표](../../templates/translation.md) · KR7 부분 표본 |
 
 ## P01
 
@@ -378,3 +379,13 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 리뷰에서 오프라인 스키마 호환성, 정수 범위 검사, 누락·중복, 입력과 결과의 분리, 공개 키트의 PDF·private 제외를 확인했다. 실제 문서는 저장소에 넣지 않는다. 이 작업 공간에서는 private/kr7.pdf와 private/request36.json을 사용했다. 후속 세션은 [원본 확인 절차](../SOURCE.md)부터 실행한다.
 - 368쪽 표와 391쪽 흐름도는 렌더링으로 위치만 확인했다. P37에서 병합 셀, 화살표의 방향과 귀속을 판독한다. 본문 전체 EGL 변환·법적 판단·독립 인수는 미실시다. 이번 PR의 최종 CI와 병합 상태는 PR 본문과 원격 상태를 대조한다.
 - 로컬 전체 시험 392개(신규 합성 7개), Z3 확장 3개, notice 저장 IR과 512건 비교, 빌드·재빌드 일치, 소켓 차단 키트 A10 통과.
+- [PR #36 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53123896272)와 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53124225997) 성공. 9a7926dfc2b9ee2d647c0329fafa794effecca01c990313a0d6f9939262676e5 병합 후 공개 5개 HTTP 200·재빌드 일치, 공개 A10 및 비공개 4쪽 대장 대조 통과. 키트 SHA-256 56ff9b0cb6b0f8a604e76d598edbf4b700a78de1f6e7f76abdd0feec297fe8cc.
+
+## P37
+
+- 원격 main과 공개 커밋 9a7926d 및 KR7 해시를 확인했다. 기존 좌표에 병합 폭과 높이, 머리글, 주석 귀속, 방향과 쪽 경계 연결을 추가했다. 대장과 대응표의 인용·방법·확인자를 대조하며 보고서에도 표시한다. layout이 없는 기존 자료의 판독 완료를 추정하지 않는다.
+- 실제 PDF에서 물리 47·48·368·391쪽을 다시 대조했다. 원본 이미지 2.4배 확대 후 Codex가 단독 판독했다. 표 5개 머리글·7개 본문 셀·괄호 주석 1개, 도식 10개 노드·8개 실선 연결, 쪽 경계의 본문과 후속 항목 2개를 기록했다. 368쪽은 병합을 펼쳐 4행 × 4열이다. 391쪽은 좌우에 반복되는 동일 번호를 별도 위치로 분리했다. 해당 시작점과 귀속은 사람이 추가 확인해야 한다.
+- 비공개 재현은 P36 원본 검증 후 python3 tools/source_map.py private/layout37 --layout private/ledger37.json 으로 수행한다. 이번 표본은 33단위, 종료 3, partial이다. 대응표와 대장은 같은 판독에서 작성했다. 전체 경로·점선·심판 및 소송 부분, 독립 전사 대조, 법적 의미와 EGL 번역은 미실시다. 원본·대장·실제 발췌는 공개 저장소에 넣지 않았다.
+- 실제 판독 데이터 복사본에서 병합 폭 변경, 주석 귀속 변경, 실선 반전, 쪽 경계 오류, 머리글 누락을 각각 거부했다. 자체 리뷰에서 판독 전용 경로의 EGL 의존성을 제거하고 진행표 내 빈 쪽을 부분 결과로 표시했다. 합성 검사와 실측을 분리했다. PR 병합과 배포는 별도 승인 후 진행한다.
+- P38은 표본별 주체·조건·시점·예외와 예상 사건을 모델 작성 전에 고정하고, 해석별 결과를 분리한다. 이번 개발 표본은 독립 인수에 재사용하지 않는다.
+- 로컬 전체 403개(신규 합성 11개), 확장 Z3 3개, 저장 IR 대조, notice 512건, 빌드·재빌드 대조, 키트 소켓 차단 A10 통과. 추출 키트의 python3 -S 판독 결과도 동일했다. 최종 CI 링크는 PR 본문에서 확인한다.
