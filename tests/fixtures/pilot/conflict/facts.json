@@ -1,0 +1,35 @@
+[
+  {
+    "factId": "F1",
+    "name": "접수",
+    "definition": "사건이 접수됨",
+    "actor": "신청인",
+    "target": "동일 사건",
+    "unit": "사건",
+    "event": "접수",
+    "time": "기록 판단 시점까지",
+    "unitIds": [
+      "S01",
+      "S02"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  },
+  {
+    "factId": "F2",
+    "name": "철회",
+    "definition": "같은 사건이 철회됨",
+    "actor": "신청인",
+    "target": "동일 사건",
+    "unit": "사건",
+    "event": "철회",
+    "time": "기록 판단 시점까지",
+    "unitIds": [
+      "S02"
+    ],
+    "aliases": [],
+    "unknownPolicy": "preserve",
+    "expertInput": false
+  }
+]

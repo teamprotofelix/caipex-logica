@@ -41,7 +41,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 도구 병합·배포 완료, 실제 대화 39행 미실시 |
-| P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) | 0.2 후보판 유지 · 정식 공개 보류 |
+| P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 병합 완료 | 0.2 후보판 유지 · 정식 공개 보류 |
+| P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 구현 · 첫 CI 통과 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
 
 ## P01
 
@@ -359,4 +360,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 배포 파일과 해시를 함께 변경하면 자체 해시 대조만으로는 확인할 수 없어 python3 tools/build.py --verify-site에 신뢰한 체크아웃의 재빌드 대조를 추가했다. 다른 커밋, 상태 변경, 해시를 갱신한 사이트 변경을 거부한다. 배포 관련 시험 8개 통과.
 - 실제 KR7 전권 검증, 독립 평가 39행과 A11 품질 실측, 제3자 재생 및 전문가 승인 미확인. 실제 자료 유출과 미설명 오류의 0건 충족 여부도 확정하지 않는다. 0.2 후보판을 유지한다. 1.0 태그와 정식 공개는 별도 승인 전 진행하지 않는다.
 - python3 -m unittest discover -s tests -v 378개, Z3 확장 3개, python3 tools/build.py, --verify-site _site, 새 폴더 소켓 차단 및 호환 예제 9개 컴파일, notice IR과 512건 비교 통과. 후보판 문서의 접수 규칙 R1 발동 및 가상 묶음 재생도 확인했다.
-- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120458637) 통과. 최종 CI는 [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 본문 참조. 병합·배포 미실시.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120458637) 통과. [PR #34 최종 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120522261)와 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53121551837) 통과. 병합 8c4162b9b5a534e13c64810a039284f19227473616098cdc0d5321bf6374413e. 공개 파일 5개 HTTP 200·재빌드 일치 및 소켓 차단 A10 통과. ZIP SHA-256 387b26ab50b446dedd9ae721bc0b691cb1e32d6677517bc71e94c80cf5302e93.
+
+## P35
+
+- 원격 main과 공개 release.json의 8c4162b를 대조하고 [P35–P50 계획](CAIPEX_LOGICA_P35-P50.md)과 [관리표](CAIPEX_LOGICA_P35-P50.csv)를 등록했다. 기존 review --evidence로 basic의 W1을 재현했다. 새 tools/pilot.py는 번역 폴더와 원문 대장을 대조하고 검증·재생한 결과만 포장한다.
+- 자체 리뷰에서 목록 대조와 검토가 서로 다른 파일을 읽을 가능성을 제거했다. review_files가 동일 입력 바이트를 사용한다. 원래 번역 폴더와 다른 정상 묶음, 근거와 해시를 함께 바꾼 묶음 모두 종료값 2로 거부했다. 보류 S02와 원문 대장 미제공은 종료값 3이고 ZIP을 만들지 않았다.
+- 접수·철회 동시 참에서 R1과 R2의 LOG-001을 재현했다. 예외·주체·시점 맥락별 독립 대조에서 충돌이 사라지고 예상 출력이 일치했다. 합성 입력만 사용했다. 실제 PDF·판본 대조는 P36 과제다. P33 독립 인수 39행은 미실시이고 0.2 후보판을 유지한다.
+- 단위·통합 385개(신규 7개), Z3 확장 3개, 저장 IR 일치, notice 512건 비교, 빌드와 --verify-site _site, 추출 키트의 소켓 차단 A10 통과.
+- [첫 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122443256) verify·solver 통과. 최종 커밋 검사와 병합·공개 확인 결과는 [PR #35 본문](https://github.com/teamprotofelix/caipex-logica/pull/35)에서 확인하고 다음 단계에서 이관한다.

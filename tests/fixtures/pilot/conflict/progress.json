@@ -1,0 +1,43 @@
+{
+  "sourceId": "SYN",
+  "done": [
+    {
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "partial": [],
+  "blocked": [],
+  "pending": [],
+  "units": {
+    "S01": "done",
+    "S02": "done"
+  },
+  "previous": null,
+  "following": null,
+  "unresolved": [],
+  "next": null,
+  "dictionaryVersion": "1",
+  "inventory": [
+    {
+      "unitId": "S01",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "1행",
+      "kind": "규범"
+    },
+    {
+      "unitId": "S02",
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "2행",
+      "kind": "규범"
+    }
+  ]
+}

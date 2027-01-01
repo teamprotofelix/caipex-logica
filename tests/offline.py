@@ -165,6 +165,11 @@ def check():
                 or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]
                 or (out.parent / "after").read_bytes() != (out.parent / "once").read_bytes()):
             raise ValueError("장 간 재검사 또는 중단 복구 오류")
+        pilot = execute("tools/pilot.py", "--input", "tests/fixtures/pilot/conflict",
+                        "--out", out.parent / "pilot")
+        if (pilot["findings"] != ["LOG-001"] or pilot["status"] != "complete"
+                or pilot["toolCommit"] != json.loads(Path("KIT.json").read_bytes())["commit"]):
+            raise ValueError("발췌문 충돌 또는 도구 커밋 오류")
         execute("tools/logica.py", "review", "--input", fixture, "--out", out)
         for cmd in ("validate", "replay"):
             execute("tools/logica.py", cmd, "--bundle", out)

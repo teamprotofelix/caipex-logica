@@ -132,6 +132,13 @@ def migrate(root, out):
     return results
 
 
+def review_files(files, source, models, manifest):
+    """Review a single input snapshot shared with the source audit."""
+    output = generate(files, source, models, manifest)
+    checked, _, _ = validate(output)
+    return checked, output
+
+
 def review(root, out, case=None, with_evidence=False):
     require(not out.exists() and not out.is_relative_to(root), "새 출력 폴더를 입력 밖에 지정하세요")
     if root.is_file():
@@ -145,8 +152,7 @@ def review(root, out, case=None, with_evidence=False):
         manifest = metadata(files, source, models)
         if with_evidence:
             manifest["evidenceVersion"] = evidence.VERSION
-        output = generate(files, source, models, manifest)
-        checked, _, _ = validate(output)
+        checked, output = review_files(files, source, models, manifest)
     write_tree(out, output)
     return checked
 
