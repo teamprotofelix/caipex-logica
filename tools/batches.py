@@ -9,9 +9,11 @@ import sys
 import tempfile
 
 if __package__:
+    from .corpus_validation import coverage, reconcile
     from .corpus import anchors as rule_anchors, audit
     from .schema_support import Draft202012Validator
 else:
+    from corpus_validation import coverage, reconcile
     from corpus import anchors as rule_anchors, audit
     from schema_support import Draft202012Validator
 
@@ -66,6 +68,12 @@ def check_plan(plan, digest):
     require(digest == plan["sourceSha256"], "원문 해시 불일치. 판본·목차·쪽을 확인해 별도 계획을 작성하세요")
     if digest == KR7:
         require(plan == kr7_plan(plan["dictionaryVersion"], plan["interpretationId"]), "KR7 계획 불일치")
+    else:
+        require(plan["edition"] != "KR7_20260312", "KR7 판본 해시 불일치")
+        if plan["pageCount"] == 854 and len(plan["batches"]) == 112:
+            layout = [(r["start"], r["end"]) for r in plan["batches"]]
+            reserved = kr7_plan("1", "A")["batches"]
+            require(layout != [(r["start"], r["end"]) for r in reserved], "KR7 구간 재사용 금지")
     cursor = 1
     index = {}
     for row in plan["batches"]:
@@ -86,6 +94,10 @@ def validate_batch(batch, plan, index):
     span = index[bid]
     require(batch.get("reason") or batch["status"] == "done", f"{bid} 미완료 사유 필요")
     require(batch["status"] != "done" or batch["units"], f"{bid} 빈 구간 완료 금지")
+    if batch.get("unreadable"):
+        excluded = {u["unitId"] for u in batch["units"] if u.get("excludedReason")}
+        require(batch["status"] != "done" and set(batch["unreadable"]) <= excluded,
+                f"{bid} 판독 보류 위치·제외 사유와 미완료 상태 필요")
     for unit in batch["units"]:
         require(span["start"] <= unit["start"] <= span["end"]
                 and unit["start"] <= unit["end"] <= plan["pageCount"], f"{bid} 문장 귀속 오류")
@@ -217,12 +229,27 @@ def checksum(state):
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
-def advance(plan, digest, batches=(), previous=None):
+def dataset(digest):
+    if digest == KR7:
+        return "PRIVATE_KR7"
+    if digest == "7e648a18599319f1a95b13802f7dc990d3113c39b82b97c23aa44261e4a6af82":
+        return "PUBLIC_SYNTHETIC"
+    return "PRIVATE_UNVERIFIED"
+
+
+def advance(plan, digest, batches=(), previous=None, inventory=None):
+    return _advance(plan, digest, batches, previous, inventory)[0]
+
+
+def _advance(plan, digest, batches, previous, inventory):
     index = check_plan(plan, digest)
+    inventory_hash = checksum(inventory) if isinstance(inventory, dict) else None
     entries, reopened = {}, []
     if previous is not None:
         validate(previous)
         require(checksum(previous) == previous["integrity"], "진행표 무결성 오류")
+        if "inventorySha256" in previous:
+            require(previous["inventorySha256"] == inventory_hash, "재개 원문 목록 변경 또는 누락")
         old = previous["plan"]
         reopened = [k for k in plan.keys() | old.keys() if plan.get(k) != old.get(k)]
         if previous["toolVersion"] != VERSION:
@@ -238,6 +265,7 @@ def advance(plan, digest, batches=(), previous=None):
     entries.update(updates)
     require(entries.keys() <= index.keys(), "알 수 없는 구간")
     entries = {bid: entries[bid] for bid in index if bid in entries}
+    rows = reconcile(plan, inventory, entries) if inventory is not None else None
     progress = []
     reviewed = 0
     for bid, row in index.items():
@@ -248,6 +276,8 @@ def advance(plan, digest, batches=(), previous=None):
             validate_batch(batch, plan, index)
             require(bid == batch["id"], "구간 ID 불일치")
             state = batch["status"]
+            if rows and rows[bid]["missing"] and state == "done":
+                state = "partial"
             end = max([end] + [u["end"] for u in batch["units"]])
         if state == "done":
             reviewed += row["end"] - row["start"] + 1
@@ -266,9 +296,11 @@ def advance(plan, digest, batches=(), previous=None):
                  reviewedPages=dict(count=reviewed, total=plan["pageCount"]),
                  formalizedUnits=dict(count=formalized, total=total),
                  checkedUnits=dict(count=checked, total=total), integration=integration)
+    if rows:
+        state["inventorySha256"] = inventory_hash
     state["integrity"] = checksum(state)
     validate(state)
-    return deepcopy(state)
+    return deepcopy(state), rows
 
 
 def main(argv=None):
@@ -277,6 +309,7 @@ def main(argv=None):
     parser.add_argument("--plan", help="custom plan, required unless the KR7 digest matches")
     parser.add_argument("--dictionary-version", help="KR7 only")
     parser.add_argument("--interpretation", help="KR7 only")
+    parser.add_argument("--inventory", help="independent source unit list for per-batch coverage")
     parser.add_argument("--audit", action="store_true", help="print recovery and impact evidence")
     parser.add_argument("--resume")
     parser.add_argument("--batch", action="append", default=[])
@@ -292,8 +325,16 @@ def main(argv=None):
             plan = kr7_plan(args.dictionary_version or "1", args.interpretation or "A")
         previous = read(args.resume) if args.resume is not None else None
         require(args.resume is None or previous is not None, "빈 진행표")
-        state = advance(plan, digest, [read(file) for file in args.batch], previous)
+        inventory = read(args.inventory) if args.inventory else None
+        require(args.inventory is None or isinstance(inventory, dict), "원문 목록 객체 필요")
+        state, rows = _advance(plan, digest, [read(file) for file in args.batch], previous, inventory)
         report = audit(previous, state) if args.audit else None
+        if inventory is not None:
+            summary = coverage(state, inventory, rows, dataset(digest), LIMIT)
+            if args.audit:
+                report["coverage"] = summary
+            else:
+                report = summary
         dest = checked_path(args.out)
         require(not dest.exists(), "새 진행표 경로 필요")
         dest.parent.mkdir(parents=True, exist_ok=True)

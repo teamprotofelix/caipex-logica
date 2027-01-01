@@ -75,6 +75,7 @@ class Resume(unittest.TestCase):
         self.assertEqual(result["progress"][1]["status"], "partial")
         self.batches[1]["status"] = "done"
         del self.batches[1]["reason"]
+        del self.batches[1]["unreadable"]
         self.batches[1]["units"][0].update(quote="표 1 범례", excludedReason="조치 없는 범례")
         result = self.run_batch(2, previous=result)
         self.assertIsNone(result["next"])
@@ -151,6 +152,7 @@ class Resume(unittest.TestCase):
             self.run_batch(1)
 
     def test_double_ownership(self):
+        del self.batches[1]["unreadable"]  # Isolate ownership errors from the hold-ID check.
         self.batches[1]["units"][0]["unitId"] = "S01"
         with self.assertRaisesRegex(ValueError, "중복 귀속"):
             self.run_batch(1, 2)
