@@ -165,6 +165,16 @@ def check():
                 or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]
                 or (out.parent / "after").read_bytes() != (out.parent / "once").read_bytes()):
             raise ValueError("장 간 재검사 또는 중단 복구 오류")
+        cases = Path("tests/fixtures/cases")
+        lock = out.parent / "frozen.json"
+        frozen = execute("tools/translation_cases.py", "freeze", "--source", cases / "source-map.jsonl",
+                         "--table", cases / "table.json", "--out", lock)
+        comparison = out.parent / "comparison.json"
+        execute("tools/translation_cases.py", "check", "--lock", lock, "--sha256", frozen["sha256"],
+                "--models", cases / "models", "--out", comparison, expected=3)
+        score = json.loads(comparison.read_bytes())["models"][0]
+        if score["scored"] != 5 or score["mismatchRate"] != 0 or score["counts"]["UNCONFIRMED"] != 1:
+            raise ValueError("예상 사건 대조 오류")
         pilot = execute("tools/pilot.py", "--input", "tests/fixtures/pilot/conflict",
                         "--out", out.parent / "pilot")
         if (pilot["findings"] != ["LOG-001"] or pilot["status"] != "complete"

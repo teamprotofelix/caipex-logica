@@ -82,6 +82,9 @@
   "schema/requirements-test.txt": null,
   "templates/report.md": null,
   "templates/translation.md": null,
+  "tests/fixtures/cases/models/A.egl": "9e30aef34973ec1214ca2db076a47fc12575870ea30295d15a0327289384c1ed",
+  "tests/fixtures/cases/source-map.jsonl": "9addcb4dc362a08a21886ce3880727351e130cfb6627f968b288236ba3bdc029",
+  "tests/fixtures/cases/table.json": "d4f26eb04168be4778ddcfb9e128b437b7ccc18b2f0767d9374eb17cf6c70e47",
   "tests/fixtures/contract/LOGICA_SYNTHETIC_CONFLICT_all/checks.json": "5b9bcbc11c7de844865c17246639d5b4cbbc003a276ca4ae58746328c9139fc3",
   "tests/fixtures/contract/LOGICA_SYNTHETIC_CONFLICT_all/diagnostics.json": "9a2987065a994c0f8a0a4e3652582399db5fbc789609cde415901d949e7123ce",
   "tests/fixtures/contract/LOGICA_SYNTHETIC_CONFLICT_all/facts.json": "2d410f6f9e7635215c6f32131e8ac801dab7b9103ecae346624124e23c441212",
@@ -194,6 +197,7 @@
   "tools/source_audit.py": null,
   "tools/source_map.py": null,
   "tools/translation_audit.py": null,
+  "tools/translation_cases.py": null,
   "tools/validate_bundle.py": null,
   "tools/witness.py": null
 }

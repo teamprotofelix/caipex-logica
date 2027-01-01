@@ -139,3 +139,39 @@ def inspect_translation(units, progress, models):
                 unresolved=progress["unresolved"], held=coverage["held"],
                 checks=results, unchecked=[list(pair) for pair in sorted(rules.keys() - seen)],
                 candidates=candidates, expertReview="NOT_RUN")
+
+
+def compare_cases(ir, cases):
+    """Score determinate whole-model outputs only, preserving unscored observations."""
+    if __package__:
+        from .compiler.reference import evaluate
+    else:
+        from compiler.reference import evaluate
+
+    rows = []
+    counts = dict(MATCH=0, MISMATCH=0, UNCONFIRMED=0, UNKNOWN=0, OUTSIDE=0)
+    for case in cases:
+        result = evaluate(ir, case["input"])
+        actual = sorted(result["outputs"])
+        expected = case["expected"]
+        status = result["status"]
+        if status == "COMPATIBLE" and (None in result["activation"].values()
+                                       or None in result["constraints"]):
+            status = "UNKNOWN"
+        if expected is None:
+            verdict = "UNCONFIRMED"
+        elif status != "COMPATIBLE":
+            verdict = status
+        else:
+            verdict = "MATCH" if sorted(expected) == actual else "MISMATCH"
+        counts[verdict] += 1
+        record = dict(case, verdict=verdict, evaluation=status,
+                      actual=actual if status == "COMPATIBLE" else None,
+                      activation=result["activation"], evidence=result["evidence"])
+        if verdict == "MISMATCH":
+            record.update(missing=sorted(set(expected)-set(actual)),
+                          unexpected=sorted(set(actual)-set(expected)))
+        rows.append(record)
+    scored = counts["MATCH"] + counts["MISMATCH"]
+    return dict(counts=counts, scored=scored,
+                mismatchRate=counts["MISMATCH"]/scored if scored else None, cases=rows)
