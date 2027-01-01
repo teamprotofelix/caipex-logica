@@ -40,7 +40,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P33 독립 인수 | test/independent-acceptance | 도구 구현 | 실제 대화 39행 미실시 |
+| P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 실제 대화 39행 미실시 |
 
 ## P01
 
@@ -349,3 +349,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토 후 다른 대화의 재생 로그를 해시만 바꿔 연결하지 못하도록 대화 ID·판본·고정 파일·재생자를 대조했다. 해석 혼합과 불완전한 사건, 의무·금지 역전의 합격을 차단했다. python3 -m unittest discover -s tests -p test_independent.py -v 합성 11건 통과.
 - 공개 키트의 별도 폴더에서 기본 합성 묶음 validate·replay를 실행했다. 개발자 자체 확인이며 제3자 실적은 없다. 배포 5cdcd59 A10은 PASS, 새 대화는 URL·TXT·ZIP 각 13행 NOT_RUN, score 종료값 3이다. 독립 표본·정답, 최초 응답과 별도 평가자 재생 증거가 없어 품질 점수는 산출하지 않았다. P34 공개 판정에는 미충족으로 이관하고 후보판을 유지한다.
 - python3 -m unittest discover -s tests -v 375개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53119119549) 통과. 최종 CI는 [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) 본문 참조. 병합·배포 미실시.
