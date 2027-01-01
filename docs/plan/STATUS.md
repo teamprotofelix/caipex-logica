@@ -37,7 +37,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P30 법적 근거 | feat/legal-authorities | 구현 | 인용·판본·효력 범위 대조 |
+| P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 근거 대조 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -319,3 +319,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 원문 지도만으로는 같은 판본의 EGL 변경을 알 수 없어 모델 해시 대조를 추가했다. 충돌 조합 외의 양태 차이도 검토 대상으로 남긴다. 전문가 확인으로 후보를 확정하거나 진단을 지우지 않는다.
 - 가상 자료만 사용했다. 공식 자료 조회·판례 사실관계 판단·전문가 인증·실제 PDF 인수는 미실시다. 기존 EGL 판정과 ZIP은 유지한다. 배포 확인 후 P31에서 시행일·경과규정과 개정 영향을 다룬다.
 - python3 -m unittest discover -s tests -v 345개(신규 9개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 잘못된 입력은 종료값 2로 거부했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53108469922) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30)에 기록한다.
