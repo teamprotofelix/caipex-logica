@@ -143,13 +143,16 @@ def check():
                 or report["controls"][1]["different"] != [1, 2] or not (gaps / "gap-map.md").is_file()):
             raise ValueError("EGL 표현 한계 검토 결과 오류")
         d = Path("tests/fixtures/resume")
-        cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", d / "plan.json", "--audit"]
+        cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", d / "plan.json", "--audit",
+               "--inventory", d / "inventory.json"]
         first = execute(*cmd, "--batch", d / "B003.json", "--out", out.parent / "cut", expected=3)
         resumed = execute(*cmd, "--resume", out.parent / "cut", "--batch", d / "B001.json",
                           "--batch", d / "B002.json", "--out", out.parent / "after", expected=3)
-        execute(*cmd, "--batch", d / "B001.json", "--batch", d / "B002.json", "--batch", d / "B003.json",
+        once = execute(*cmd, "--batch", d / "B001.json", "--batch", d / "B002.json", "--batch", d / "B003.json",
                 "--out", out.parent / "once", expected=3)
-        if (first["integrity"] != resumed["previousIntegrity"] or first["enumeratedBatches"]
+        if (once["coverage"] != resumed["coverage"] or resumed["coverage"]["totals"]["unreadable"] != 1
+                or first["coverage"]["totals"]["missing"] != 2
+                or first["integrity"] != resumed["previousIntegrity"] or first["enumeratedBatches"]
                 or resumed["enumeratedBatches"] != ["B001", "B003"]
                 or resumed["withoutEnumeration"] != ["B002"] or resumed["wholeDocument"] != "NOT_RUN"
                 or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]

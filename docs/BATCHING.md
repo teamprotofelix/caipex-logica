@@ -92,3 +92,28 @@ cmp private/after.json private/once.json
 - 매 실행마다 등록된 모델 전체를 다시 검사한다. enumeratedBatches는 실제 열거한 근거 문장이 하나 이상 있는 구간이다. withoutEnumeration은 후보 중 그런 근거가 없는 구간이다. 기계 열거와 사람의 검토는 구분한다. pendingBatches와 problems, 장 간 충돌과 예시 불일치를 함께 확인한다.
 
 예제에서는 B001·B003에 연결된 규칙이 열거되어 충돌 한 건을 찾는다. B002는 표 판독이 막혀 미검사로 남고 전권은 NOT_RUN이다. 별도 [112구간 회귀시험](../tests/test_corpus.py)은 가상 112쪽을 사용한다. KR7 854쪽은 구간 배정만 확인했다.
+
+## P32 원문 목록으로 전권 검사 범위 확인
+
+변환 전에 원문에서 [문장 목록](../tests/fixtures/resume/inventory.json)을 별도로 작성한다. sourceSha256은 원본 바이트에서 구한다. batches에는 계획의 모든 구간 ID와 각 구간에 귀속되는 S번호별 [시작 쪽, 끝 쪽]을 넣는다. 표·그림·판독 불가 위치와 명시적으로 제외할 부분도 등록한다. 모든 쪽을 덮고 문장의 시작 구간에 한 번만 배정한다. 목록 자체의 완전성은 독립적으로 확인한다.
+
+~~~sh
+d=tests/fixtures/resume
+mkdir -p private
+python3 tools/batches.py --source "$d/source.txt" --plan "$d/plan.json" \
+  --inventory "$d/inventory.json" --batch "$d/B003.json" --out private/cut32.json
+python3 tools/batches.py --source "$d/source.txt" --plan "$d/plan.json" \
+  --inventory "$d/inventory.json" --resume private/cut32.json \
+  --batch "$d/B001.json" --batch "$d/B002.json" --out private/resumed32.json > private/coverage32.json
+python3 tools/batches.py --source "$d/source.txt" --plan "$d/plan.json" \
+  --inventory "$d/inventory.json" --batch "$d/B001.json" --batch "$d/B002.json" \
+  --batch "$d/B003.json" --out private/once32.json > private/full32.json
+cmp private/resumed32.json private/once32.json
+cmp private/coverage32.json private/full32.json
+~~~
+
+세 실행 모두 표 판독 보류로 종료값 3, 두 비교는 0이다. --audit을 함께 쓰면 이력별 차이가 있는 복구 보고서의 coverage만 비교한다. 목록을 사용한 진행표는 같은 목록으로만 재개한다. inventorySha256은 키를 정렬한 JSON에 대한 체크섬이다. 목록 변경 시 새 진행표를 만들고 보관한 구간을 다시 제출한다. 체크섬은 원본 보관이나 검토자 인증을 대신하지 않는다.
+
+- missing은 목록에 있으나 미제출된 S번호다. done으로 제출했어도 누락이 있으면 status를 partial로 낮춘다. blocked 구간은 unreadable에 판독 보류 S번호를 적고 해당 문장에 excludedReason을 둔다. 일부만 못 읽었으면 partial과 unreadable을 사용한다. 판독을 마치면 목록은 유지하고 구간 파일을 다시 제출한다.
+- checked는 통합 모델이 열거한 규칙의 연결 문장, excluded는 판독 보류를 제외한 명시적 제외다. notRun은 두 집합에 속하지 않는 전체 문장이다. missing, unreadable, limited는 notRun의 세부 사유로 중복 합산하지 않는다. limited는 통합 사실 수가 14개를 초과해 열거하지 못한 규칙 연결 문장이다. 다른 미실행 사유는 problems를 확인한다. 입력 문장별 집계이므로 별도 예시 대조와 번역 정확성은 포함하지 않는다.
+- PUBLIC_SYNTHETIC은 공개 가상 발췌본의 해시, PRIVATE_KR7은 자료 카드의 원본 해시, PRIVATE_UNVERIFIED는 그 외 원문에 해당한다. 구간 계획과 원문 동일성만으로 실제 판독이나 검증을 선언하지 않는다. 원문과 제출 자료, 결과를 비공개로 관리한다. 목록 없는 기존 실행은 제출된 범위만 집계한다.

@@ -29,6 +29,25 @@ class Corpus(unittest.TestCase):
     def run_rows(self, rows, old=None):
         return advance(self.plan, self.plan["sourceSha256"], rows, old)
 
+    def test_inventory_112(self):
+        from tools.corpus_validation import coverage, reconcile
+        from tools.batches import LIMIT
+
+        digest = self.plan["sourceSha256"]
+        inventory = dict(sourceSha256=digest, batches={
+            b["id"]: {f"S{i}": [i, i]} for i, b in enumerate(self.rows, 1)})
+        cut = advance(self.plan, digest, self.rows[:56], inventory=inventory)
+        resumed = advance(self.plan, digest, self.rows[56:], cut, inventory)
+        once = advance(self.plan, digest, self.rows, inventory=inventory)
+        self.assertEqual(resumed, once)
+        reports = [coverage(s, inventory, reconcile(self.plan, inventory, s["entries"]),
+                            "SYNTHETIC_TEST", LIMIT) for s in (cut, resumed, once)]
+        self.assertEqual(reports[0]["totals"]["missing"], 56)
+        self.assertEqual(reports[1], reports[2])
+        self.assertEqual(reports[1]["totals"]["checked"], 112)
+        self.assertEqual(reports[1]["totals"]["notRun"], 0)
+        self.assertEqual(reports[1]["wholeDocument"], "ENUMERATED")
+
     def test_resume_distant_conflict(self):
         cut = self.run_rows(self.rows[1:])
         missing = audit(None, cut)

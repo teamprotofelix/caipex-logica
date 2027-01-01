@@ -178,6 +178,11 @@
             "done"
           ]
         },
+        "unreadable": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^S[0-9]+$"},
+          "uniqueItems": true
+        },
         "reason": {
           "type": "string",
           "pattern": "^\\S[^\\r\\n]*$"
@@ -315,6 +320,10 @@
       "additionalProperties": {
         "$ref": "#/$defs/batch"
       }
+    },
+    "inventorySha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
     },
     "integrity": {
       "type": "string",

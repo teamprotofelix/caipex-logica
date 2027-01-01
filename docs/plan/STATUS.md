@@ -38,7 +38,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 적용판 선택·비교 통과, 최종 배포 결과는 PR 본문 참조 |
+| P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 가상 구간 일괄·재개 일치, 병합 승인 대기 |
 
 ## P01
 
@@ -330,3 +331,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 한 쌍의 판본과 접수일 경과규정을 다룬다. 소급 시행·복수 경과규정·절차 경로 비교와 실제 PDF 독립 인수는 미실시다. 배포 확인 후 P32에서 전권 실행과 재개를 점검한다.
 - python3 -m unittest discover -s tests -v 355개(신규 10개), Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53114870939) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53114951220)와 병합 d824bb9의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53115022497)가 통과했다. 공개 파일 5개 일치, 키트 SHA-256 2122515b3c2a2e55af2d3d43e0021b0e16ee3086b369cf6b5e4ae8003869545a. 가상 6건의 판본 선택과 비교 및 보류 2건 재현.
+
+## P32
+
+- 원격 main d824bb9에서 시작했다. [전권 검사 범위](../BATCHING.md)의 --inventory 예제를 실행했다. 가상 발췌본 4문장 중 열거 2건, 명시적 제외 1건, 판독 보류로 미실행 1건이다. 전권은 NOT_RUN이며 일괄·재개 진행표와 범위 보고서가 각각 바이트 단위로 일치했다.
+- 자체 검토에서 제출된 문장만 집계하면 누락된 S번호를 발견할 수 없음을 확인했다. 목록 대비 누락은 done을 partial로 낮추고 목록 변경·생략 재개를 거부한다. 원문 해시를 바꿔 KR7 이름이나 같은 854쪽·112구간 배정을 재사용하는 시험도 거부했다.
+- test_inventory_112에서 독립된 가상 112쪽·112구간을 56구간 이후 재개해 일괄 진행표 및 집계와 일치했다. 열거 연결 문장 112건, 미실행 0건이다. 실제 KR7 PDF는 제공되지 않아 판독·번역·실측하지 않았다. 목록 자체의 완전성은 별도 확인이 필요하다. 병합과 배포 검증 뒤 P33 독립 인수로 진행한다.
+- 새 판독 보류 ID 검사가 중복 귀속 오류보다 먼저 실행돼 기존 시험 1건이 실패했다. 두 조건의 입력을 분리해 재개 시험 17건을 재확인했다. python3 -m unittest discover -s tests -v 364개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53117507232) 통과. 최종 CI는 [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) 본문 참조. 병합·배포 미실시.

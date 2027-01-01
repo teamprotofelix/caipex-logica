@@ -4,6 +4,7 @@
   "interpretationId": "A",
   "id": "B002",
   "status": "blocked",
+  "unreadable": ["S02"],
   "facts": {},
   "aliases": {},
   "constraints": [],
