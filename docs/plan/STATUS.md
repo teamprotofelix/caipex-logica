@@ -45,7 +45,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 병합 완료 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
 | P36 원본 대장 | feat/source-intake | [PR #36](https://github.com/teamprotofelix/caipex-logica/pull/36) 병합 완료 | [실측 절차](../SOURCE.md) · 의미 검토 미실시 |
 | P37 판독 구조 | feat/layout-evidence | [PR #37](https://github.com/teamprotofelix/caipex-logica/pull/37) 병합 완료 | [판독 작업표](../../templates/translation.md) · KR7 부분 표본 |
-| P38 예상 판단표 | feat/translation-cases | [PR #38](https://github.com/teamprotofelix/caipex-logica/pull/38) 검토 중 | [사건 대조](../../prompts/translation.md) · KR7 368쪽 미확정 1건 |
+| P38 예상 판단표 | feat/translation-cases | [PR #38](https://github.com/teamprotofelix/caipex-logica/pull/38) 병합 완료 | [사건 대조](../../prompts/translation.md) · KR7 368쪽 미확정 1건 |
+| P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 검토 중 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
 
 ## P01
 
@@ -398,3 +399,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 비공개 KR7 368쪽 표 하단 행을 사용했다. S003·S009·S012·S013의 예상표와 원문 대응표를 고정한 다음 A와 B를 따로 작성했다. 주석 적용 범위에 따라 심사 중 제3항만 위반한 B2에서 모델 출력이 달랐다. 각 해석의 채점 대상 4건은 일치, B2는 미확정으로 partial이다. 등록 후 예외를 삭제한 A 복사본은 B1에서 1/4 불일치를 검출했다. 같은 작성자의 개발 표본이며 법적 결론·독립 인수·전권 검증은 미실시다.
 - 자체 검토에서 수량 비교가 IR 2.3을 사용함을 확인해 지원 범위를 수정했다. 미확정 사건의 실제 출력과 계산 상태는 별도로 남긴다. 합성 시험으로 의무·허용, 부정 범위, 예외 삭제, 수량 경계, 주체 변경을 검출했다. 원본·실제 자료는 비공개로 보존한다. P39는 PR 승인·배포 확인 후 실제 4개 개발 범위와 독립 검토자 확보 여부를 확인한다.
 - 전체 410개(신규 7개), Z3 확장 3개, 저장 IR, notice 512건, 빌드와 재빌드 대조, 추출 키트 소켓 차단 A10 통과. 비공개 ZIP을 풀어 python3 -S로 원안과 변이 결과 바이트 일치를 확인했다. 최종 CI는 PR 본문을 참조한다.
+- [PR #38 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53149266772)와 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53150556306) 성공. 병합 961d588e25a67d9965ee7b3b132d71e8acdfd75569118fc4497e744e3d1cad82. 공개 파일 5개 HTTP 200·재빌드 일치, 소켓 차단 A10, 공개 키트에서 실제 368쪽 partial 결과 일치. 키트 SHA-256 6e3c4434e1b411035f5e880d574a00db011b8135dc4734a67a8b0cf438a82c27.
+
+## P39
+
+- 원격 main과 공개 커밋 961d588을 대조하고 KR7 원본의 6쪽을 렌더링해 확인했다. P36 대조 MATCH 후 P38 예상표를 먼저 고정하고 개발 모델 5개를 별도로 작성했다. 네 범위의 결과와 재현 절차는 [개발 점검표](../BENCHMARK.md)에 기록했다. 원문·모델·예상표·실제 출력은 private 아래에 두고 커밋하지 않았다.
+- 개발용 24단위 중 규칙 연결 16개, 제외 6개, 보류 2개, 목록 내 누락 0개다. 네 범위에서 해석별 합계 20건을 실행해 재생했다. 785쪽 검색 불가 사건의 출력 차이는 해석 의존적이다. 368쪽 표와 실체 요건은 부분 보류다.
+- 자체 리뷰에서 해석 간 사건 입력 불일치와 801쪽 (2) 혼입을 거부하도록 검사했다. 재생 실패 시 최초 결과를 유지한다. 합성 시험으로 결합 조건 약화와 별도 경로 삭제를 재현했다.
+- 진단관 대조, 최초 무수정 대화, 사람 수정, 제3자 반례 재생은 증거가 없어 미실시다. P39 공식 실측과 독립 점수는 보류한다. 이후 검토 기록을 확보하면 최초 응답과 수정 이력을 분리해 보완한다. P40의 선행 단계는 P38이다.
+- 전체 418개(신규 합성 8개), Z3 확장 3개, 저장 IR·512건 비교, 빌드·재빌드 대조 및 소켓 차단 키트 A10 통과. 비공개 ZIP을 별도 키트에서 Python -S로 재실행해 결과 파일 일치를 확인했다. 최종 CI는 PR 본문에서 확인한다.

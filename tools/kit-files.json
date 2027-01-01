@@ -183,6 +183,7 @@
   "tools/egl_gap_map.py": null,
   "tools/egl_parser.py": null,
   "tools/evidence.py": null,
+  "tools/field_pilot.py": null,
   "tools/impact.py": null,
   "tools/intake.py": null,
   "tools/logica.py": null,
