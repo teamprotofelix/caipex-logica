@@ -9,7 +9,7 @@
     "edition": {"type": "string", "pattern": "\\S"},
     "interpretationId": {"type": "string", "pattern": "\\S"},
     "caseId": {"type": "string", "pattern": "\\S"},
-    "irVersion": {"enum": ["2.1", "2.2", "2.3"]},
+    "irVersion": {"enum": ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6"]},
     "types": {
       "type": "object",
       "additionalProperties": {"enum": ["boolean", "integer", "enum", "date"]}

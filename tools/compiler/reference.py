@@ -154,6 +154,12 @@ def apply_exceptions(links, result):
                   unranked=unranked)
 
 
+def local_activation(rule, table):
+    guard = table[rule["when"]]
+    exc = False if rule["unless"] is None else table[rule["unless"]]
+    return False if guard is False or exc is True else None if None in (guard, exc) else True
+
+
 def run(ir, case, trace=None):
     table = values(ir, case, trace)
     constraints = [table[i] for i in ir["constraints"]]
@@ -182,10 +188,7 @@ def run(ir, case, trace=None):
                 return dict(result, status="UNKNOWN", reason="목록·날짜 또는 도출 사실로 제약 미확정")
             return dict(result, status="OUTSIDE")
     for r in ir["rules"]:
-        guard = table[r["when"]]
-        exc = False if r["unless"] is None else table[r["unless"]]
-        fired = False if guard is False or exc is True else None if None in (guard, exc) else True
-        result["activation"][r["id"]] = fired
+        result["activation"][r["id"]] = local_activation(r, table)
     if "exceptions" in ir:
         apply_exceptions(ir["exceptions"], result)
     modal = ir["irVersion"] == "2.6"

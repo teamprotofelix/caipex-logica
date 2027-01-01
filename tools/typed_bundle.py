@@ -3,13 +3,13 @@ if __package__:
     from . import model_bundle
     from .compiler.migration import canonical, digest
     from .compiler.typed_trace import trace
-    from .report import literal
+    from .report import literal, provenance_lines
     from .validate_bundle import TYPED_INPUTS, decode, encode, hashes, require, typed_inputs, typed_snapshot
 else:
     import model_bundle
     from compiler.migration import canonical, digest
     from compiler.typed_trace import trace
-    from report import literal
+    from report import literal, provenance_lines
     from validate_bundle import TYPED_INPUTS, decode, encode, hashes, require, typed_inputs, typed_snapshot
 
 
@@ -30,6 +30,8 @@ def render(meta, units, index):
             kind = item.get("type") or item.get("kind") or item.get("mode") or pointer.split("/")[1]
             lines.append(f"- {literal(item['name'])} · {literal(kind)} · model.egl {at['line']}행 "
                          f"{at['column']}열 · {literal(pointer)} · 사건 {literal(item['observation'])}")
+    if "effects" in index:
+        lines.extend(provenance_lines(index))
     return ("\n".join(lines)+"\n").encode()
 
 
@@ -50,7 +52,7 @@ def generate(inputs, with_evidence=False):
     data["trace.json"] = encode(index)
     data["report.md"] += render(meta, units, index)
     files = hashes(data)
-    manifest = dict(original, formatVersion="0.4", toolVersion="LOGICA P40", files=files,
+    manifest = dict(original, formatVersion="0.4", toolVersion="LOGICA P41" if "effects" in index else "LOGICA P40", files=files,
                     runId=digest(canonical(files)), interpretationId=meta["interpretationId"],
                     caseId=meta["caseId"], edition=ir["edition"])
     data["manifest.json"] = encode(manifest)
