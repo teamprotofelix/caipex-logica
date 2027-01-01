@@ -1,4 +1,5 @@
 """Build a reproducible, allow-listed Pages tree and offline research kit."""
+import argparse
 from collections import Counter
 import hashlib
 import io
@@ -8,13 +9,25 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.2"
 BASE = "https://logica.moip.ai.kr/"
 PUBLIC = {"index.html", "CHATGPT.md", "LOGICA.txt", "LOGICA-kit.zip", "release.json"}
-GUIDE = ("CHATGPT.md", "docs/EGL.md", "docs/OUTPUT_CONTRACT.md", "docs/REVIEW.md",
+# A build cannot grant a release or transfer test results to a new commit.
+CHANNEL = "candidate"
+COMPATIBILITY = {
+    "0.1": {"stage": "legacy", "bundles": ["0.2"], "examples": {"0.1": "examples/notice.egl"}},
+    "0.2": {"stage": "experimental", "bundles": ["0.3", "egl-analysis-1"],
+            "examples": {version: f"examples/compiler/{name}.egl" for version, name in (
+                ("2", "receipt"), ("2.1", "claims"), ("2.2", "sets"), ("2.3", "deadlines"),
+                ("2.4", "derived"), ("2.5", "exceptions"), ("2.6", "modalities"), ("2.7", "procedure"))}},
+}
+GATES = {"independentAcceptance": "NOT_RUN", "expertApproval": "PENDING",
+         "releaseApproval": "PENDING", "stable": False}
+GUIDE = ("CHATGPT.md", "docs/CANDIDATE.md", "docs/EGL.md", "docs/EGL_02.md",
+         "docs/PROCEDURE.md", "docs/TEMPORAL.md", "docs/MIGRATION.md", "docs/OUTPUT_CONTRACT.md", "docs/REVIEW.md",
          "docs/SOURCE.md", "docs/DIAGNOSTICS.md", "examples/notice.egl",
          "examples/amend.egl", "examples/claims.egl")
 SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{36,}|"
@@ -98,10 +111,15 @@ def build_files(root, commit):
             if relative not in contents:
                 raise ValueError(f"{name} → {link}")
     counts = catalog(contents["docs/DIAGNOSTICS.md"].decode())
-    intro = f"LOGICA {VERSION} · EGL 0.1 · {commit}\n{BASE}LOGICA.txt\n"
+    for language, support in COMPATIBILITY.items():
+        for name in support["examples"].values():
+            if name not in contents or not contents[name].decode("utf-8-sig").startswith(f"EGL {language} "):
+                raise ValueError(f"호환 예제 확인 필요 {name}")
+    intro = f"LOGICA {VERSION} 후보판 · EGL 0.1 및 0.2 실험판 · {commit}\n{BASE}LOGICA.txt\n"
     guide = intro.encode() + b"\n\n".join(contents[key] for key in GUIDE)
     contents["LOGICA.txt"] = guide
-    meta = {"version": VERSION, "commit": commit, "diagnostics": counts,
+    meta = {"channel": CHANNEL, "compatibility": COMPATIBILITY, "gates": GATES,
+            "version": VERSION, "commit": commit, "diagnostics": counts,
             "downloads": {key: BASE + key for key in sorted(PUBLIC)}}
     contents["KIT.json"] = encode(dict(meta, files={k: sha(v) for k, v in contents.items()}))
     buf = io.BytesIO()
@@ -120,11 +138,15 @@ def build_files(root, commit):
     return site
 
 
-def verify(folder):
+def check_layout(folder):
     if folder.is_symlink() or {p.name for p in folder.iterdir()} != PUBLIC:
         raise ValueError("공개 파일 목록 불일치")
     if any(p.is_symlink() or not p.is_file() for p in folder.iterdir()):
         raise ValueError("공개 경로 오류")
+
+
+def verify(folder):
+    check_layout(folder)
     release = json.loads((folder / "release.json").read_bytes())
     if release["files"] != {k: sha((folder / k).read_bytes()) for k in PUBLIC - {"release.json"}}:
         raise ValueError("배포 해시 불일치")
@@ -133,6 +155,9 @@ def verify(folder):
         allow = json.loads((ROOT / "tools/kit-files.json").read_bytes())
         if sorted(archive.namelist()) != sorted([*allow, "KIT.json", "LOGICA.txt"]):
             raise ValueError("키트 파일 목록 불일치")
+        for key, expected in (("channel", CHANNEL), ("compatibility", COMPATIBILITY), ("gates", GATES)):
+            if index.get(key) != expected or release.get(key) != expected:
+                raise ValueError(f"후보판 정보 불일치 {key}")
         for key in ("version", "commit", "downloads", "diagnostics"):
             if index[key] != release[key]:
                 raise ValueError(key)
@@ -163,5 +188,25 @@ def build():
     print(verify(out)["diagnostics"])
 
 
+def verify_site(folder, commit):
+    """Compare downloaded files to a trusted checkout, without executing the download."""
+    check_layout(folder)
+    for name, data in build_files(ROOT, commit).items():
+        path = folder / name
+        if path.stat().st_size != len(data) or path.read_bytes() != data:
+            raise ValueError(f"배포 파일 불일치 {name}")
+    return verify(folder)
+
+
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify-site", type=Path, help="대조할 공개 파일 5개가 담긴 폴더")
+    args = parser.parse_args()
+    if args.verify_site:
+        try:
+            result = verify_site(args.verify_site, revision())
+        except (ValueError, OSError, KeyError, TypeError, BadZipFile) as error:
+            parser.error(str(error))
+        print(json.dumps(dict(commit=result["commit"], status="MATCH", channel=result["channel"])))
+    else:
+        build()

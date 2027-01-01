@@ -1,6 +1,10 @@
 # CAIPEX LOGICA
 
-한국어 심사기준을 EGL로 변환하고 같은 사건에서 조건·예외를 바꾸어 판단과 근거의 변화를 검토합니다. **도구 0.2 후보판 · EGL 0.1**
+한국어 심사기준을 EGL로 변환하고 같은 사건에서 조건·예외를 바꾸어 판단과 근거의 변화를 검토합니다. **도구 0.2 후보판 · EGL 0.1 지원 · EGL 0.2 실험판**
+
+[호환표와 공개 판정](docs/CANDIDATE.md) · [언어 명세](docs/EGL_02.md) · [진단 카탈로그](docs/DIAGNOSTICS.md) · [이관 절차](docs/MIGRATION.md)
+
+독립 인수시험 39건은 미실시입니다. 실제 심사기준에 대한 판단은 원문과 대조하고 전문가 검토를 거치세요.
 
 [명령문 편집·복사](https://logica.moip.ai.kr/) · [ChatGPT 지침](CHATGPT.md) · [단일 지침](https://logica.moip.ai.kr/LOGICA.txt) · [실행 키트](https://logica.moip.ai.kr/LOGICA-kit.zip) · [배포 해시](https://logica.moip.ai.kr/release.json)
 

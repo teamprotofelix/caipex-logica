@@ -61,6 +61,13 @@ def check():
     if limited["status"] != "NOT_RUN" or not limited["reason"]:
         raise ValueError("오프라인 검증기 부재 표시 오류")
     index = json.loads(Path("KIT.json").read_text(encoding="utf-8"))
+    if index["channel"] != "candidate" or index["gates"]["stable"] is not False:
+        raise ValueError("후보판 상태 확인 필요")
+    for lang, support in index["compatibility"].items():
+        for version, example in support["examples"].items():
+            ir = execute("tools/egl.py", example, "--ir")
+            if ir.get("irVersion", ir.get("version")) != version or ir.get("languageVersion", "0.1") != lang:
+                raise ValueError(f"호환표와 컴파일 결과 불일치 {example}")
     for name, digest in index["files"].items():
         if hashlib.sha256(Path(name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"해시 불일치 {name}")

@@ -40,7 +40,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P30 법적 근거 | feat/legal-authorities | [PR #30](https://github.com/teamprotofelix/caipex-logica/pull/30) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P31 개정 영향 | feat/revision-effects | [PR #31](https://github.com/teamprotofelix/caipex-logica/pull/31) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 실제 대화 39행 미실시 |
+| P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 도구 병합·배포 완료, 실제 대화 39행 미실시 |
+| P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) | 0.2 후보판 유지 · 정식 공개 보류 |
 
 ## P01
 
@@ -350,3 +351,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 공개 키트의 별도 폴더에서 기본 합성 묶음 validate·replay를 실행했다. 개발자 자체 확인이며 제3자 실적은 없다. 배포 5cdcd59 A10은 PASS, 새 대화는 URL·TXT·ZIP 각 13행 NOT_RUN, score 종료값 3이다. 독립 표본·정답, 최초 응답과 별도 평가자 재생 증거가 없어 품질 점수는 산출하지 않았다. P34 공개 판정에는 미충족으로 이관하고 후보판을 유지한다.
 - python3 -m unittest discover -s tests -v 375개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53119119549) 통과. 최종 CI는 [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) 본문 참조. 병합·배포 미실시.
+- [최종 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53119197504)와 독립 채점 시험 11개를 확인하고 4988c59로 병합했다. [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120038318) 성공, 공개 파일 5개 일치, ZIP SHA-256 41a0d042f1e2916061a9dedb3f6f9d0fdf57dc6fb9d7a31bab62dc88eeae30b5. 공개 키트 소켓 차단 A10 통과. 배포 4988c59 기준 독립 채점은 39행 NOT_RUN, complete=false, 종료값 3이다.
+
+## P34
+
+- 원격 main 4988c59에서 시작했다. [후보판 호환표와 공개 판정](../CANDIDATE.md)에 언어·IR·분석 묶음과 실행 예제, 이관 및 복구 절차를 연결했다. 사이트와 TXT의 0.1 단독 표시를 수정하고 KIT.json과 release.json에 동일한 지원 목록과 공개 상태를 기록한다.
+- 자체 검토에서 배포 파일과 해시를 함께 변경하면 자체 해시 대조만으로는 확인할 수 없어 python3 tools/build.py --verify-site에 신뢰한 체크아웃의 재빌드 대조를 추가했다. 다른 커밋, 상태 변경, 해시를 갱신한 사이트 변경을 거부한다. 배포 관련 시험 8개 통과.
+- 실제 KR7 전권 검증, 독립 평가 39행과 A11 품질 실측, 제3자 재생 및 전문가 승인 미확인. 실제 자료 유출과 미설명 오류의 0건 충족 여부도 확정하지 않는다. 0.2 후보판을 유지한다. 1.0 태그와 정식 공개는 별도 승인 전 진행하지 않는다.
+- python3 -m unittest discover -s tests -v 378개, Z3 확장 3개, python3 tools/build.py, --verify-site _site, 새 폴더 소켓 차단 및 호환 예제 9개 컴파일, notice IR과 512건 비교 통과. 후보판 문서의 접수 규칙 R1 발동 및 가상 묶음 재생도 확인했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120458637) 통과. 최종 CI는 [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 본문 참조. 병합·배포 미실시.
