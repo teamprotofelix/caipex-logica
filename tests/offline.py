@@ -16,6 +16,16 @@ def execute(*args, expected=0):
 
 
 def check():
+    proc = "examples/compiler/procedure"
+    for suffix, status in [("", "COMPLETED"), ("-skip", "REJECTED"), ("-stop", "BLOCKED")]:
+        run = execute("tools/egl.py", proc+".egl", "--trace", proc+suffix+".case.json")
+        if run["status"] != status or run["structurallyUnreachable"] != ["미연결"]:
+            raise ValueError("절차 재생 오류")
+    with TemporaryDirectory(dir=".") as temp:
+        bundle = Path(temp).resolve().relative_to(Path.cwd()) / "procedure"
+        execute("tools/logica.py", "review", "--input", proc+".egl", "--case", proc+".case.json",
+                "--out", bundle)
+        execute("tools/logica.py", "replay", "--bundle", bundle)
     impact = ("tools/impact.py", "examples/compiler/impact-before.egl", "examples/compiler/impact-after.egl")
     scoped, full = execute(*impact), execute(*impact, "--full")
     if (scoped["verification"] != full["verification"] or scoped["reusedRules"] != ["R2"]

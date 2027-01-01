@@ -3,11 +3,13 @@ import stat
 
 if __package__:
     from .compiler.migration import canonical, compile_source, digest, locations
+    from .compiler.procedure import execute as trace_run
     from .compiler.reference import check_typed, evaluate, conflicts
     from .report import literal
     from .validate_bundle import decode, encode, hashes, require
 else:
     from compiler.migration import canonical, compile_source, digest, locations
+    from compiler.procedure import execute as trace_run
     from compiler.reference import check_typed, evaluate, conflicts
     from report import literal
     from validate_bundle import decode, encode, hashes, require
@@ -30,10 +32,61 @@ def execute(ir, case):
     return result
 
 
+def procedure_bundle(ir, data, source, case_bytes):
+    require(case_bytes is not None, "절차 실행에는 --case 파일 필요")
+    data["case.json"] = case_bytes
+    trace = decode(data, "case.json")
+    run = trace_run(ir, trace)
+    run["locations"] = locations(ir, source)
+    data["run.json"] = encode(run)
+    status = run["status"]
+    rules = run["ruleResult"]
+    uncertain = (None in rules["activation"].values() or rules.get("modalStatus") == "UNKNOWN"
+                 or any(d["status"] != "CALCULATED" for d in rules.get("deadlines", {}).values()))
+    complete = status == "COMPLETED" and not uncertain
+    findings = [] if status == "COMPLETED" else [
+        dict(state=status, current=run["current"], consumed=run["consumed"])]
+    if uncertain:
+        findings.append(dict(state="UNKNOWN", scope="rules"))
+    findings.extend(dict(state="CASE", claim=k) for k in rules["conflicts"])
+    for key in ("structurallyUnreachable", "caseUnreachable", "blockedStates"):
+        if run.get(key):
+            findings.append(dict(state=key, states=run[key]))
+    data["diagnostics.json"] = encode(findings)
+    data["witnesses.jsonl"] = encode([], True)
+    lines = ["# EGL 절차 실행", "", f"판본 {literal(ir['edition'])} · IR 2.7",
+             f"실행 결과 {status} · 현재 상태 {run['current']} · 처리 사건 {run['consumed']}건",
+             "기록된 사건만 전이시킨다. 의무 발동은 이행의 증거가 아니다.", "",
+             "## 사건 기록", ""]
+    for step in run["steps"]:
+        lines.append(f"- {step['index']}. {step['start']} → {step['event']} · {step['status']} "
+                     + step.get("end", ""))
+        if "available" in step:
+            lines.append("  - 가능한 다음 사건 " + literal(step["available"]))
+        for c in step["candidates"]:
+            lines.append(f"  - {c['id']} · 조건 {literal(c['guard'])} · {c['at']['line']}행 · "
+                         + " ".join(c["unitIds"]))
+    for key, title in (("structurallyUnreachable", "구조상 도달 불가"), ("caseUnreachable", "입력상 도달 불가"),
+                       ("blockedStates", "진행 불가"), ("reason", "사유")):
+        if key in run:
+            lines.append(f"\n{title} " + literal(run[key]))
+    lines += ["", "## 별도 규칙 판정", "", "효과 " + literal(run["ruleResult"]["outputs"]),
+              "충돌 후보 " + literal(run["ruleResult"]["conflicts"])]
+    if uncertain:
+        lines.append("규칙 판정 또는 기한 계산에 미확정 항목이 있다.")
+    for key in ("pendingConflicts", "deadlines"):
+        if rules.get(key):
+            lines.append(key + " " + literal(rules[key]))
+    data["report.md"] = ("\n".join(lines)+"\n").encode()
+    return finish(data, ir, complete, "LOGICA P26")
+
+
 def generate(source, case_bytes=None):
     ir = compile_source(source.decode("utf-8-sig"))
     require(ir["languageVersion"] == "0.2", "단일 모델은 EGL 0.2 필요. migrate로 먼저 변환하세요")
     data = {"model.egl": source, "ir.json": canonical(ir)}
+    if ir["irVersion"] == "2.7":
+        return procedure_bundle(ir, data, source, case_bytes)
     run = check_typed(ir)
     witnesses, findings = [], []
     index = locations(ir, source)
@@ -113,8 +166,12 @@ def generate(source, case_bytes=None):
                 lines.append(f"- {label} " + literal(result[key]))
         lines.extend(["", "전체 입력별 근거와 추론 경로는 run.json의 caseResult에서 확인한다."])
     data["report.md"] = ("\n".join(lines)+"\n").encode()
+    return finish(data, ir, complete, "LOGICA P23")
+
+
+def finish(data, ir, complete, version):
     files = hashes(data)
-    manifest = dict(formatVersion="egl-analysis-1", toolVersion="LOGICA P23",
+    manifest = dict(formatVersion="egl-analysis-1", toolVersion=version,
                     runId=digest(canonical(files)), status="complete" if complete else "partial",
                     languageVersion="0.2", irVersion=ir["irVersion"], files=files)
     data["manifest.json"] = encode(manifest)

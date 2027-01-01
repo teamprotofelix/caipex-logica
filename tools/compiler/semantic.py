@@ -143,6 +143,43 @@ def exception_links(rows, rules):
     return result
 
 
+PROCEDURE = {"상태": "states", "사건": "events", "초기": "initial", "종료": "finals", "전이": "transitions"}
+
+
+def procedure_graph(rows, bind, ids):
+    graph = {key: [] for key in PROCEDURE.values()}
+    seen = {key: set() for key in graph}
+    for token, parts in rows:
+        kind = PROCEDURE[token.text]
+        key, *rest, ref = parts
+        label = identifier(key)
+        if label in seen[kind] or (kind == "transitions" and label in ids):
+            key.fail("절차 식별자 중복")
+        seen[kind].add(label)
+        item = dict(id=label, at=key.loc(), **provenance(ref, "0.2"))
+        if kind == "transitions":
+            start, event, end, guard = rest
+            item.update(start=identifier(start), event=identifier(event), end=identifier(end),
+                        when=bind(guard, None) if guard else None)
+        graph[kind].append(item)
+    if len(graph["initial"]) != 1 or not graph["finals"]:
+        rows[0][0].fail("초기 상태 하나와 종료 상태 한 개 이상 필요")
+    graph["initial"] = graph["initial"][0]
+    for token, parts in rows:
+        if token.text in ("초기", "종료") and parts[0].text not in seen["states"]:
+            parts[0].fail("미선언 상태")
+        if token.text == "전이":
+            _, start, event, end, _, _ = parts
+            for state in (start, end):
+                if state.text not in seen["states"]:
+                    state.fail("미선언 상태")
+            if start.text in seen["finals"]:
+                start.fail("종료 상태에서 전이할 수 없습니다")
+            if event.text not in seen["events"]:
+                event.fail("미선언 사건")
+    return graph
+
+
 def compile_source(src):
     version, edition = header(src)
     facts, nodes, constraints, rules = [], [], [], []
@@ -154,6 +191,8 @@ def compile_source(src):
     temporal = set()
     derived, acts = {}, {}
     rows = list(declarations(src, version))
+    procedure = [(t, v) for t, v in rows if t.text in PROCEDURE]
+    rows = [(t, v) for t, v in rows if t.text not in PROCEDURE]
     modal = version == "0.2" and any(t.text == "규칙" and (v[-1] or v[5].text == "면제")
                                      for t, v in rows)
     explicit = modal and any(t.text == "규칙" and v[-1] for t, v in rows)
@@ -416,7 +455,7 @@ def compile_source(src):
             rules.append(dict(id=rid.text, at=rid.loc(), scope=identifier(scope), actor=identifier(actor),
                               when=bind(guard, scope.text), unless=bind(exc, scope.text) if exc else None,
                               mode=mode.text, action=action.text, **extra, **provenance(ref, version)))
-    if not rules:
+    if not rules and not procedure:
         raise ValueError(f"{max(1, len(src.splitlines()))}행 1열 SYN-002 규칙 없음")
     ir = dict(irVersion="2", languageVersion=version, edition=edition, facts=facts, nodes=nodes,
               constraints=constraints, rules=rules)
@@ -428,7 +467,7 @@ def compile_source(src):
             or any(n["op"] == "CMP" for n in nodes)):
         ir.update(irVersion="2.3", sets=list(groups.values()), calendars=list(calendars.values()),
                   deadlines=list(deadlines.values()))
-    if inference or exceptions or modal:
+    if inference or exceptions or modal or procedure:
         ir.update(irVersion="2.4", objects=list(objects.values()), sets=list(groups.values()),
                   calendars=list(calendars.values()), deadlines=list(deadlines.values()),
                   acts=list(acts.values()))
@@ -436,6 +475,9 @@ def compile_source(src):
         ir.update(irVersion="2.5", exceptions=exception_links(exceptions, rules))
     if modal:
         ir.update(irVersion="2.6", exceptions=ir.get("exceptions", []))
+    if procedure:
+        ir.update(irVersion="2.7", modal=modal, exceptions=ir.get("exceptions", []),
+                  procedure=procedure_graph(procedure, bind, ids))
     error = next(VALIDATOR.iter_errors(ir), None)
     if error:
         raise ValueError(f"{error.json_path} {error.message}")

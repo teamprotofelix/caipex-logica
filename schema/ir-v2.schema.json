@@ -1469,6 +1469,103 @@
         "time"
       ],
       "additionalProperties": false
+    },
+    "procedureItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "source",
+        "sourceAt",
+        "unitIds"
+      ],
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "$ref": "#/$defs/position"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceAt": {
+          "$ref": "#/$defs/position"
+        },
+        "unitIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1
+        },
+        "when": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "source",
+        "sourceAt",
+        "unitIds",
+        "start",
+        "event",
+        "end",
+        "when"
+      ],
+      "additionalProperties": false
     }
   },
   "oneOf": [
@@ -2042,6 +2139,163 @@
         "deadlines",
         "acts",
         "exceptions"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "irVersion": {
+          "const": "2.7"
+        },
+        "languageVersion": {
+          "const": "0.2"
+        },
+        "objects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/object"
+          },
+          "minItems": 0
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dateFact"
+          },
+          "minItems": 0
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/inferenceNode"
+          },
+          "minItems": 0
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/rule"
+              },
+              {
+                "$ref": "#/$defs/modalRule"
+              }
+            ]
+          }
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          },
+          "minItems": 0
+        },
+        "calendars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/calendar"
+          },
+          "minItems": 0
+        },
+        "deadlines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deadline"
+          },
+          "minItems": 0
+        },
+        "acts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/act"
+          },
+          "minItems": 0
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exception"
+          },
+          "minItems": 0
+        },
+        "modal": {
+          "type": "boolean"
+        },
+        "procedure": {
+          "type": "object",
+          "properties": {
+            "states": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/procedureItem"
+              },
+              "minItems": 1
+            },
+            "events": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/procedureItem"
+              },
+              "minItems": 0
+            },
+            "initial": {
+              "$ref": "#/$defs/procedureItem"
+            },
+            "finals": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/procedureItem"
+              },
+              "minItems": 1
+            },
+            "transitions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/transition"
+              },
+              "minItems": 0
+            }
+          },
+          "required": [
+            "states",
+            "events",
+            "initial",
+            "finals",
+            "transitions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "irVersion",
+        "languageVersion",
+        "objects",
+        "facts",
+        "nodes",
+        "edition",
+        "constraints",
+        "rules",
+        "sets",
+        "calendars",
+        "deadlines",
+        "acts",
+        "exceptions",
+        "modal",
+        "procedure"
       ],
       "additionalProperties": false
     }

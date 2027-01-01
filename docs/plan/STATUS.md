@@ -32,7 +32,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P22 양태 | feat/egl-modalities | [PR #22](https://github.com/teamprotofelix/caipex-logica/pull/22) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 112구간 대조 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -270,3 +270,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 구판의 삭제된 연결, 공유 S번호와 도출 결론, 남겨둔 반례와 발동 불가 규칙을 점검했다. 배경 모순이나 한도 초과 시 완료 규칙을 집계하지 않도록 보완했다. 확장 IR은 전체 재검사하고 별칭은 검토용으로만 쓴다. 실문서 품질 및 속도 향상은 미측정이다. 다음 P26은 절차와 상태 전이다.
 - python3 -m unittest discover -s tests -v 294개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교 통과. 추출 키트의 3구간 예제에서 부분 검사와 전체 검사 일치 및 R1/R3 재생을 확인했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52992570995)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/52992676001)와 병합 80ea4dc의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/52992781898) 통과. 공개 파일 5개 일치, 키트 SHA-256 02141f4d97b7e294450bdcea0b6a7e5a9201271fb6898a9ff2451d4619cfe461. 개정 예제의 부분·전체 검사 일치와 R1/R3 재생 확인.
+
+## P26
+
+- 원격 main 80ea4dc의 294개 시험과 빌드에서 시작했다. [절차 실행](../PROCEDURE.md)에 상태·사건·초기·종료·전이 선언과 IR 2.7, 지정 경로 실행 및 묶음 재생 방법을 기록했다. 실행 내 사실은 고정한다.
+- python3 -m unittest discover -s tests -p test_procedure.py -v 13개 통과. 정상 경로는 2단계 종결, 통지 생략은 R1 발동에도 결정 거부, 중지는 보류에서 진행 불가, 미연결 상태는 구조상 도달 불가다. 날짜 경계, 조건 미상, 복수 전이, 종료 뒤 사건과 잘못된 선언도 시험했다.
+- 자체 검토에서 경로 종결과 규칙 미확정을 분리했다. 규칙·기한 미확정은 묶음에 partial로 남긴다. 표준 및 오프라인 스키마를 점검했다. 빌드한 키트의 세 사례에서 직접 실행과 ZIP 재생 결과가 일치하고 저장 IR 대조가 통과했다. 실제 PDF 독립 인수 미실시. 다음 P27은 필수 선행 절차·기한 위반·교착과 반복 경로 탐색이다.
+- 오프라인 시험의 임시 출력 절대경로가 거부되어 시험만 상대경로로 수정했다. 수정 후 python3 -m unittest discover -s tests -v 307개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교가 통과했다.

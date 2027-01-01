@@ -103,6 +103,8 @@ def conflicts(ir, result):
 
 
 def evaluate(ir, case):
+    if ir["irVersion"] == "2.7":
+        raise ValueError("절차 모델은 --trace로 실행하세요")
     if ir["irVersion"] != "2":
         clean, evidence = validate_case(ir, case)
         trace = []
@@ -266,6 +268,8 @@ def classes(ir, case):
 
 
 def check_typed(ir):
+    if ir["irVersion"] == "2.7":
+        return dict(status="UNKNOWN", reason="절차 모델은 --trace로 실행하세요")
     if any(f["type"] == "date" for f in ir["facts"]):
         return dict(status="UNKNOWN", reason="날짜 전체 탐색 미지원. --facts로 사건을 입력하세요")
     domains = classes(ir, {})
