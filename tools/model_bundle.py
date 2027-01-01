@@ -36,8 +36,8 @@ def execute(ir, case):
     return result
 
 
-def temporal_bundle(ir, data, source, request):
-    run = search(ir, request)
+def temporal_bundle(ir, data, source, request, *, include_terminal=False):
+    run = search(ir, request, include_terminal=include_terminal)
     run["locations"] = locations(ir, source)
     witnesses = run.pop("witnesses")
     findings = run.pop("findings")
@@ -73,12 +73,12 @@ def temporal_bundle(ir, data, source, request):
     return finish(data, ir, run["complete"] and not run.get("unexercised"), "LOGICA P27")
 
 
-def procedure_bundle(ir, data, source, case_bytes):
+def procedure_bundle(ir, data, source, case_bytes, *, include_terminal=False):
     require(case_bytes is not None, "절차 실행에는 --case 파일 필요")
     data["case.json"] = case_bytes
     trace = decode(data, "case.json")
     if isinstance(trace, dict) and "temporal" in trace:
-        return temporal_bundle(ir, data, source, trace)
+        return temporal_bundle(ir, data, source, trace, include_terminal=include_terminal)
     run = trace_run(ir, trace)
     run["locations"] = locations(ir, source)
     data["run.json"] = encode(run)
@@ -124,8 +124,8 @@ def procedure_bundle(ir, data, source, case_bytes):
     return finish(data, ir, complete, "LOGICA P26")
 
 
-def generate(source, case_bytes=None, with_evidence=False):
-    manifest, data = base_bundle(source, case_bytes)
+def generate(source, case_bytes=None, with_evidence=False, *, include_terminal=False):
+    manifest, data = base_bundle(source, case_bytes, include_terminal=include_terminal)
     if with_evidence:
         evidence.attach(data, evidence.single(data))
         manifest.update(evidenceVersion=evidence.VERSION, files=hashes(data))
@@ -134,12 +134,12 @@ def generate(source, case_bytes=None, with_evidence=False):
     return manifest, data
 
 
-def base_bundle(source, case_bytes=None):
+def base_bundle(source, case_bytes=None, *, include_terminal=False):
     ir = compile_source(source.decode("utf-8-sig"))
     require(ir["languageVersion"] == "0.2", "단일 모델은 EGL 0.2 필요. migrate로 먼저 변환하세요")
     data = {"model.egl": source, "ir.json": canonical(ir)}
     if ir["irVersion"] == "2.7":
-        return procedure_bundle(ir, data, source, case_bytes)
+        return procedure_bundle(ir, data, source, case_bytes, include_terminal=include_terminal)
     run = check_typed(ir)
     witnesses, findings = [], []
     index = locations(ir, source)

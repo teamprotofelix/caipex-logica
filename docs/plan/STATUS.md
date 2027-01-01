@@ -48,7 +48,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P38 예상 판단표 | feat/translation-cases | [PR #38](https://github.com/teamprotofelix/caipex-logica/pull/38) 병합 완료 | [사건 대조](../../prompts/translation.md) · KR7 368쪽 미확정 1건 |
 | P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 병합 완료 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
 | P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 병합 완료 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
-| P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 검토 중 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
+| P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 병합 완료 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
+| P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 검토 중 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
 
 ## P01
 
@@ -428,3 +429,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 비공개 KR7 201쪽 S104의 두 인용 대상에 한정해 복수 인용 여부를 논리식과 그 부정으로 정의했다. D1·D2는 이 정의의 양방향이며 새 법적 요건이 아니다. P40 기존 묶음 네 건과 P41 네 건을 원본 대조 재생하고 적합성·발동·효과·충돌 출력을 비교해 차이 0건을 확인했다. 예외와 양태는 합성 시험이다. 독립 전문가 검토는 미실시다.
 - 자체 검토에서 실제 행위와 사실의 원문 연결 일치를 강제하고 제약 밖 미평가, 도출 근거 부재·미상·상충을 구별했다. 같은 효과의 근거 변화, 재예외, 우선 근거 부재, 미상 예외, 대상별 충돌, 관계 포인터 변조 거부를 시험했다. 추적 경로는 최소 원인 증명이 아니다. P42에서 절차 모델을 다룬다.
 - 전체 433개(신규 8개), 별도 Z3 확장 3개, 빌드·재빌드 비교, 소켓 차단 A10 통과. 추출 키트로 KR7 4개를 --trusted 재생했다. 최종 CI는 PR 본문을 참조한다.
+- [PR #41 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53152819440) 및 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53156219883) 성공. 병합 87d5493e840cf06e4a5d88c0bb73a406322ba035f889cc0b3d1e7ab4723ed44d. 공개 5개 HTTP 200·재빌드 일치, 다운로드 키트 A10 통과. ZIP SHA-256 8316b84760341c5c27bacb3e41e1001d7f2780516be3de3555a6eeca220fe545.
+
+## P42
+
+- 공개 main 87d5493에서 분기했다. 번역 묶음 0.4에 IR 2.7 기록과 고정 사실 탐색을 연결했다. [재현 절차](../REVIEW.md)와 [적용 범위](../DIAGNOSTICS.md)를 확인한다. PRC-001은 명시한 선행 관계, PRC-003은 도달한 비종료 상태의 출구 차단에 한해 후보로 변경했다. 전체 59종 중 자동 3, 후보 12, 수동 40, 미지원 4다.
+- 자체 검토에서 최초 종결 경로를 재생하고 처리한 사건과 거부된 전이 후보를 구별했다. 기존 단일 모델 형식은 유지한다. 참조 누락과 포인터 변경을 거부했다. 합성 사례에서 선행 누락·교착·정상 종결·깊이 한도, 조건 미상과 다른 출구가 있는 거부를 대조했다. 유한 순환은 무한 반복 증명이 아니다.
+- 비공개 KR7 801쪽(인쇄 8301) P39 A03의 재통지 재량을 고정하고 가상 절차를 모델링했다. 최초통지와 재통지 기록은 COMPLETED, 최초통지만 있으면 OPEN, 재통지만 있으면 REJECTED, 깊이 3 탐색 NORMAL, 깊이 1은 NOT_FOUND_WITHIN_LIMIT다. 재통지완료는 이 발췌 모델의 종료점이다. 실제 사건 이력이나 독립 법률 검토가 아니다. P43은 개념·근거·개정 영향 연결 단계다.
+- 전체 438개(신규 5개), 별도 Z3 확장 3개, 빌드·재빌드 및 소켓 차단 A10 통과. 추출 키트에서 비공개 5건을 --trusted 재생했다. complete 2건과 partial 3건이 재현됐다. 최종 CI는 PR 본문을 참조한다.

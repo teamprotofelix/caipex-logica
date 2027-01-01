@@ -1,0 +1,19 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_심사경로",
+  "irVersion": "2.7",
+  "interpretationId": "A",
+  "caseId": "sample",
+  "types": {
+    "접수일": "date",
+    "결정일": "date",
+    "이송": "boolean",
+    "재검토": "boolean",
+    "우회": "boolean"
+  },
+  "inputs": {
+    "case.json": "c28e712637ca72da9839b233151cc9b29fa61f6770a1aba2832bbfbccae4fbfb",
+    "model.egl": "79eaa602cfe8bd8011f15dcffd0b473a8d6a99148f2cf38c0c5b110064acf190",
+    "source-map.jsonl": "179ad38fd365b6526d898739fd8925c8caeebad04ae2d2772de38589efac8548"
+  }
+}

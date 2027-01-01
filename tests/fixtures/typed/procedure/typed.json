@@ -1,0 +1,16 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_통지절차",
+  "irVersion": "2.7",
+  "interpretationId": "A",
+  "caseId": "sample",
+  "types": {
+    "흠결": "boolean",
+    "철회": "boolean"
+  },
+  "inputs": {
+    "case.json": "8ec4e9a2b51ac892fa9652ca0d7ad026fff509738d97733ebd33b93486d36e88",
+    "model.egl": "9ef105dbef2340db559e392a5ade99d8dadcfeebaff59a1ae0ee2171181cef65",
+    "source-map.jsonl": "99236acf4e4c51da14449a137f5b702ddfb0ca9c5a53e787c561959ea9b6401b"
+  }
+}

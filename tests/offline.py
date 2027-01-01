@@ -165,10 +165,10 @@ def check():
                 or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]
                 or (out.parent / "after").read_bytes() != (out.parent / "once").read_bytes()):
             raise ValueError("장 간 재검사 또는 중단 복구 오류")
-        for example in ("claims", "sets", "deadlines", "derived", "exceptions", "modalities"):
+        for example in ("claims", "sets", "deadlines", "derived", "exceptions", "modalities", "procedure", "temporal"):
             src = Path("tests/fixtures/typed") / example
             dest = out.parent / ("typed-" + example)
-            code = 3 if example in ("deadlines", "derived") else 0
+            code = 3 if example in ("deadlines", "derived", "temporal") else 0
             execute("tools/logica.py", "review", "--input", src, "--out", dest, expected=code)
             execute("tools/logica.py", "replay", "--bundle", dest, "--trusted", src, expected=code)
             if not json.loads((dest / "trace.json").read_bytes())["byUnit"]:

@@ -1,12 +1,14 @@
 """Translation bundle 0.4. Keep the single-model engine as the only case evaluator."""
 if __package__:
     from . import model_bundle
+    from .compiler.procedure import execute
     from .compiler.migration import canonical, digest
     from .compiler.typed_trace import trace
     from .report import literal, provenance_lines
     from .validate_bundle import TYPED_INPUTS, decode, encode, hashes, require, typed_inputs, typed_snapshot
 else:
     import model_bundle
+    from compiler.procedure import execute
     from compiler.migration import canonical, digest
     from compiler.typed_trace import trace
     from report import literal, provenance_lines
@@ -32,19 +34,40 @@ def render(meta, units, index):
                          f"{at['column']}열 · {literal(pointer)} · 사건 {literal(item['observation'])}")
     if "effects" in index:
         lines.extend(provenance_lines(index))
+    if "procedure" in index:
+        proc = index["procedure"]
+        lines += ["", "## 절차 검사 범위", "",
+                  f"{proc['mode']} · {proc['status']} · 규칙 적합성 {index['caseStatus']}",
+                  "후보는 입력한 절차와 고정 사실에 한정한다. 유한 순환은 무한 반복을 증명하지 않는다."]
+        for item in proc["paths"]:
+            lines.append(f"- {item['kind']} · {item['code'] or '별도 관찰'} · {item['id']} · "
+                         + " ".join(item["unitIds"]))
+            lines.append("  - 처리한 사건 " + literal(item["taken"]))
+        if proc["mode"] == "SEARCH":
+            lines.append("미검사 질문 " + literal(proc["unexercised"]) + " · 한도와 보류 " + literal(proc["reasons"]))
     return ("\n".join(lines)+"\n").encode()
 
 
 def generate(inputs, with_evidence=False):
     meta, units, case = typed_inputs(inputs)
-    original, data = model_bundle.generate(inputs["model.egl"], inputs["case.json"], with_evidence)
+    original, data = model_bundle.generate(inputs["model.egl"], inputs["case.json"], with_evidence,
+                                           include_terminal=True)
     ir = decode(data, "ir.json")
     require(ir["irVersion"] == meta["irVersion"] and ir["edition"] == meta["edition"],
             "IR 버전 또는 판본 불일치")
     require({f["name"]: f["type"] for f in ir["facts"]} == meta["types"], "선언 타입 불일치")
     run = decode(data, "run.json")
-    result = run["caseResult"]
-    index = trace(ir, units, case, result)
+    if ir["irVersion"] == "2.7":
+        root = execute(ir, dict(facts=case["facts"], events=[])) if "temporal" in case else run
+        result = root["ruleResult"]
+        context = dict(run=run, guards=root.get("guards", {}),
+                       findings=decode(data, "diagnostics.json"), witnesses=decode(data, "witnesses.jsonl"))
+        index = trace(ir, units, case["facts"], result, context)
+        version = "LOGICA P42"
+    else:
+        result = run["caseResult"]
+        index = trace(ir, units, case, result)
+        version = "LOGICA P41" if "effects" in index else "LOGICA P40"
     index.update(caseId=meta["caseId"], interpretationId=meta["interpretationId"],
                  irSha256=digest(data["ir.json"]), caseStatus=result["status"], inputs=meta["inputs"])
     del data["manifest.json"]  # Compare regenerated artifacts before their enclosing manifest.
@@ -52,7 +75,7 @@ def generate(inputs, with_evidence=False):
     data["trace.json"] = encode(index)
     data["report.md"] += render(meta, units, index)
     files = hashes(data)
-    manifest = dict(original, formatVersion="0.4", toolVersion="LOGICA P41" if "effects" in index else "LOGICA P40", files=files,
+    manifest = dict(original, formatVersion="0.4", toolVersion=version, files=files,
                     runId=digest(canonical(files)), interpretationId=meta["interpretationId"],
                     caseId=meta["caseId"], edition=ir["edition"])
     data["manifest.json"] = encode(manifest)
