@@ -18,7 +18,7 @@
 | 양태 관계와 부작위 | 2.6 | [제출 의무](../examples/compiler/modalities.egl) |
 | [절차](PROCEDURE.md)와 [유한 경로 탐색](TEMPORAL.md) | 2.7 | [통지 절차](../examples/compiler/procedure.egl) |
 
-번역 폴더는 EGL 0.1에 묶음 0.2, EGL 0.2의 논리 부분집합에 묶음 0.3을 쓴다. 확장 선언이 있는 단일 0.2 모델은 egl-analysis-1을 사용한다. 단일 모델 실행으로 PDF 전체의 번역 대응을 검증할 수 없다. [구간별 검사](BATCHING.md)는 EGL 0.1을 쓴다.
+번역 폴더는 EGL 0.1에 묶음 0.2, EGL 0.2의 논리 부분집합에 묶음 0.3을 쓴다. IR 2.1~2.3 모델에 원문 대응표와 지정 사건이 있으면 [번역 묶음 0.4](REVIEW.md)를 쓴다. 확장 선언이 있는 단일 0.2 모델은 egl-analysis-1을 사용한다. 단일 모델 실행으로 PDF 전체의 번역 대응을 검증할 수 없다. [구간별 검사](BATCHING.md)는 EGL 0.1을 쓴다.
 
 ## 처음 실행하기
 

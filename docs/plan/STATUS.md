@@ -46,7 +46,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P36 원본 대장 | feat/source-intake | [PR #36](https://github.com/teamprotofelix/caipex-logica/pull/36) 병합 완료 | [실측 절차](../SOURCE.md) · 의미 검토 미실시 |
 | P37 판독 구조 | feat/layout-evidence | [PR #37](https://github.com/teamprotofelix/caipex-logica/pull/37) 병합 완료 | [판독 작업표](../../templates/translation.md) · KR7 부분 표본 |
 | P38 예상 판단표 | feat/translation-cases | [PR #38](https://github.com/teamprotofelix/caipex-logica/pull/38) 병합 완료 | [사건 대조](../../prompts/translation.md) · KR7 368쪽 미확정 1건 |
-| P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 검토 중 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
+| P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 병합 완료 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
+| P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 검토 중 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
 
 ## P01
 
@@ -408,3 +409,13 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 리뷰에서 해석 간 사건 입력 불일치와 801쪽 (2) 혼입을 거부하도록 검사했다. 재생 실패 시 최초 결과를 유지한다. 합성 시험으로 결합 조건 약화와 별도 경로 삭제를 재현했다.
 - 진단관 대조, 최초 무수정 대화, 사람 수정, 제3자 반례 재생은 증거가 없어 미실시다. P39 공식 실측과 독립 점수는 보류한다. 이후 검토 기록을 확보하면 최초 응답과 수정 이력을 분리해 보완한다. P40의 선행 단계는 P38이다.
 - 전체 418개(신규 합성 8개), Z3 확장 3개, 저장 IR·512건 비교, 빌드·재빌드 대조 및 소켓 차단 키트 A10 통과. 비공개 ZIP을 별도 키트에서 Python -S로 재실행해 결과 파일 일치를 확인했다. 최종 CI는 PR 본문에서 확인한다.
+- [PR #39 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53151174447)와 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53151388933) 성공. 병합 67499fc58986d5562013f285596117b4b47bf6a836259ab2973ea1769061446e. 공개 파일 5개 HTTP 200·재빌드 일치, 소켓 차단 A10, 실제 자료의 개발 결과 재현 일치. 공개 ZIP SHA-256 47274ade211dd5b60ac897001fbef9cab30788375896292667283a89112dea8e. 진단관 실측은 미실시다.
+
+## P40
+
+- 원격 main과 공개 버전 67499fc를 확인했다. 단일 모델에서 쓰던 IR 2.1~2.3을 원문 단위와 연결하는 묶음 0.4를 추가했다. typed.json, model.egl, case.json, source-map.jsonl을 입력으로 받는다. review·validate·replay·pack과 --trusted 원본 대조를 [검토 절차](../REVIEW.md)에 기록했다.
+- 기준판의 0.2·0.3 묶음 각 1개와 egl-analysis-1 묶음 3개를 변경 후 재생했다. 새 0.4와 기존 세 단일 모델의 IR·실행·진단·반례 파일이 각각 일치했다. P39 공개 키트와 P40 코드로 기존 컴파일러 예제 14개를 실행해 상태·산출물 기반 runId 차이 0건을 확인했다.
+- 비공개 P39 201쪽 청구항 인용 모델을 적용했다. 단일 인용 대상 두 경우, 무인용, 복수 인용의 출력이 모두 P39와 일치했다. 복수 인용은 S104에서 C3와 /rules/2를 거쳐 택일기재 의무까지 추적했다. 기존 개발 표본이며 독립 정확도 실측은 미실시다.
+- 자체 검토에서 변조 시 manifest보다 실제 변경 파일을 먼저 표시하고 신뢰 입력 폴더 내부 포장을 거부하도록 수정했다. 단위·타입·위치 변경 및 입력 전체 재생성 시의 --trusted 대조를 시험했다. 입력 원본을 따로 보관하지 않으면 일관되게 교체한 일체의 파일을 진본과 구별할 수 없다.
+- 날짜 예제의 지정 사건 마감일은 2024-03-04이며 날짜 전체 탐색은 partial이다. 0.4의 범위는 한 해석과 한 사건이다. IR 2.4~2.6의 원인 경로는 P41에서 다룬다.
+- 전체 425개(신규 7개), Z3 확장 3개, 저장 IR과 512건 비교, 빌드·재빌드 대조 및 소켓 차단 A10 통과. 추출 키트에서 201쪽 네 묶음을 --trusted로 재생했다. 최종 CI는 PR 본문에서 확인한다.

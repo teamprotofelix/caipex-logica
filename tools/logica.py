@@ -7,20 +7,20 @@ import sys
 import uuid
 
 if __package__:
-    from . import model_bundle, evidence
+    from . import model_bundle, evidence, typed_bundle
     from .compiler.migration import convert, canonical, compile_source, locations as location_index
     from .source_audit import audit
     from .report import render
     from .review import analyze, VERSION, MODERN, legacy_version
-    from .validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
+    from .validate_bundle import (ROOT, checked_path, snapshot, typed_snapshot, inputs, validate, pack,
                                   encode, decode, hashes, require, validate_manifest)
 else:
-    import model_bundle, evidence
+    import model_bundle, evidence, typed_bundle
     from compiler.migration import convert, canonical, compile_source, locations as location_index
     from source_audit import audit
     from report import render
     from review import analyze, VERSION, MODERN, legacy_version
-    from validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
+    from validate_bundle import (ROOT, checked_path, snapshot, typed_snapshot, inputs, validate, pack,
                                  encode, decode, hashes, require, validate_manifest)
 
 
@@ -145,6 +145,9 @@ def review(root, out, case=None, with_evidence=False):
         require(root.suffix == ".egl", "단일 모델은 .egl 필요")
         checked, output = model_bundle.generate(model_bundle.regular(root),
                                                 model_bundle.regular(case) if case else None, with_evidence)
+    elif (root / "typed.json").is_file():
+        require(case is None, "0.4 사건은 폴더의 case.json 사용")
+        checked, output = typed_bundle.generate(typed_snapshot(root), with_evidence)
     else:
         require(case is None, "--case는 단일 모델 전용")
         files = snapshot(root)
@@ -157,7 +160,10 @@ def review(root, out, case=None, with_evidence=False):
     return checked
 
 
-def verify(root, replay):
+def verify(root, replay, trusted=None):
+    if (root / "typed.json").is_file():
+        return typed_bundle.verify(root, trusted)
+    require(trusted is None, "--trusted는 0.4 전용")
     if (root / "model.egl").is_file():
         return model_bundle.verify(root)
     data = snapshot(root, bundle=True)
@@ -178,6 +184,8 @@ def main(argv=None):
     for name in ("review", "validate", "replay", "pack", "migrate"):
         sub = commands.add_parser(name)
         sub.add_argument("--input" if name in ("review", "migrate") else "--bundle", required=True)
+        if name in ("validate", "replay", "pack"):
+            sub.add_argument("--trusted", help="0.4 원본 입력 폴더 대조")
         if name == "review":
             sub.add_argument("--evidence", action="store_true", help="반례 축소와 근거 추적")
             sub.add_argument("--case", help="JSON facts for a single EGL 0.2 model")
@@ -194,10 +202,13 @@ def main(argv=None):
                               checked_path(args.case) if args.case else None, args.evidence)
         else:
             root = checked_path(args.bundle)
-            manifest, data = verify(root, args.cmd != "validate")
+            manifest, data = verify(root, args.cmd != "validate",
+                                    checked_path(args.trusted) if args.trusted else None)
             if args.cmd == "pack":
                 out = checked_path(args.out)
                 require(not out.is_relative_to(root), "ZIP은 묶음 밖에 저장하세요")
+                if args.trusted:
+                    require(not out.is_relative_to(checked_path(args.trusted)), "ZIP은 원본 밖에 저장하세요")
                 pack(data, out)
         print(json.dumps(dict(command=args.cmd, status=manifest["status"], runId=manifest["runId"])))
         return 0 if manifest["status"] == "complete" else 3

@@ -1,0 +1,19 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_청구항",
+  "irVersion": "2.1",
+  "interpretationId": "A",
+  "caseId": "C1",
+  "types": {
+    "출원A.접수": "boolean",
+    "항1.번호": "integer",
+    "항1.신규성": "enum",
+    "항2.번호": "integer",
+    "항2.신규성": "enum"
+  },
+  "inputs": {
+    "case.json": "1a5584d1f1b9916624ceeb544ffc10634b2639f510e1690e01286b85eab9a8e6",
+    "model.egl": "a3851897c42cfed375e9e191b1ddd184233024999c435c320689c86172f4c1ba",
+    "source-map.jsonl": "62eadc035774896a383850142893ee8214a262fc80539ffe3518a1ed74529647"
+  }
+}
