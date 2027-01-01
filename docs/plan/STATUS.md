@@ -35,7 +35,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 축소·변조 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P29 개념 사전 | feat/legal-concepts | [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29) | 판본·범위·관계 검사 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -300,3 +301,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 사건 하나씩 삭제로는 줄지 않는 순환 경로를 발견했다. 복귀 구간을 먼저 제거해 4단계를 2단계로 축소하고 같은 복귀 상태와 전이를 확인했다. 번역·절차 ZIP을 새 폴더에서 재생했으며 근거를 수정하고 해시를 갱신한 사본은 validate와 replay 모두 거부했다. 실제 PDF 독립 인수는 미실시다. 다음 P29는 정의 범위와 개념 관계다.
 - python3 -m unittest discover -s tests -v 327개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 경로 탐색의 깊이 한도와 partial 상태도 유지했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53092314693)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53092383205)와 병합 f1161bc의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53092443266)가 통과했다. 공개 파일 5개 일치, 키트 SHA-256 1e97619923153133a167d5344c7ece16b992f569f59df29cf3f3398051432a28. 두 묶음의 변조 탐지와 절차 반례 5건 축소 전후 재생을 확인했다.
+
+## P29
+
+- 원격 main f1161bc에서 시작했다. [판본별 용어 사전 검사](../CONCEPTS.md)를 추가했다. python3 tools/concepts.py examples/translation examples/concepts.json 실행 시 접수 두 뜻, 수리 후보 R2, 기준일접수의 R1·R3 상충을 재현했다. 예상 종료값은 3이다.
+- 자체 검토에서 원문 지도 해시와 별도로 sourceId와 EGL 판본을 각각 확인하고, 사실 ID 연결 시 이름과 정의까지 대조하도록 보완했다. python3 -m unittest discover -s tests -p test_concepts.py -v 9개 통과. 3개 개념의 방향별 관계 4,096개 조합을 각각 8가지 소속 할당과 대조해 불일치 0건이었다.
+- 가상 자료만 사용했다. 자연어 관계의 진위와 승인자 신원은 수동 확인한다. 기존 EGL 판정·ZIP은 그대로 유지한다. 실제 PDF 독립 인수 미실시. 배포 확인 뒤 P30에서 법적 근거 유형과 효력 범위를 다룬다.
+- python3 -m unittest discover -s tests -v 336개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53106488284) 통과. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #29](https://github.com/teamprotofelix/caipex-logica/pull/29)에 기록한다.

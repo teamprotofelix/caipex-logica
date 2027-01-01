@@ -1,0 +1,16 @@
+{
+  "sourceId": "DEMO_KO_1",
+  "edition": "DEMO_KO_1",
+  "mapSha256": "4bb4ae13c1b6be4ab82dad417e02fc1403362f6e4c645314bfc50e186f7791dd",
+  "concepts": [
+    {"id":"C1","name":"접수","scope":"신청","definition":"해당 신청이 접수됨","factId":"F01","unitId":"S02"},
+    {"id":"C2","name":"기준일접수","scope":"신청","definition":"해당 신청의 접수일이 2026년 4월 1일 이상임","factId":"F05","unitId":"S09"},
+    {"id":"C3","name":"수리","scope":"신청","definition":"접수와 같은 뜻인지 검토할 표현","unitId":"S02"},
+    {"id":"C4","name":"접수","scope":"기록","definition":"일자 기록 시점의 접수","unitId":"S09"}
+  ],
+  "relations": [
+    {"id":"R1","kind":"subset","from":"C2","to":"C1","unitId":"S09"},
+    {"id":"R2","kind":"candidate","from":"C3","to":"C1","unitId":"S02"},
+    {"id":"R3","kind":"disjoint","from":"C2","to":"C1","unitId":"S09"}
+  ]
+}
