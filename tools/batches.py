@@ -84,6 +84,7 @@ def check_plan(plan, digest):
     require(cursor == plan["pageCount"] + 1, "전체 쪽수 불일치")
     if "originalPages" in plan:
         require(len(plan["originalPages"]) == plan["pageCount"], "발췌 쪽 대응 누락")
+        require(plan["originalPages"] == sorted(plan["originalPages"]), "발췌 쪽 역순")
     return index
 
 

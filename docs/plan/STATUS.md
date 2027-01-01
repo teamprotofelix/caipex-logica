@@ -42,7 +42,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 도구 병합·배포 완료, 실제 대화 39행 미실시 |
 | P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 병합 완료 | 0.2 후보판 유지 · 정식 공개 보류 |
-| P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 구현 · 첫 CI 통과 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
+| P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 병합 완료 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
+| P36 원본 대장 | feat/source-intake | [PR #36](https://github.com/teamprotofelix/caipex-logica/pull/36) 검토 중 | [실측 절차](../SOURCE.md) · 의미 검토 미실시 |
 
 ## P01
 
@@ -368,4 +369,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 리뷰에서 목록 대조와 검토가 서로 다른 파일을 읽을 가능성을 제거했다. review_files가 동일 입력 바이트를 사용한다. 원래 번역 폴더와 다른 정상 묶음, 근거와 해시를 함께 바꾼 묶음 모두 종료값 2로 거부했다. 보류 S02와 원문 대장 미제공은 종료값 3이고 ZIP을 만들지 않았다.
 - 접수·철회 동시 참에서 R1과 R2의 LOG-001을 재현했다. 예외·주체·시점 맥락별 독립 대조에서 충돌이 사라지고 예상 출력이 일치했다. 합성 입력만 사용했다. 실제 PDF·판본 대조는 P36 과제다. P33 독립 인수 39행은 미실시이고 0.2 후보판을 유지한다.
 - 단위·통합 385개(신규 7개), Z3 확장 3개, 저장 IR 일치, notice 512건 비교, 빌드와 --verify-site _site, 추출 키트의 소켓 차단 A10 통과.
-- [첫 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122443256) verify·solver 통과. 최종 커밋 검사와 병합·공개 확인 결과는 [PR #35 본문](https://github.com/teamprotofelix/caipex-logica/pull/35)에서 확인하고 다음 단계에서 이관한다.
+- [첫 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122443256) verify·solver 통과. [최종 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122533553)와 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122606414) 통과. 병합 7868fa49fe410de9817c789b964a007f4b0fc0d725d3a45712828b5034233d08. 공개 파일 5개 HTTP 200·재빌드 일치, 공개 A10과 LOG-001 ZIP 재대조 통과. 키트 SHA-256 f8006a08f00819189946603eef2c71827e899e82a34ab28292175146e8a2e6f9.
+
+## P36
+
+- 원격 main과 공개 release.json의 7868fa4를 확인했다. 기존 구간 계획의 originalPages는 역순도 통과해 순서 검사를 추가했다. tools/intake.py와 발췌 스키마로 원본·요청 범위·인쇄 번호·발췌 PDF를 대조한다. 선택 의존성 PyMuPDF가 없으면 범위 미확인으로 종료한다.
+- 비공개 KR7 실측에서 원본 12,266,980바이트와 해시 일치, 물리 854쪽·112구간·책갈피 624개, 인쇄 쪽 후보 742개 대조. 짧은 텍스트 70쪽은 이미지 확인 대상이다. PyMuPDF 1.26.6으로 전체 대장 및 47·48·368·391쪽 발췌 대장 재계산 일치. 역순 PDF, 중복 PDF, 목차 변경 대장은 각각 종료값 2, python3 -S에서 PDF 도구 부재는 3을 확인했다.
+- 자체 리뷰에서 오프라인 스키마 호환성, 정수 범위 검사, 누락·중복, 입력과 결과의 분리, 공개 키트의 PDF·private 제외를 확인했다. 실제 문서는 저장소에 넣지 않는다. 이 작업 공간에서는 private/kr7.pdf와 private/request36.json을 사용했다. 후속 세션은 [원본 확인 절차](../SOURCE.md)부터 실행한다.
+- 368쪽 표와 391쪽 흐름도는 렌더링으로 위치만 확인했다. P37에서 병합 셀, 화살표의 방향과 귀속을 판독한다. 본문 전체 EGL 변환·법적 판단·독립 인수는 미실시다. 이번 PR의 최종 CI와 병합 상태는 PR 본문과 원격 상태를 대조한다.
+- 로컬 전체 시험 392개(신규 합성 7개), Z3 확장 3개, notice 저장 IR과 512건 비교, 빌드·재빌드 일치, 소켓 차단 키트 A10 통과.

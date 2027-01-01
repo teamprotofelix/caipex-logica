@@ -133,3 +133,24 @@ def audit(units, progress, models):
                 excludedRate=len(excluded)/total, missing=missing, unexpected=extra,
                 duplicates=duplicates, orphanRules=sorted(orphan), problems=dict(problems),
                 held=held, uncoveredPages=gaps, rules=trace, inventory=rows, semanticReview="NOT_RUN")
+
+
+def excerpt_pages(request, page_count):
+    """Check a declared mapping against independently requested inclusive ranges."""
+    pages = []
+    last = 0
+    for span in request["ranges"]:
+        start, end = span["start"], span["end"]
+        if type(start) is not int or type(end) is not int:
+            raise ValueError("물리 쪽 정수 필요")
+        if not last < start <= end <= page_count:
+            raise ValueError("발췌 범위 중복·역순 또는 원본 범위 초과")
+        if end - start + 1 > len(request["pages"]) - len(pages):
+            raise ValueError("발췌 대응 누락")
+        pages.extend(range(start, end + 1))
+        last = end
+    if any(type(row["original"]) is not int for row in request["pages"]):
+        raise ValueError("대응 쪽 정수 필요")
+    if pages != [row["original"] for row in request["pages"]]:
+        raise ValueError("발췌 대응 누락·중복·역순 또는 다른 물리 쪽")
+    return pages
