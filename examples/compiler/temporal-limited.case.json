@@ -1,0 +1,28 @@
+{
+  "facts": {
+    "우회": false,
+    "재검토": false,
+    "이송": false,
+    "접수일": "2026-01-01",
+    "결정일": "2026-01-08"
+  },
+  "temporal": {
+    "maxDepth": 1,
+    "maxPrefixes": 100,
+    "checks": [
+      {
+        "id": "Q1",
+        "before": "통지",
+        "event": "결정",
+        "unitId": "S03"
+      },
+      {
+        "id": "Q2",
+        "event": "결정",
+        "deadline": "결정기한",
+        "dateFact": "결정일",
+        "unitId": "S01"
+      }
+    ]
+  }
+}

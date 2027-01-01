@@ -83,6 +83,7 @@ def main():
     parser.add_argument("--v2", action="store_true", help="compile EGL 0.1 via the Boolean IR v2 path")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--verify-ir", help="check saved IR against recompiled source")
+    mode.add_argument("--temporal", type=Path, help="절차 경로 탐색 질문 JSON 파일")
     mode.add_argument("--trace", type=Path, help="절차 실행 JSON 파일")
     mode.add_argument("--ir", action="store_true")
     mode.add_argument("--compare")
@@ -107,6 +108,12 @@ def main():
             result.update(irSha256=digest(canonical(ir)), sourceSha256=digest(Path(args.file).read_bytes()))
     elif args.ir:
         result = ir or model
+    elif args.temporal is not None:
+        if __package__:
+            from .compiler.temporal import search
+        else:
+            from compiler.temporal import search
+        result = search(ir, json.loads(args.temporal.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys))
     elif args.trace is not None:
         if not ir:
             raise ValueError("EGL 0.2 절차 모델 필요")

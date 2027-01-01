@@ -115,3 +115,5 @@ python3 tools/egl.py examples/compiler/receipt.egl --facts '{"접수":true,"철�
 [개정 영향 검사](docs/IMPACT.md)로 두 판의 구간별 의존관계와 재검사 결과를 비교할 수 있다.
 
 [절차 실행](docs/PROCEDURE.md)으로 실제 사건 순서와 전이 조건을 대조하고 막힌 상태와 도달 불가 상태를 확인한다.
+
+[심사 경로 자동 탐색](docs/TEMPORAL.md)은 선행 절차 누락·기한 초과·교착·반복 가능 경로와 탐색 한도를 기록한다.
