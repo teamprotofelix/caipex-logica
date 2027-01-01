@@ -1,0 +1,17 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_서류제출",
+  "irVersion": "2.6",
+  "interpretationId": "A",
+  "caseId": "sample",
+  "types": {
+    "신청": "boolean",
+    "기제출": "boolean",
+    "제한": "boolean"
+  },
+  "inputs": {
+    "case.json": "5d5177844905b290a9e0bf444577435a695b6f7b9920a4f552fd3e31365d6938",
+    "model.egl": "cb0995456cdee350505cd75015b2ddb1a27a7e37adf370159f77783f09325b47",
+    "source-map.jsonl": "bb0f7dc483e00a11439d166923dd6236fcbee4fed752a70561e6c671e4aa93c6"
+  }
+}

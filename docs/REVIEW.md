@@ -120,3 +120,14 @@ review에 --evidence를 추가하면 반례 근거도 포함한다. 예제에서
 검증·재생·포장 시 소스로부터 IR과 사건 결과, 추적표, 보고서 및 해시를 다시 생성해 비교한다. --trusted를 생략하면 묶음 내부의 일관성만 확인한다. 원문과 해시를 함께 바꾸고 모든 결과를 다시 생성한 경우에는 별도 보관한 최초 입력이 필요하다. 이 절차는 PDF 자체의 진위나 인용문의 의미를 판정하지 않는다.
 
 기존 0.2·0.3 번역 폴더와 egl-analysis-1 단일 모델에는 기존 실행 경로를 사용한다. IR 2.4 이상의 단일 모델은 기존 review --input 모델.egl 경로에서 검토한다.
+
+## P41 · 지정 사건의 도출·예외·양태
+
+위 명령의 claims를 [derived](../tests/fixtures/typed/derived/model.egl), [exceptions](../tests/fixtures/typed/exceptions/model.egl), [modalities](../tests/fixtures/typed/modalities/model.egl)로 바꿔 실행한다. IR 2.4~2.6에도 같은 입력 네 파일을 쓴다. 행위의 factIds는 행위 선언의 S번호와 일치시킨다. 도출 ID와 예외 관계는 선언의 S번호로 자동 연결하므로 ruleIds에는 규칙만 적는다.
+
+1. trace.json의 effects에서 효과별 최종 규칙 포인터를 찾는다. declarations에서 원문 S번호와 선언 위치를 확인한다. 지정 사건의 경로이며 전체 탐색 반례는 witnesses.jsonl에서 별도로 확인한다.
+2. observation.when과 unless가 가리키는 nodes의 inputs를 따라간다. 도출 노드는 각 절의 조건, 결론 방향과 발동을 보존한다. 상충 도출, 조건 미상, 발동 근거 없음은 모두 값이 null일 수 있다. derived에서는 실제 통지기록이 미상이어서 후속검토가 미확정이며 종료값은 3이다.
+3. local은 자체 조건, eligible은 상위 조건을 반영한 적용 가능성, active는 우선관계를 적용한 결과다. relations에서 대체 규칙과 대상, 억제 여부를 확인한다. exceptions의 R3는 R2를 억제하고 R1과 같은 효과를 자신의 근거로 출력한다. 근거가 없는 관계(-)는 S번호를 부여하지 않고 별도 표시한다.
+4. context에서 범위·주체·행위·대상·시점 및 방향과 양태를 확인한다. 서로 다른 대상이나 시점의 규칙은 동일 맥락의 충돌로 집계하지 않는다. 제약 밖이면 규칙 발동은 미평가다. 이 경로는 모델의 계산을 설명하며 최소 원인이나 법적 타당성을 증명하지 않는다.
+
+IR 2.1~2.3은 P40의 출력 형식을 유지한다. 2.7 절차 모델은 단일 모델 경로에서 실행한다.

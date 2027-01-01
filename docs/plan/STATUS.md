@@ -47,7 +47,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P37 판독 구조 | feat/layout-evidence | [PR #37](https://github.com/teamprotofelix/caipex-logica/pull/37) 병합 완료 | [판독 작업표](../../templates/translation.md) · KR7 부분 표본 |
 | P38 예상 판단표 | feat/translation-cases | [PR #38](https://github.com/teamprotofelix/caipex-logica/pull/38) 병합 완료 | [사건 대조](../../prompts/translation.md) · KR7 368쪽 미확정 1건 |
 | P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 병합 완료 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
-| P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 검토 중 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
+| P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 병합 완료 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
+| P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 검토 중 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
 
 ## P01
 
@@ -419,3 +420,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 변조 시 manifest보다 실제 변경 파일을 먼저 표시하고 신뢰 입력 폴더 내부 포장을 거부하도록 수정했다. 단위·타입·위치 변경 및 입력 전체 재생성 시의 --trusted 대조를 시험했다. 입력 원본을 따로 보관하지 않으면 일관되게 교체한 일체의 파일을 진본과 구별할 수 없다.
 - 날짜 예제의 지정 사건 마감일은 2024-03-04이며 날짜 전체 탐색은 partial이다. 0.4의 범위는 한 해석과 한 사건이다. IR 2.4~2.6의 원인 경로는 P41에서 다룬다.
 - 전체 425개(신규 7개), Z3 확장 3개, 저장 IR과 512건 비교, 빌드·재빌드 대조 및 소켓 차단 A10 통과. 추출 키트에서 201쪽 네 묶음을 --trusted로 재생했다. 최종 CI는 PR 본문에서 확인한다.
+- [PR #40 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53151999041) 및 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53152272352) 성공. 병합 afe22f9f70d51ea3fbbf0ca51fd21da0a1823e68ea58f6adbf40d21a53e718bc. 공개 5개 HTTP 200·재빌드 일치, 다운로드 키트 A10 통과. ZIP SHA-256 ebe686469e85ef4faafe673cfa520aabd4b353d7127e1e7e140056ec44cd76be.
+
+## P41
+
+- 공개 main afe22f9에서 분기했다. 번역 묶음 0.4에서 IR 2.4~2.6 지정 사건의 효과 → 규칙 → 예외 관계·조건 → 도출 절·입력 사실을 추적한다. 기존 실행기의 조건 평가를 공유한다. [재현 명령](../REVIEW.md)과 합성 예제 3종을 추가했다.
+- 비공개 KR7 201쪽 S104의 두 인용 대상에 한정해 복수 인용 여부를 논리식과 그 부정으로 정의했다. D1·D2는 이 정의의 양방향이며 새 법적 요건이 아니다. P40 기존 묶음 네 건과 P41 네 건을 원본 대조 재생하고 적합성·발동·효과·충돌 출력을 비교해 차이 0건을 확인했다. 예외와 양태는 합성 시험이다. 독립 전문가 검토는 미실시다.
+- 자체 검토에서 실제 행위와 사실의 원문 연결 일치를 강제하고 제약 밖 미평가, 도출 근거 부재·미상·상충을 구별했다. 같은 효과의 근거 변화, 재예외, 우선 근거 부재, 미상 예외, 대상별 충돌, 관계 포인터 변조 거부를 시험했다. 추적 경로는 최소 원인 증명이 아니다. P42에서 절차 모델을 다룬다.
+- 전체 433개(신규 8개), 별도 Z3 확장 3개, 빌드·재빌드 비교, 소켓 차단 A10 통과. 추출 키트로 KR7 4개를 --trusted 재생했다. 최종 CI는 PR 본문을 참조한다.

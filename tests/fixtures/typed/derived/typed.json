@@ -1,0 +1,18 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_통지",
+  "irVersion": "2.4",
+  "interpretationId": "A",
+  "caseId": "sample",
+  "types": {
+    "통지기록": "boolean",
+    "접수": "boolean",
+    "흠결": "boolean",
+    "철회": "boolean"
+  },
+  "inputs": {
+    "case.json": "3803b80f496788256226568f9bf71e673efa7fe631fe33695e06177ea1f133a1",
+    "model.egl": "006028c3a2adde6a1c01b400f56c86c3acb51d14e661bb17f25cb73306acbf96",
+    "source-map.jsonl": "37df709112014946ccc86d9e0fc460d92ce475f5385a23b9d10ad71c4563ebcc"
+  }
+}

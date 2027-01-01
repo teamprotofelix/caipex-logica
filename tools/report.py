@@ -230,3 +230,31 @@ def render(manifest, source, data, details, files, coverage, models):
         summary=summary, sources="\n".join(rows), checks="\n\n".join(checks) or "질문 없음",
         findings="\n\n".join(items) or "기록된 발견 없음. 미확인 질문은 위 실행 결과를 참조한다.",
         evidence="\n\n".join(evidence) or "저장된 반례 없음.", limits=limits)
+
+
+def provenance_lines(index):
+    """Explain the designated case separately from whole-model witnesses."""
+    entries = index["declarations"]
+
+    def label(path):
+        item = entries[path]
+        return literal(item["name"]) + " (" + (", ".join(item["unitIds"]) or "우선 근거 없음") + ")"
+
+    lines = ["", "## 지정 사건의 효과와 근거", ""]
+    for effect, paths in index["effects"].items():
+        lines.append(f"- {literal(effect)} ← " + ", ".join(map(label, paths)))
+    if not index["effects"]:
+        lines.append("확정 출력 없음 · 제약 적합성과 미확정 사유를 함께 확인한다.")
+    truth = {True: "참", False: "거짓", None: "미상"}
+    for path, entry in entries.items():
+        obs = entry["observation"]
+        if path.startswith("/exceptions/"):
+            lines.append(f"- {label(path)} · {label(obs['rule'])} → {label(obs['target'])} · {obs['state']}")
+        elif path.startswith("/nodes/"):
+            lines.append(f"- {label(path)} · 조건 {truth[obs['active']]} · "
+                         f"{literal(obs['derived'])}의 {truth[obs['conclusion']]} 근거 · "
+                         f"종합 {truth[obs['value']]}" + (" · " + obs["reason"] if obs["reason"] else ""))
+        elif path.startswith("/rules/") and obs.get("reason"):
+            lines.append(f"- {label(path)} · {literal(obs['reason'])}")
+    lines += ["", "trace.json의 nodes에서 조건과 입력 경로를 확인한다. 참조된 모든 조건이 필수 근거인 것은 아니다."]
+    return lines

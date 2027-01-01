@@ -1,0 +1,17 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_기록공개",
+  "irVersion": "2.5",
+  "interpretationId": "A",
+  "caseId": "sample",
+  "types": {
+    "신청": "boolean",
+    "비공개": "boolean",
+    "동의": "boolean"
+  },
+  "inputs": {
+    "case.json": "fcee5baf8694f96f2a1956ae053bf307198ddb3547ae5ba97e96006da6cda7dd",
+    "model.egl": "179bf60e33a7eb34ed4ba3a6fec8d6bb177020a7e2cdf774ba53d34cbf6e4e46",
+    "source-map.jsonl": "fed4eb4cb55a57d040b4db100cb3b677f34f95608b07ba62a7267eb2eeae2431"
+  }
+}
