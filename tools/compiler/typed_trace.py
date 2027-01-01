@@ -17,7 +17,7 @@ def observation(section, item, case, result):
     return dict(calendarVersion=item["version"])
 
 
-def trace(ir, units, case, result):
+def trace(ir, units, case, result, procedure=None):
     """Unanchored scalar facts use the explicit reverse links in the source map."""
     by_unit = {uid: [] for uid in units}
     declarations = {}
@@ -40,15 +40,19 @@ def trace(ir, units, case, result):
                     d["id"] for d in ir["deadlines"] if d["policy"]["calendar"] == key]
             declarations[pointer] = entry
     index = dict(byUnit=by_unit, declarations=declarations)
-    if ir["irVersion"] in ("2.4", "2.5", "2.6"):
+    if ir["irVersion"] in ("2.4", "2.5", "2.6", "2.7"):
         provenance(index, ir, case, result)
+    if procedure is not None:
+        from .procedure_trace import connect
+        index["procedure"] = connect(index, ir["procedure"], **procedure)
     for uid, links in by_unit.items():
         unit = units[uid]
         for section, field in (("facts", "factIds"), ("rules", "ruleIds")):
             expected = {declarations[p]["name"] for p in links if p.startswith("/"+section+"/")}
             if set(unit[field]) != expected:
                 raise ValueError(f"{uid} {field} 역참조 불일치")
-        if bool(links) == bool(unit["excludedReason"]):
+        checks = index.get("procedure", {}).get("checksByUnit", {})
+        if bool(links or uid in checks) == bool(unit["excludedReason"]):
             raise ValueError(f"{uid} 선언 연결 또는 제외 사유 필요")
     return index
 

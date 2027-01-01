@@ -130,4 +130,19 @@ review에 --evidence를 추가하면 반례 근거도 포함한다. 예제에서
 3. local은 자체 조건, eligible은 상위 조건을 반영한 적용 가능성, active는 우선관계를 적용한 결과다. relations에서 대체 규칙과 대상, 억제 여부를 확인한다. exceptions의 R3는 R2를 억제하고 R1과 같은 효과를 자신의 근거로 출력한다. 근거가 없는 관계(-)는 S번호를 부여하지 않고 별도 표시한다.
 4. context에서 범위·주체·행위·대상·시점 및 방향과 양태를 확인한다. 서로 다른 대상이나 시점의 규칙은 동일 맥락의 충돌로 집계하지 않는다. 제약 밖이면 규칙 발동은 미평가다. 이 경로는 모델의 계산을 설명하며 최소 원인이나 법적 타당성을 증명하지 않는다.
 
-IR 2.1~2.3은 P40의 출력 형식을 유지한다. 2.7 절차 모델은 단일 모델 경로에서 실행한다.
+IR 2.1~2.3은 P40의 출력 형식을 유지한다. 2.7 절차 모델은 아래 P42 경로도 지원한다.
+
+## P42 · 절차 원문과 유한 경로
+
+IR 2.7의 case.json에는 [절차 기록](PROCEDURE.md)의 facts와 events 또는 [유한 탐색](TEMPORAL.md)의 facts와 temporal을 넣는다. 상태·사건·초기·종료·전이는 model.egl의 S번호로 연결한다. 질문의 unitId도 원문 대응표에 있어야 한다. 질문만 뒷받침하는 단위에는 interpretationIds를 적고 excludedReason을 null로 둔다.
+
+~~~sh
+python3 tools/logica.py review --input tests/fixtures/typed/procedure --out private/record42 --evidence
+python3 tools/logica.py replay --bundle private/record42 --trusted tests/fixtures/typed/procedure
+python3 tools/logica.py review --input tests/fixtures/typed/temporal --out private/search42 --evidence
+python3 tools/logica.py replay --bundle private/search42 --trusted tests/fixtures/typed/temporal
+~~~
+
+첫 두 명령의 정상 기록은 종료 0이다. 뒤 두 명령은 선행 누락과 교착을 발견하고도 순환 경로에서 깊이 한도에 이르므로 partial(종료 3)이다. 종료 2는 입력·검증 오류다.
+
+trace.json의 caseStatus는 규칙의 제약 적합성이다. procedure.status는 기록 또는 탐색 결과다. RECORD에는 입력한 사건의 경로, SEARCH에는 재생한 반례와 최초 종결 예시가 들어간다. paths의 pointers를 순서대로 declarations에서 조회하면 원문 S번호와 행·열을 확인할 수 있다. 거부된 전이 후보와 교착 상태의 출구도 근거에 포함되므로 실제 통과한 전이는 run.json의 steps 또는 witnesses.jsonl에서 확인한다. checksByUnit은 질문 ID를 연결한다. 미도달 질문과 탐색 한도는 unexercised, reasons로 보고한다.

@@ -43,7 +43,7 @@ def validate(ir, request):
     return query
 
 
-def search(ir, request):
+def search(ir, request, *, include_terminal=False):
     query = validate(ir, request)
     facts = request["facts"]
     root = execute(ir, dict(facts=facts, events=[]))
@@ -120,6 +120,11 @@ def search(ir, request):
                     elif actual > due:
                         record("LATE", key, path, states, check=item, actual=actual, due=due)
         if current in finals:
+            if include_terminal and not result["terminalPaths"]:
+                sample = execute(ir, dict(facts=facts, events=list(path)))
+                if sample["status"] != "COMPLETED" or sample["consumed"] != len(path):
+                    raise ValueError("종결 경로 재생 실패")
+                result["firstTerminal"] = sample["steps"]
             result["terminalPaths"] += 1
             continue
         if not groups[current]:
