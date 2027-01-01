@@ -235,3 +235,46 @@ def pack(data, destination):
     with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name in sorted(data):
             archive.writestr(name, data[name])
+
+
+TYPED_INPUTS = {"typed.json", "source-map.jsonl", "model.egl", "case.json"}
+TYPED_OUTPUTS = OUTPUTS | {"ir.json", "trace.json"}
+TYPED_SCHEMA = Draft202012Validator(json.loads((ROOT / "schema/typed.schema.json").read_bytes()))
+
+
+def typed_snapshot(root, bundle=False):
+    """Read a flat 0.4 folder once. Never follow links or ignore extra artifacts."""
+    root = checked_path(root)
+    names = {p.name for p in root.iterdir()}
+    needed = TYPED_INPUTS | TYPED_OUTPUTS if bundle else TYPED_INPUTS
+    optional = {"evidence.json"} if bundle else set()
+    require(needed <= names <= needed | optional, "0.4 묶음 파일 목록 오류")
+    data = {}
+    for name in sorted(names):
+        path = root / name
+        info = path.lstat()
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"일반 파일 필요 {name}")
+        data[name] = path.read_bytes()
+    return data
+
+
+def typed_inputs(data):
+    if __package__:
+        from .source_map import validate_schema
+    else:
+        from source_map import validate_schema
+    meta = decode(data, "typed.json")
+    schema_check(TYPED_SCHEMA, meta)
+    require(meta["inputs"] == hashes({k: data[k] for k in TYPED_INPUTS - {"typed.json"}}),
+            "0.4 입력 해시 불일치")
+    units = decode(data, "source-map.jsonl")
+    validate_schema(units, "unit")
+    index = unique(units, "unitId")
+    require(index, "원문 대응표 필요")
+    for uid, row in index.items():
+        require(row["pages"]["start"] <= row["pages"]["end"], f"{uid} 원문 쪽 역전")
+        expected = [] if row["excludedReason"] else [meta["interpretationId"]]
+        require(row["interpretationIds"] == expected, f"{uid} 해석 불일치")
+    case = decode(data, "case.json")
+    require(isinstance(case, dict), "지정 사건 객체 필요")
+    return meta, index, case

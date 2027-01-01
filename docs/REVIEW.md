@@ -94,3 +94,29 @@ python3 tools/logica.py replay --bundle private/result
 ~~~
 
 종료값 0은 완료 묶음 재현, 3은 부분 처리 묶음 재현이다. 2이면 경로나 판본, 해시, 재생 불일치 사유를 확인한다. 보고서에 적힌 외부 명령을 자동 실행하지 않는다.
+
+## P40 · EGL 0.2 확장 번역 묶음 0.4
+
+한 폴더는 한 판본, 한 해석, 한 지정 사건을 담는다. [청구항과 정수·열거형](../tests/fixtures/typed/claims/typed.json), [집합](../tests/fixtures/typed/sets/typed.json), [날짜·달력·기한](../tests/fixtures/typed/deadlines/typed.json)이 각각 IR 2.1, 2.2, 2.3 예제다. 동일 모델의 다른 사건은 별도 폴더로 보존한다. 실문서의 원본과 판독은 [원본 대장](SOURCE.md)과 [판독 작업표](../templates/translation.md)에서 먼저 확인한다.
+
+입력 폴더에는 다음 네 파일만 둔다.
+
+- model.egl은 출처에 원문 S번호를 붙인 확장 모델이다. 입력 IR은 받지 않는다.
+- case.json은 선언한 이름을 키로 쓰는 사건 입력이다. 전문가 판단에는 값과 근거가 필요하다.
+- source-map.jsonl은 [원문 단위 스키마](../schema/bundle.schema.json)의 unit 배열을 한 줄에 하나씩 저장한다. factIds에는 전체 필드 경로나 사실명, ruleIds에는 규칙 ID를 적는다. 출처를 직접 쓸 수 없는 일반 사실은 factIds로 연결한다. 연결된 단위의 interpretationIds는 해당 해석 하나, excludedReason은 null이다. 선언이 없는 원문은 연결 목록을 비우고 제외 사유를 남긴다.
+- [typed.json](../schema/typed.schema.json)에는 formatVersion 0.4, edition, interpretationId, caseId, irVersion, types, inputs가 필요하다. types는 모든 사실·필드 이름별 boolean, integer, enum, date 중 하나다. inputs는 위 세 파일의 저장 바이트별 SHA-256이다. 줄바꿈도 해시에 반영된다. 신뢰한 입력을 검토 결과와 따로 보존한다.
+
+~~~sh
+python3 tools/logica.py review --input tests/fixtures/typed/claims --out private/claims40
+python3 tools/logica.py validate --bundle private/claims40 --trusted tests/fixtures/typed/claims
+python3 tools/logica.py replay --bundle private/claims40 --trusted tests/fixtures/typed/claims
+python3 tools/logica.py pack --bundle private/claims40 --trusted tests/fixtures/typed/claims --out private/claims40.zip
+~~~
+
+review에 --evidence를 추가하면 반례 근거도 포함한다. 예제에서 claims를 sets 또는 deadlines로 바꾸어 실행할 수 있다. deadlines의 지정 사건은 마감일을 2024-03-04로 계산하지만 전체 날짜 탐색은 지원하지 않아 partial(종료 3)을 유지한다. 종료 2는 입력·검증 실패다.
+
+**역추적**　trace.json의 byUnit에서 S번호를 찾으면 ir.json의 JSON 포인터 목록이 나온다. declarations의 같은 포인터에서 model.egl 행·열과 원문 S번호, 지정 사건 관측값을 확인한다. 예를 들어 claims의 S02는 /facts/2를 통해 항1.신규성의 열거형 판단 및 근거와 연결된다. /rules/0은 같은 사건에서 R1의 발동과 출력을 보여준다. 집합은 수량 평가 내역, 달력은 관련 기한, 기한은 계산 결과를 보존한다. 제약 밖 사건과 미확정 결과는 run.json의 caseResult와 함께 읽는다. byUnit은 선언 연결이며 모든 연결이 최종 판단의 원인이라는 의미는 아니다.
+
+검증·재생·포장 시 소스로부터 IR과 사건 결과, 추적표, 보고서 및 해시를 다시 생성해 비교한다. --trusted를 생략하면 묶음 내부의 일관성만 확인한다. 원문과 해시를 함께 바꾸고 모든 결과를 다시 생성한 경우에는 별도 보관한 최초 입력이 필요하다. 이 절차는 PDF 자체의 진위나 인용문의 의미를 판정하지 않는다.
+
+기존 0.2·0.3 번역 폴더와 egl-analysis-1 단일 모델에는 기존 실행 경로를 사용한다. IR 2.4 이상의 단일 모델은 기존 review --input 모델.egl 경로에서 검토한다.

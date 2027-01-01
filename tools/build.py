@@ -19,7 +19,7 @@ PUBLIC = {"index.html", "CHATGPT.md", "LOGICA.txt", "LOGICA-kit.zip", "release.j
 CHANNEL = "candidate"
 COMPATIBILITY = {
     "0.1": {"stage": "legacy", "bundles": ["0.2"], "examples": {"0.1": "examples/notice.egl"}},
-    "0.2": {"stage": "experimental", "bundles": ["0.3", "egl-analysis-1"],
+    "0.2": {"stage": "experimental", "bundles": ["0.3", "0.4", "egl-analysis-1"],
             "examples": {version: f"examples/compiler/{name}.egl" for version, name in (
                 ("2", "receipt"), ("2.1", "claims"), ("2.2", "sets"), ("2.3", "deadlines"),
                 ("2.4", "derived"), ("2.5", "exceptions"), ("2.6", "modalities"), ("2.7", "procedure"))}},

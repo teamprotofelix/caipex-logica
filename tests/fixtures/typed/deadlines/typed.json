@@ -1,0 +1,17 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_제출기한",
+  "irVersion": "2.3",
+  "interpretationId": "A",
+  "caseId": "C1",
+  "types": {
+    "통지일": "date",
+    "제출일": "date",
+    "항수": "integer"
+  },
+  "inputs": {
+    "case.json": "3edc30c617c3fc45b32ab4d03335b52f3b5f281ce8d84453be1f84306e44960e",
+    "model.egl": "1f91b5d0f68d2e63990fc6e5e2df017b6cc7abac4f079aad3bb2ce72a09c3b6e",
+    "source-map.jsonl": "d21d43282d93e5d567a36fb166bf3f319a3b866953daecbe7e07652993220d1d"
+  }
+}

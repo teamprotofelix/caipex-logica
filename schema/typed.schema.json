@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EGL 0.2 typed translation input 0.4",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["formatVersion", "edition", "interpretationId", "caseId", "irVersion", "types", "inputs"],
+  "properties": {
+    "formatVersion": {"const": "0.4"},
+    "edition": {"type": "string", "pattern": "\\S"},
+    "interpretationId": {"type": "string", "pattern": "\\S"},
+    "caseId": {"type": "string", "pattern": "\\S"},
+    "irVersion": {"enum": ["2.1", "2.2", "2.3"]},
+    "types": {
+      "type": "object",
+      "additionalProperties": {"enum": ["boolean", "integer", "enum", "date"]}
+    },
+    "inputs": {
+      "type": "object",
+      "required": ["source-map.jsonl", "case.json", "model.egl"],
+      "additionalProperties": false,
+      "properties": {
+        "source-map.jsonl": {"$ref": "#/$defs/hash"},
+        "case.json": {"$ref": "#/$defs/hash"},
+        "model.egl": {"$ref": "#/$defs/hash"}
+      }
+    }
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

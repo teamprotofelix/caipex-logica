@@ -1,0 +1,16 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_집합",
+  "irVersion": "2.2",
+  "interpretationId": "A",
+  "caseId": "C1",
+  "types": {
+    "항1.보정": "boolean",
+    "항2.보정": "boolean"
+  },
+  "inputs": {
+    "case.json": "70ca8f969b1f8607da384de9112b27810082b269e9920d81d64e642bbc12b83c",
+    "model.egl": "999da7f0b70672032d9af1a86bfd6a70245660f0cd2a9817fdbb20976b83c32d",
+    "source-map.jsonl": "e0b5f0340f635061396da73a5f70392f35e3a788f83a6681ae090c6f55cf2ea5"
+  }
+}
