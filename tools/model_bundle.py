@@ -2,6 +2,7 @@
 import stat
 
 if __package__:
+    from . import evidence
     from .compiler.migration import canonical, compile_source, digest, locations
     from .compiler.temporal import search
     from .compiler.procedure import execute as trace_run
@@ -9,6 +10,7 @@ if __package__:
     from .report import literal
     from .validate_bundle import decode, encode, hashes, require
 else:
+    import evidence
     from compiler.migration import canonical, compile_source, digest, locations
     from compiler.temporal import search
     from compiler.procedure import execute as trace_run
@@ -122,7 +124,17 @@ def procedure_bundle(ir, data, source, case_bytes):
     return finish(data, ir, complete, "LOGICA P26")
 
 
-def generate(source, case_bytes=None):
+def generate(source, case_bytes=None, with_evidence=False):
+    manifest, data = base_bundle(source, case_bytes)
+    if with_evidence:
+        evidence.attach(data, evidence.single(data))
+        manifest.update(evidenceVersion=evidence.VERSION, files=hashes(data))
+        manifest["runId"] = digest(canonical(manifest["files"]))
+        data["manifest.json"] = encode(manifest)
+    return manifest, data
+
+
+def base_bundle(source, case_bytes=None):
     ir = compile_source(source.decode("utf-8-sig"))
     require(ir["languageVersion"] == "0.2", "단일 모델은 EGL 0.2 필요. migrate로 먼저 변환하세요")
     data = {"model.egl": source, "ir.json": canonical(ir)}
@@ -221,11 +233,12 @@ def finish(data, ir, complete, version):
 
 def verify(root):
     names = {p.name for p in root.iterdir()}
-    require(names == FILES or names == FILES | {"case.json"}, "단일 모델 묶음 파일 목록 오류")
+    require(FILES <= names <= FILES | {"case.json", "evidence.json"}, "단일 모델 묶음 파일 목록 오류")
     data = {name: regular(root/name) for name in sorted(names)}
     saved = decode(data, "manifest.json")
     require(isinstance(saved, dict) and saved.get("files") == hashes(data), "단일 모델 해시 불일치")
-    manifest, expected = generate(data["model.egl"], data.get("case.json"))
+    require(("evidence.json" in data) == ("evidenceVersion" in saved), "반례 근거 파일 불일치")
+    manifest, expected = generate(data["model.egl"], data.get("case.json"), "evidence.json" in data)
     for key in expected:
         require(expected[key] == data[key], f"모델 재생 불일치 {key}")
     return manifest, data

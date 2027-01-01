@@ -34,7 +34,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 경로 탐색·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P27 경로 탐색 | feat/temporal-checks | [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P28 반례 근거 | feat/evidence-trace | [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28) | 축소·변조 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -290,3 +291,12 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 기산 전 날짜 판단 보류와 전문가 근거가 붙은 기산일 비교를 보완했다. 경로 길이와 경로 수에 한도를 두며 사건별 시간 경과와 실제 법적 위반을 추론하지 않는다. 실제 PDF 독립 인수는 미실시다. 다음 P28은 반례 축소와 진단 근거 연결이다.
 - python3 -m unittest discover -s tests -v 318개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 정상·한도 내 미발견·위반 예제의 ZIP 재생과 직접 실행 일치. 위반 예제는 깊이 6, 상태 4개, 초기 포함 경로 16개, 반례 5건이며 순환으로 탐색 미완료다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53084358850)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #27](https://github.com/teamprotofelix/caipex-logica/pull/27)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53084433144)와 병합 2710b86의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53084505716) 통과. 공개 파일 5개 일치, 키트 SHA-256 427e6ec7def81cd5d35f8f99df9d04ed4e5845b356fbec23ac4cc66e4365dcca. 세 예제와 위반 경로 5건의 개별 재생 확인.
+
+## P28
+
+- 원격 main 2710b86의 318개 시험·빌드에서 시작했다. [반례 축소와 근거 확인](../EVIDENCE.md)에 review --evidence 옵션과 범위, 재현 방법을 기록했다. 기존 입력·반례·기본 실행은 유지한다.
+- python3 -m unittest discover -s tests -p test_evidence.py -v 9개 통과. 이진 입력은 허용 보완 전부에서 같은 위반을 확인한다. 단일 모델은 128회 한도의 삭제 시험으로 최소성을 보증하지 않는다. 가상 절차의 반례 5개 모두 축소 전후 재현했다. 통지 누락에는 우회 조건만 남고 기한 초과에는 우회와 두 날짜가 남았다.
+- 자체 검토에서 사건 하나씩 삭제로는 줄지 않는 순환 경로를 발견했다. 복귀 구간을 먼저 제거해 4단계를 2단계로 축소하고 같은 복귀 상태와 전이를 확인했다. 번역·절차 ZIP을 새 폴더에서 재생했으며 근거를 수정하고 해시를 갱신한 사본은 validate와 replay 모두 거부했다. 실제 PDF 독립 인수는 미실시다. 다음 P29는 정의 범위와 개념 관계다.
+- python3 -m unittest discover -s tests -v 327개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 경로 탐색의 깊이 한도와 partial 상태도 유지했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53092314693)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #28](https://github.com/teamprotofelix/caipex-logica/pull/28)에 기록한다.

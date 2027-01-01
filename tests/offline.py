@@ -35,6 +35,13 @@ def check():
         execute("tools/logica.py", "review", "--input", temporal+".egl", "--case", temporal+".case.json",
                 "--out", search, expected=3)
         execute("tools/logica.py", "replay", "--bundle", search, expected=3)
+        proof = bundle.parent / "proof"
+        execute("tools/logica.py", "review", "--evidence", "--input", temporal+".egl",
+                "--case", temporal+".case.json", "--out", proof, expected=3)
+        execute("tools/logica.py", "replay", "--bundle", proof, expected=3)
+        rows = json.loads((proof/"evidence.json").read_bytes())["rows"]
+        if len(rows) != 5 or rows[0]["reduced"]["facts"]["우회"] is not True:
+            raise ValueError("절차 반례 근거 오류")
     impact = ("tools/impact.py", "examples/compiler/impact-before.egl", "examples/compiler/impact-after.egl")
     scoped, full = execute(*impact), execute(*impact, "--full")
     if (scoped["verification"] != full["verification"] or scoped["reusedRules"] != ["R2"]

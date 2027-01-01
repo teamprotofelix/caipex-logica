@@ -7,7 +7,7 @@ import sys
 import uuid
 
 if __package__:
-    from . import model_bundle
+    from . import model_bundle, evidence
     from .compiler.migration import convert, canonical, compile_source, locations as location_index
     from .source_audit import audit
     from .report import render
@@ -15,7 +15,7 @@ if __package__:
     from .validate_bundle import (ROOT, checked_path, snapshot, inputs, validate, pack,
                                   encode, decode, hashes, require, validate_manifest)
 else:
-    import model_bundle
+    import model_bundle, evidence
     from compiler.migration import convert, canonical, compile_source, locations as location_index
     from source_audit import audit
     from report import render
@@ -93,6 +93,8 @@ def generate(files, source, models, manifest):
                     lines.append(f"  - {entry['id']} · {at['line']}행 {at['column']}열 · " +
                                  " ".join(entry["unitIds"]))
         output["report.md"] += ("\n".join(lines)+"\n").encode()
+    if manifest.get("evidenceVersion") == evidence.VERSION:
+        evidence.attach(output, evidence.folder(source, models, result, details))
     manifest["files"] = hashes(output)
     output["manifest.json"] = encode(manifest)
     return output
@@ -130,17 +132,19 @@ def migrate(root, out):
     return results
 
 
-def review(root, out, case=None):
+def review(root, out, case=None, with_evidence=False):
     require(not out.exists() and not out.is_relative_to(root), "새 출력 폴더를 입력 밖에 지정하세요")
     if root.is_file():
         require(root.suffix == ".egl", "단일 모델은 .egl 필요")
         checked, output = model_bundle.generate(model_bundle.regular(root),
-                                                model_bundle.regular(case) if case else None)
+                                                model_bundle.regular(case) if case else None, with_evidence)
     else:
         require(case is None, "--case는 단일 모델 전용")
         files = snapshot(root)
         source, models = inputs(files)
         manifest = metadata(files, source, models)
+        if with_evidence:
+            manifest["evidenceVersion"] = evidence.VERSION
         output = generate(files, source, models, manifest)
         checked, _, _ = validate(output)
     write_tree(out, output)
@@ -152,9 +156,11 @@ def verify(root, replay):
         return model_bundle.verify(root)
     data = snapshot(root, bundle=True)
     manifest, source, models = validate(data)
-    if replay:
+    if replay or "evidence.json" in data:
         require(manifest["toolVersion"] in (VERSION, MODERN, legacy_version(source)), "도구 버전 불일치")
         expected = generate(data, source, models, manifest)
+        if "evidence.json" in data:
+            require(expected["evidence.json"] == data["evidence.json"], "반례 근거 재생 불일치")
         for key in ("run.json", "diagnostics.json", "witnesses.jsonl", "report.md", "manifest.json"):
             require(expected[key] == data[key], f"재생 불일치 {key}")
     return manifest, data
@@ -167,6 +173,7 @@ def main(argv=None):
         sub = commands.add_parser(name)
         sub.add_argument("--input" if name in ("review", "migrate") else "--bundle", required=True)
         if name == "review":
+            sub.add_argument("--evidence", action="store_true", help="반례 축소와 근거 추적")
             sub.add_argument("--case", help="JSON facts for a single EGL 0.2 model")
         if name in ("review", "pack", "migrate"):
             sub.add_argument("--out", required=True)
@@ -178,7 +185,7 @@ def main(argv=None):
             return 0
         if args.cmd == "review":
             manifest = review(checked_path(args.input), checked_path(args.out),
-                              checked_path(args.case) if args.case else None)
+                              checked_path(args.case) if args.case else None, args.evidence)
         else:
             root = checked_path(args.bundle)
             manifest, data = verify(root, args.cmd != "validate")
