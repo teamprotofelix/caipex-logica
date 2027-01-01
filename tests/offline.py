@@ -16,6 +16,9 @@ def execute(*args, expected=0):
 
 
 def check():
+    terms = execute("tools/concepts.py", "examples/translation", "examples/concepts.json", expected=3)
+    if terms["pending"] != ["R2"] or terms["findings"][0]["code"] != "EMPTY_CONCEPT":
+        raise ValueError("개념 관계 재현 오류")
     temporal = "examples/compiler/temporal"
     result = execute("tools/egl.py", temporal+".egl", "--temporal", temporal+".case.json")
     if result["complete"] or {f["kind"] for f in result["findings"]} != {
