@@ -92,6 +92,11 @@ def locations(ir, source):
     entries = [*ir["rules"], *ir.get("exceptions", []), *ir.get("acts", []),
                *ir.get("objects", []), *ir.get("sets", []), *ir.get("deadlines", []),
                *ir.get("calendars", []), *ir["facts"]]
+    if "procedure" in ir:
+        graph = ir["procedure"]
+        entries.append(graph["initial"])
+        for key in ("states", "events", "finals", "transitions"):
+            entries.extend(graph[key])
     for node in ir["nodes"]:
         entries.extend(node.get("clauses", []))
     return dict(sourceSha256=digest(source), irSha256=digest(canonical(ir)),

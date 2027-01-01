@@ -114,6 +114,23 @@ def declarations(src, version):
     for line in source:
         keyword, body = fields(line, 2, "선언 내용 필요", rest=True)
         ref = None
+        if version == "0.2" and keyword.text in ("상태", "사건", "초기", "종료", "전이"):
+            parts = []
+            offset = body.column
+            for raw in body.text.split("|"):
+                parts.append(Token(raw.strip(), line.line, offset+len(raw)-len(raw.lstrip())))
+                offset += len(raw)+1
+            if keyword.text == "전이":
+                if len(parts) != 3:
+                    body.fail("전이 ID 출발 사건 도착 | 조건 | 근거 필요")
+                head, guard, ref = parts
+                yield keyword, (*fields(head, 4, "전이 ID 출발 사건 도착 필요"),
+                                None if guard.text == "-" else expression(guard), ref)
+            else:
+                if len(parts) != 2:
+                    body.fail("절차 식별자와 근거 필요")
+                yield keyword, (parts[0], parts[1])
+            continue
         if version == "0.2" and keyword.text in ("객체", "필드", "판단", "집합", "달력", "기한", "행위", "예외", "재예외"):
             parts = body.text.split("|")
             if len(parts) != 2:

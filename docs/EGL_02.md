@@ -287,3 +287,7 @@ python3 tools/egl.py "$demo" --facts '{"신청":true,"기제출":false,"제한":
 - 제약 적합성은 status, 양태 검사 상태는 modalStatus에서 읽는다. CHECKED는 검사 실행을 뜻한다. modalCandidates에서 두 규칙 ID를 찾고 evidence로 원문 근거를 대조한다. conflicts에는 도출 충돌도 포함될 수 있다.
 - 우선 근거를 -로 두면 그 관계의 대상 규칙이 배제될 수 있으므로 관련 충돌은 pendingConflicts로 보류한다. 발동이 미상이거나 적용 가능한 우선 근거가 빠지면 modalStatus는 UNKNOWN이다. 전수 검사도 UNKNOWN을 반환하고 보류 입력은 unresolvedWitness에, 독립적으로 확인된 충돌 입력은 firstWitness에 기록한다.
 - 관계표는 실험판의 명시적 해석이다. 실제 원문의 재량 범위와 예외 적용 여부를 별도로 확인한다. 분석 ZIP은 단일 모델 경로로 생성한다.
+
+## 유한 절차 IR 2.7
+
+[절차 선언과 사건 기록](PROCEDURE.md)에 따라 상태·사건·초기·종료·전이를 작성한다. 규칙의 효과와 사건에 의한 이동을 분리한다.

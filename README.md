@@ -113,3 +113,5 @@ python3 tools/egl.py examples/compiler/receipt.egl --facts '{"접수":true,"철�
 [선택형 Z3 검사](docs/SOLVER.md)로 논리·유한 정수 모델에서 지정한 규칙들의 동시 발동 가능성을 검사하고 반례를 재생할 수 있다.
 
 [개정 영향 검사](docs/IMPACT.md)로 두 판의 구간별 의존관계와 재검사 결과를 비교할 수 있다.
+
+[절차 실행](docs/PROCEDURE.md)으로 실제 사건 순서와 전이 조건을 대조하고 막힌 상태와 도달 불가 상태를 확인한다.
