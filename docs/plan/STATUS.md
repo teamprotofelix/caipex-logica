@@ -33,7 +33,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
-| P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 전이·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
+| P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 
 ## P01
 
@@ -280,3 +280,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 경로 종결과 규칙 미확정을 분리했다. 규칙·기한 미확정은 묶음에 partial로 남긴다. 표준 및 오프라인 스키마를 점검했다. 빌드한 키트의 세 사례에서 직접 실행과 ZIP 재생 결과가 일치하고 저장 IR 대조가 통과했다. 실제 PDF 독립 인수 미실시. 다음 P27은 필수 선행 절차·기한 위반·교착과 반복 경로 탐색이다.
 - 오프라인 시험의 임시 출력 절대경로가 거부되어 시험만 상대경로로 수정했다. 수정 후 python3 -m unittest discover -s tests -v 307개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교가 통과했다.
 - [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53082560615)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26)에 기록한다.
+- [최종 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53082628598)와 병합 a41168b의 [main 검증·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53082692464) 통과. 공개 파일 5개 일치. 키트 SHA-256 dca7f3d3174035c493f521498b57c01ca73ad496ff98292b3e69ab0bdde0fd30. 정상·생략·중지 세 경로와 IR 2.7 대조 확인.
+
+## P27
+
+- 원격 main a41168b의 307개 시험과 빌드에서 시작했다. [절차 경로 탐색](../TEMPORAL.md)에 IR 2.7의 고정 사실·날짜와 선행·기한 질문, 탐색 한도 및 실행·재생 명령을 기록했다. 사건별 분기와 경로 이력을 유지하고 P26으로 반례를 재생한다.
+- python3 -m unittest discover -s tests -p test_temporal.py -v 11개 통과. 우회·반복·이송·지연 16조합과 도착 상태가 같은 서로 다른 경로, 기한 경계, 미상과 복수 전이, 한도, 미도달 질문 및 재생 불일치를 시험했다.
+- 자체 검토에서 기산 전 날짜 판단 보류와 전문가 근거가 붙은 기산일 비교를 보완했다. 경로 길이와 경로 수에 한도를 두며 사건별 시간 경과와 실제 법적 위반을 추론하지 않는다. 실제 PDF 독립 인수는 미실시다. 다음 P28은 반례 축소와 진단 근거 연결이다.
+- python3 -m unittest discover -s tests -v 318개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR 및 512건 비교 통과. 정상·한도 내 미발견·위반 예제의 ZIP 재생과 직접 실행 일치. 위반 예제는 깊이 6, 상태 4개, 초기 포함 경로 16개, 반례 5건이며 순환으로 탐색 미완료다.

@@ -3,12 +3,14 @@ import stat
 
 if __package__:
     from .compiler.migration import canonical, compile_source, digest, locations
+    from .compiler.temporal import search
     from .compiler.procedure import execute as trace_run
     from .compiler.reference import check_typed, evaluate, conflicts
     from .report import literal
     from .validate_bundle import decode, encode, hashes, require
 else:
     from compiler.migration import canonical, compile_source, digest, locations
+    from compiler.temporal import search
     from compiler.procedure import execute as trace_run
     from compiler.reference import check_typed, evaluate, conflicts
     from report import literal
@@ -32,10 +34,49 @@ def execute(ir, case):
     return result
 
 
+def temporal_bundle(ir, data, source, request):
+    run = search(ir, request)
+    run["locations"] = locations(ir, source)
+    witnesses = run.pop("witnesses")
+    findings = run.pop("findings")
+    data["run.json"] = encode(run)
+    data["diagnostics.json"] = encode(findings)
+    data["witnesses.jsonl"] = encode(witnesses, True)
+    titles = {"LATE": "기한 초과", "MISSING_PREDECESSOR": "필수 선행 사건 누락",
+              "DEADLOCK": "진행 불가", "CYCLE": "반복 가능 경로"}
+    limits = request["temporal"]
+    lines = ["# 절차 경로 탐색", "", f"판본 {literal(ir['edition'])} · {run['status']}",
+             f"도달 상태 {run['stateCount']}개 · 검사한 경로 {run['prefixes']}/{limits['maxPrefixes']}개 · "
+             f"최대 깊이 {run['depthReached']}/{limits['maxDepth']} · 종결 경로 {run['terminalPaths']}개",
+             "고정 사실 " + literal(request["facts"]),
+             "고정 입력의 경로 탐색 완료 " + literal(run["complete"]),
+             "탐색 제한 및 보류 " + literal(run["reasons"]),
+             "검사 대상 사건 미도달 " + literal(run.get("unexercised", [])),
+             "가상 경로에서 찾은 후보이며 전체 사건의 안전이나 실제 위법을 판정하지 않는다."]
+    edges = {t["id"]: t for t in ir["procedure"]["transitions"]}
+    for item, witness in zip(findings, witnesses):
+        lines.extend(["", f"## {item['witnessId']} · {titles[item['kind']]} · {item['key']}", ""])
+        if "check" in item:
+            lines.append("검사 근거 " + literal(item["check"]))
+        if "due" in item:
+            lines.append(f"가정일 {item['actual']} · 기한 {item['due']}")
+        if "loopStart" in item:
+            lines.append(f"경로의 {item['loopStart']}단계 상태로 복귀한다. 초기 상태는 0단계다.")
+        lines.append("상태 경로 " + literal(witness["states"]))
+        for step in witness["steps"]:
+            edge = edges[step["transition"]]
+            lines.append(f"- {edge['id']} · {edge['start']} → {edge['event']} → {edge['end']} · "
+                         + f"{edge['at']['line']}행 · " + " ".join(edge["unitIds"]))
+    data["report.md"] = ("\n".join(lines)+"\n").encode()
+    return finish(data, ir, run["complete"] and not run.get("unexercised"), "LOGICA P27")
+
+
 def procedure_bundle(ir, data, source, case_bytes):
     require(case_bytes is not None, "절차 실행에는 --case 파일 필요")
     data["case.json"] = case_bytes
     trace = decode(data, "case.json")
+    if isinstance(trace, dict) and "temporal" in trace:
+        return temporal_bundle(ir, data, source, trace)
     run = trace_run(ir, trace)
     run["locations"] = locations(ir, source)
     data["run.json"] = encode(run)

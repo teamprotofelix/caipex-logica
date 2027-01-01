@@ -16,6 +16,11 @@ def execute(*args, expected=0):
 
 
 def check():
+    temporal = "examples/compiler/temporal"
+    result = execute("tools/egl.py", temporal+".egl", "--temporal", temporal+".case.json")
+    if result["complete"] or {f["kind"] for f in result["findings"]} != {
+            "MISSING_PREDECESSOR", "LATE", "DEADLOCK", "CYCLE"}:
+        raise ValueError("한도 내 절차 경로 재현 오류")
     proc = "examples/compiler/procedure"
     for suffix, status in [("", "COMPLETED"), ("-skip", "REJECTED"), ("-stop", "BLOCKED")]:
         run = execute("tools/egl.py", proc+".egl", "--trace", proc+suffix+".case.json")
@@ -26,6 +31,10 @@ def check():
         execute("tools/logica.py", "review", "--input", proc+".egl", "--case", proc+".case.json",
                 "--out", bundle)
         execute("tools/logica.py", "replay", "--bundle", bundle)
+        search = bundle.parent / "temporal"
+        execute("tools/logica.py", "review", "--input", temporal+".egl", "--case", temporal+".case.json",
+                "--out", search, expected=3)
+        execute("tools/logica.py", "replay", "--bundle", search, expected=3)
     impact = ("tools/impact.py", "examples/compiler/impact-before.egl", "examples/compiler/impact-after.egl")
     scoped, full = execute(*impact), execute(*impact, "--full")
     if (scoped["verification"] != full["verification"] or scoped["reusedRules"] != ["R2"]

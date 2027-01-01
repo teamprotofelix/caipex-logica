@@ -76,3 +76,5 @@ python3 -m unittest discover -s tests -p test_contract.py -v
 - egl-analysis-1은 단일 EGL 0.2 모델용이다. 필수 파일은 model.egl, ir.json, run.json, diagnostics.json, witnesses.jsonl, report.md, manifest.json이다. 지정 입력이 있으면 case.json을 포함한다. run.json의 locations에 위치와 해시를 둔다. manifest.json에는 도구·언어·IR 판본과 처리 상태, 파일 해시, 정규 파일 해시 목록의 SHA-256인 runId를 기록한다. validate와 replay 모두 전체 산출물을 재생성해 비교한다.
 
 - IR 2.7의 egl-analysis-1 묶음에는 [절차 입력](PROCEDURE.md) case.json이 필수다. run.json에 전이 이력·상태·별도 규칙 판정, diagnostics.json에 진행 중단·충돌 후보·도달 불가 등 관찰 결과를 담는다. 자동 반례 탐색을 하지 않아 witnesses.jsonl은 비어 있다.
+
+- P27의 [경로 탐색](TEMPORAL.md)은 IR 2.7과 egl-analysis-1을 사용한다. case.json의 temporal에 검사 범위를 지정하며 witnesses.jsonl의 input은 P26 사건 기록으로 재생할 수 있다.
