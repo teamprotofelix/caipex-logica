@@ -1,0 +1,19 @@
+{
+  "formatVersion": "0.4",
+  "edition": "가상_신판",
+  "caseId": "시행일",
+  "interpretationId": "A",
+  "irVersion": "2.3",
+  "types": {
+    "접수일": "date",
+    "판단일": "date",
+    "흠결": "boolean",
+    "긴급": "boolean"
+  },
+  "inputs": {
+    "case.json": "98ccf051afe5c9092b21d7b2dcf0bb3f2db0ac094cfcf4f609b1f743d84e996b",
+    "model.egl": "1347f8d90231a8fffa42c2f7957f7bc8f0d291fa22ee49cb84a8bc96b9fdcfcb",
+    "source-map.jsonl": "1351b9ab00d38ae410b858f41ac411734edc76f1eb716a80f4cf15ec0404ed4d",
+    "context.json": "bede2ee164152ee7884f71fed13f4e8b192da505d0d19fab6161570c5ed5794c"
+  }
+}

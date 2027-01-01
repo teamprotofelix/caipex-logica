@@ -74,6 +74,17 @@ def generate(inputs, with_evidence=False):
     data.update(inputs)
     data["trace.json"] = encode(index)
     data["report.md"] += render(meta, units, index)
+    if "context.json" in inputs:
+        if __package__:
+            from .review_context import integrate
+        else:
+            from review_context import integrate
+        review, section = integrate(meta, units, ir, case, index, data)
+        data["context-review.json"] = encode(review)
+        data["report.md"] += section
+        version = "LOGICA P43"
+        if review["status"] == "REVIEW":
+            original["status"] = "partial"
     files = hashes(data)
     manifest = dict(original, formatVersion="0.4", toolVersion=version, files=files,
                     runId=digest(canonical(files)), interpretationId=meta["interpretationId"],
@@ -84,7 +95,7 @@ def generate(inputs, with_evidence=False):
 
 def verify(root, trusted=None):
     data = typed_snapshot(root, bundle=True)
-    inputs = {k: data[k] for k in TYPED_INPUTS}
+    inputs = {k: data[k] for k in TYPED_INPUTS | ({"context.json"} & data.keys())}
     if trusted is not None:
         require(inputs == typed_snapshot(trusted), "신뢰한 0.4 입력과 불일치")
     manifest, expected = generate(inputs, "evidence.json" in data)

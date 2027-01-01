@@ -48,6 +48,9 @@ def diagnose(rule, link, entry):
             codes.append(field.upper() + "_MISMATCH")
     if entry["mode"] == "미정":
         codes.append("UNRESOLVED_MODE")
+    if "direction" in rule:
+        # The register cannot establish direction, target or timing.
+        return codes + ["CHECK_MODAL_CONTEXT"]
     # Only compare aligned, sourced references. The facts still need human review.
     modes = {entry["mode"], rule["mode"]}
     if not codes and "금지" in modes and modes & {"의무", "허용", "재량"}:
@@ -71,6 +74,11 @@ def review(root, data):
     model_path = root / "models" / (data["model"] + ".egl")
     model_digest = hashlib.sha256(model_path.read_bytes()).hexdigest()
     require(model_digest == data["modelSha256"], "EGL 모델 해시 불일치")
+    return inspect_links(data, units, model)
+
+
+def inspect_links(data, units, model):
+    require(isinstance(data["links"], list), "인용 목록 필요")
     catalog = register(data["authorities"])
     rules = unique(model["rules"], "id")
     sources = unique(units, "unitId")
@@ -96,7 +104,7 @@ def review(root, data):
     missing = sorted(rules.keys() - linked)
     cited = sorted({uid for rule in rules.values() for uid in anchors(rule)})
     return dict(sourceId=data["sourceId"], edition=data["edition"], model=data["model"],
-                mapSha256=digest, modelSha256=model_digest, authorities=catalog, rules=rules,
+                mapSha256=data["mapSha256"], modelSha256=data["modelSha256"], authorities=catalog, rules=rules,
                 anchors={uid: {k: sources[uid][k] for k in ("location", "quote")} for uid in cited},
                 results=results, missingCitations=missing, pending=pending,
                 status="REVIEW" if missing or pending or any(r["codes"] for r in results) else "CHECKED")
