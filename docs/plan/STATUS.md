@@ -33,6 +33,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P23 이관 | feat/egl-migration | [PR #23](https://github.com/teamprotofelix/caipex-logica/pull/23) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P24 존재 검사 | feat/logic-backend | [PR #24](https://github.com/teamprotofelix/caipex-logica/pull/24) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P25 개정 영향 | feat/rule-impact | [PR #25](https://github.com/teamprotofelix/caipex-logica/pull/25) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
+| P26 절차 | feat/egl-procedure | [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26) | 전이·재생 검증 통과, 최종 배포 결과는 PR 본문 참조 |
 
 ## P01
 
@@ -278,3 +279,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - python3 -m unittest discover -s tests -p test_procedure.py -v 13개 통과. 정상 경로는 2단계 종결, 통지 생략은 R1 발동에도 결정 거부, 중지는 보류에서 진행 불가, 미연결 상태는 구조상 도달 불가다. 날짜 경계, 조건 미상, 복수 전이, 종료 뒤 사건과 잘못된 선언도 시험했다.
 - 자체 검토에서 경로 종결과 규칙 미확정을 분리했다. 규칙·기한 미확정은 묶음에 partial로 남긴다. 표준 및 오프라인 스키마를 점검했다. 빌드한 키트의 세 사례에서 직접 실행과 ZIP 재생 결과가 일치하고 저장 IR 대조가 통과했다. 실제 PDF 독립 인수 미실시. 다음 P27은 필수 선행 절차·기한 위반·교착과 반복 경로 탐색이다.
 - 오프라인 시험의 임시 출력 절대경로가 거부되어 시험만 상대경로로 수정했다. 수정 후 python3 -m unittest discover -s tests -v 307개, Z3 확장 3개, python3 tools/build.py, 소켓 차단 키트, notice IR과 512건 비교가 통과했다.
+- [첫 PR 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53082560615)가 통과했다. 최종 CI와 main 배포 및 공개 키트 실측은 [PR #26](https://github.com/teamprotofelix/caipex-logica/pull/26)에 기록한다.
