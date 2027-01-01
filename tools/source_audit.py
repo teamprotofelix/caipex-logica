@@ -29,6 +29,93 @@ def uncovered_pages(progress, rows):
     return gaps
 
 
+def layout_problems(units, progress):
+    """Compare independent inventory and transcription before accepting rule links."""
+    issues = defaultdict(list)
+    rows = {r["unitId"]: r for r in progress.get("inventory", [])}
+    mapped = {u["unitId"]: u for u in units}
+    layouts = {k: r["layout"] for k, r in rows.items() if "layout" in r}
+    tables = defaultdict(list)
+    boundaries = set()
+    positions = set()
+    if layouts and len(rows) != len(progress["inventory"]):
+        raise ValueError("판독 대장 S번호 중복")
+    for uid, unit in mapped.items():
+        row = rows.get(uid, {})
+        if unit.get("layout") != row.get("layout"):
+            issues[uid].append("판독 대장과 대응표 불일치")
+        is_evidence = row.get("cell") or "layout" in row or unit["kind"] in ("표셀", "표행", "판단표")
+        if is_evidence and unit["ruleIds"] and (
+                "holdReason" in row or progress["units"].get(uid) != "done"):
+            issues[uid].append("미판독 근거의 규칙 생성 금지")
+
+    for uid, layout in layouts.items():
+        row, unit = rows[uid], mapped.get(uid)
+        kind, refs = layout["type"], layout["refs"]
+        page = row["pages"]["start"]
+        position = (page, row["location"])
+        if position in positions:
+            issues[uid].append("판독 위치 중복")
+        positions.add(position)
+        if (not unit or unit.get("layout") != layout or unit["quote"] != layout["quote"]
+                or unit["method"] != layout["method"] or page != row["pages"]["end"]
+                or any(row[k] != unit[k] for k in ("printed", "location", "kind", "pages"))):
+            issues[uid].append("판독 위치·인용·방법 불일치")
+        if any(k not in layouts or k == uid for k in refs):
+            issues[uid].append("연결 대상 누락 또는 자기 참조")
+            continue
+        if unit and unit["ruleIds"] and any("holdReason" in rows[k] or
+                                           progress["units"].get(k) != "done" for k in refs):
+            issues[uid].append("미확인 연결 근거")
+        if kind in ("header", "cell"):
+            cell = layout.get("cell")
+            if not cell or row.get("cell") != {k: cell[k] for k in ("table", "row", "column")}:
+                issues[uid].append("표 좌표 불일치")
+                continue
+            r, c = cell["row"], cell["column"]
+            tables[page, cell["table"]].append((uid, r, r+cell["rowSpan"], c, c+cell["colSpan"]))
+        elif "cell" in layout or "cell" in row:
+            issues[uid].append("표 밖의 셀 좌표")
+        if kind == "note":
+            if len(refs) != 1 or row.get("parentId") != refs[0] or layouts[refs[0]]["type"] in ("note", "arrow"):
+                issues[uid].append("주석 귀속 오류")
+        elif kind == "arrow":
+            if len(refs) != 2 or any(layouts[k]["type"] != "node" or rows[k]["pages"] != row["pages"]
+                                     for k in refs):
+                issues[uid].append("화살표 출발·도착 오류")
+        elif kind == "continuation":
+            if (len(refs) != 1 or layouts[refs[0]]["type"] not in ("body", "continuation")
+                    or rows[refs[0]]["pages"]["end"] + 1 != page):
+                issues[uid].append("쪽 경계 연결 오류")
+            elif refs[0] in boundaries or layouts[refs[0]]["quote"].strip() == layout["quote"].strip():
+                issues[uid].append("쪽 경계 중복")
+            else:
+                boundaries.add(refs[0])
+        elif kind != "cell" and refs:
+            issues[uid].append("불필요한 연결")
+
+    for cells in tables.values():
+        for uid, top, bottom, left, right in cells:
+            headers = set()
+            intervals = []
+            for other, y, end, x, stop in cells:
+                if uid == other or x >= right or stop <= left:
+                    continue
+                if y < bottom and top < end:
+                    issues[uid].append("병합 영역 중복")
+                if end <= top and layouts[other]["type"] == "header":
+                    headers.add(other)
+                    intervals.append((x, stop))
+            if layouts[uid]["type"] == "cell":
+                cursor = left
+                for start, stop in sorted(intervals):
+                    if start <= cursor:
+                        cursor = max(cursor, stop)
+                if cursor < right or set(layouts[uid]["refs"]) != headers:
+                    issues[uid].append("머리글 누락 또는 열 불일치")
+    return dict(issues)
+
+
 def audit(units, progress, models):
     if "inventory" not in progress:
         return {"status": "NOT_RUN", "reason": "변환 전 원문 목록 없음"}
@@ -42,7 +129,7 @@ def audit(units, progress, models):
     duplicates = {kind: sorted(uid for uid, n in Counter(r["unitId"] for r in items).items() if n > 1)
                   for kind, items in (("inventory", rows), ("sourceMap", units))}
     positions = defaultdict(list)
-    problems = defaultdict(list)
+    problems = defaultdict(list, layout_problems(units, progress))
     held = {}
     parents = {}
     for uid, row in expected.items():

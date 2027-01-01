@@ -23,7 +23,10 @@
       "type": "object",
       "properties": {
         "formatVersion": {
-          "enum": ["0.2", "0.3"]
+          "enum": [
+            "0.2",
+            "0.3"
+          ]
         },
         "runId": {
           "type": "string",
@@ -92,7 +95,9 @@
         "requested": {
           "$ref": "#/$defs/pages"
         },
-        "evidenceVersion": {"const": "P28"},
+        "evidenceVersion": {
+          "const": "P28"
+        },
         "toolVersion": {
           "type": "string",
           "pattern": "\\S"
@@ -277,6 +282,9 @@
               "type": "null"
             }
           ]
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
         }
       },
       "required": [
@@ -911,6 +919,9 @@
               "holdReason": {
                 "type": "string",
                 "pattern": "\\S"
+              },
+              "layout": {
+                "$ref": "#/$defs/layout"
               }
             },
             "required": [
@@ -1285,6 +1296,83 @@
         "runId",
         "toolVersion",
         "checks"
+      ],
+      "additionalProperties": false
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "header",
+            "cell",
+            "note",
+            "body",
+            "continuation",
+            "node",
+            "arrow"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "method": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "quote": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "cell": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "row": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "column": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rowSpan": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "colSpan": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "table",
+            "row",
+            "column",
+            "rowSpan",
+            "colSpan"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "reviewer",
+        "method",
+        "quote",
+        "refs"
       ],
       "additionalProperties": false
     }

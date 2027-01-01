@@ -129,6 +129,12 @@ def render(manifest, source, data, details, files, coverage, models):
             if "cell" in row:
                 cell = row["cell"]
                 line += f" · {literal(cell['table'])} {cell['row']}행 {cell['column']}열"
+            if "layout" in row:
+                layout = row["layout"]
+                line += f" · 판독 {literal(layout['method'])} · 확인자 {literal(layout['reviewer'])}"
+                line += f" · {literal(layout['type'])} 연결 {literal(layout['refs'])}"
+                if "cell" in layout:
+                    line += f" · {layout['cell']['rowSpan']}행 × {layout['cell']['colSpan']}열"
             if "parentId" in row:
                 line += f" · 귀속 {row['parentId']}"
             if "holdReason" in row:

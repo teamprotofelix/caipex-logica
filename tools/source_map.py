@@ -12,12 +12,12 @@ else:
 if __package__:
     from .egl import unique_keys
     from .compiler.migration import mapped
-    from .source_audit import anchors, audit
+    from .source_audit import anchors, audit, layout_problems, uncovered_pages
     from .translation_audit import inspect_translation
 else:
     from egl import unique_keys
     from compiler.migration import mapped
-    from source_audit import anchors, audit
+    from source_audit import anchors, audit, layout_problems, uncovered_pages
     from translation_audit import inspect_translation
 
 
@@ -48,13 +48,18 @@ def validate_schema(data, kind):
             raise ValueError(f"{kind} {position} {error.json_path} {error.message}")
 
 
-def read_translation(root):
+def read_units(root):
     units = []
     for number, line in enumerate((root / "source-map.jsonl").read_text(encoding="utf-8").splitlines(), 1):
         try:
             units.append(json.loads(line, object_pairs_hook=unique_keys))
         except ValueError as exc:
             raise ValueError(f"source-map.jsonl {number}행 {exc}") from exc
+    return units
+
+
+def read_translation(root):
+    units = read_units(root)
     facts = read_json(root / "facts.json")
     progress = read_json(root / "progress.json")
     models = {p.relative_to(root / "models").with_suffix("").as_posix(): mapped(p.read_text(encoding="utf-8-sig"))
@@ -83,6 +88,8 @@ def validate(units, facts, progress, models):
     validate_schema(facts, "fact")
     validate_schema([progress], "progress")
     sources = unique(units, "unitId")
+    problems = layout_problems(units, progress)
+    require(not problems, f"판독 근거 오류 {problems}")
     dictionary = unique(facts, "name")
     identifiers = unique(facts, "factId")
     planned = {row["unitId"] for row in progress.get("inventory", [])}
@@ -132,14 +139,52 @@ def validate(units, facts, progress, models):
             "rules": len(links), "semanticReview": "NOT_RUN"}
 
 
+def check_layout(units, progress, ledger):
+    """Pre-translation check against a trusted P36 ledger, without requiring EGL."""
+    validate_schema(units, "unit")
+    validate_schema([progress], "progress")
+    index = unique(units, "unitId")
+    inventory = unique(progress.get("inventory", []), "unitId")
+    require(index and index.keys() == inventory.keys() == progress["units"].keys(), "판독 단위 불일치")
+    require(isinstance(ledger, dict) and ledger.get("scope") == "MATCH"
+            and ledger.get("sourceSha256") == progress["sourceId"],
+            "원본 판본 또는 범위 미확인")
+    require(isinstance(ledger.get("pages"), list) and all(isinstance(p, dict) for p in ledger["pages"]),
+            "원본 대장 쪽 배열 필요")
+    pages = unique(ledger["pages"], "original")
+    issues = layout_problems(units, progress)
+    require(not issues, f"판독 근거 오류 {issues}")
+    spans = page_ranges(progress)
+    held = []
+    for uid, row in inventory.items():
+        require("layout" in row, f"{uid} 판독 근거 누락")
+        page = row["pages"]["start"]
+        require(any(a <= page <= b for a, b in spans), f"{uid} 진행 범위 밖")
+        require(page in pages and pages[page]["printed"] == row["printed"], f"{uid} 원본 쪽 불일치")
+        if progress["units"][uid] != "done" or "holdReason" in row:
+            held.append(uid)
+    require(not any(row["ruleIds"] for row in units), "판독 전용 입력에 규칙이 있으면 번역 검증 필요")
+    gaps = uncovered_pages(progress, inventory.values())
+    partial = gaps or held or any(progress[k] for k in ("partial", "pending", "blocked", "unresolved", "next"))
+    return dict(status="partial" if partial else "complete", held=held, uncoveredPages=gaps,
+                layoutUnits=len(index),
+                sourceSha256=progress["sourceId"], semanticReview="NOT_RUN", inventory=list(inventory.values()))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--layout", type=Path, help="P36 대장으로 판독 구조만 대조")
     mode.add_argument("--translation", action="store_true", help="원문 해석과 규칙 대조")
     mode.add_argument("--audit", action="store_true", help="변환 전 원문 목록 대조")
     args = parser.parse_args(argv)
     try:
+        if args.layout:
+            result = check_layout(read_units(args.directory), read_json(args.directory / "progress.json"),
+                                  read_json(args.layout))
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 3 if result["status"] == "partial" else 0
         units, facts, progress, models = read_translation(args.directory)
         if args.audit or args.translation:
             validate_schema(units, "unit")
@@ -152,7 +197,7 @@ def main(argv=None):
                 result.update(status="partial", linkError=str(error))
         else:
             result = validate(units, facts, progress, models)
-    except (ValueError, OSError, RecursionError) as error:
+    except (ValueError, OSError, RecursionError, KeyError, TypeError) as error:
         print(error, file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
