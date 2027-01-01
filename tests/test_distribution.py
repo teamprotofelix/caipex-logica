@@ -32,6 +32,49 @@ class Distribution(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "목록"):
             build.verify(self.root)
 
+    def stage(self, commit):
+        for name, value in build.build_files(build.ROOT, commit).items():
+            (self.root / name).write_bytes(value)
+        return json.loads((self.root / "release.json").read_bytes())
+
+    def test_candidate_metadata(self):
+        commit = "f" * 40
+        meta = self.stage(commit)
+        self.assertEqual(build.verify_site(self.root, commit), meta)
+        self.assertEqual(meta["channel"], "candidate")
+        self.assertFalse(meta["gates"]["stable"])
+        self.assertEqual(meta["gates"]["independentAcceptance"], "NOT_RUN")
+        self.assertEqual(set(meta["compatibility"]), {"0.1", "0.2"})
+        self.assertEqual(set(meta["compatibility"]["0.2"]["examples"]),
+                         {"2", "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7"})
+        for name in ("index.html", "LOGICA.txt", "CHATGPT.md"):
+            data = (self.root / name).read_text(encoding="utf8")
+            self.assertIn("후보판", data)
+            self.assertIn("0.2 실험판", data)
+            self.assertIn("39", data)
+        guide = (self.root / "LOGICA.txt").read_text(encoding="utf8")
+        self.assertIn("유한 절차 IR 2.7", guide)
+        self.assertIn("공개 근거와 복구", guide)
+
+    def test_gate_mismatch(self):
+        meta = self.stage("f" * 64)
+        meta["gates"]["stable"] = True
+        (self.root / "release.json").write_bytes(build.encode(meta))
+        with self.assertRaisesRegex(ValueError, "후보판"):
+            build.verify(self.root)
+
+    def test_rehashed_site_and_wrong_checkout(self):
+        commit = "f" * 64
+        meta = self.stage(commit)
+        with self.assertRaisesRegex(ValueError, "배포 파일"):
+            build.verify_site(self.root, "e" * 64)
+        path = self.root / "index.html"
+        path.write_bytes(path.read_bytes().replace("후보판".encode(), "정식판".encode()))
+        meta["files"][path.name] = build.sha(path.read_bytes())
+        (self.root / "release.json").write_bytes(build.encode(meta))
+        with self.assertRaisesRegex(ValueError, "배포 파일"):
+            build.verify_site(self.root, commit)
+
     def test_refuse_unreviewed_data(self):
         (self.root / "tools").mkdir()
         for name in ["reports/diagnostics.json", "examples/source.txt", "tests/fixtures/report.md"]:
