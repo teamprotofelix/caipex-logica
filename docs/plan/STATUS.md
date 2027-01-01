@@ -42,7 +42,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P32 전권 검사 범위 | feat/corpus-validation | [PR #32](https://github.com/teamprotofelix/caipex-logica/pull/32) | 병합 완료 · main 검증·Pages·공개 파일 일치 |
 | P33 독립 인수 | test/independent-acceptance | [PR #33](https://github.com/teamprotofelix/caipex-logica/pull/33) | 도구 병합·배포 완료, 실제 대화 39행 미실시 |
 | P34 후보판 통합 | release/egl-candidate | [PR #34](https://github.com/teamprotofelix/caipex-logica/pull/34) 병합 완료 | 0.2 후보판 유지 · 정식 공개 보류 |
-| P35 발췌문 실행 | feat/pilot-review | 구현 · 검토 중 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
+| P35 발췌문 실행 | feat/pilot-review | [PR #35](https://github.com/teamprotofelix/caipex-logica/pull/35) 구현 · 첫 CI 통과 | [실행 절차](../PILOT.md) · 합성 입력 한정 |
 
 ## P01
 
@@ -368,3 +368,4 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 리뷰에서 목록 대조와 검토가 서로 다른 파일을 읽을 가능성을 제거했다. review_files가 동일 입력 바이트를 사용한다. 원래 번역 폴더와 다른 정상 묶음, 근거와 해시를 함께 바꾼 묶음 모두 종료값 2로 거부했다. 보류 S02와 원문 대장 미제공은 종료값 3이고 ZIP을 만들지 않았다.
 - 접수·철회 동시 참에서 R1과 R2의 LOG-001을 재현했다. 예외·주체·시점 맥락별 독립 대조에서 충돌이 사라지고 예상 출력이 일치했다. 합성 입력만 사용했다. 실제 PDF·판본 대조는 P36 과제다. P33 독립 인수 39행은 미실시이고 0.2 후보판을 유지한다.
 - 단위·통합 385개(신규 7개), Z3 확장 3개, 저장 IR 일치, notice 512건 비교, 빌드와 --verify-site _site, 추출 키트의 소켓 차단 A10 통과.
+- [첫 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53122443256) verify·solver 통과. 최종 커밋 검사와 병합·공개 확인 결과는 [PR #35 본문](https://github.com/teamprotofelix/caipex-logica/pull/35)에서 확인하고 다음 단계에서 이관한다.
