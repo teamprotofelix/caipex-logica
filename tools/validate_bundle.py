@@ -50,7 +50,7 @@ def snapshot(root, bundle=False):
     require(root.is_dir(), f"폴더 없음 {root}")
     data = {}
     seen = set()
-    allowed = INPUTS | (OUTPUTS | {"translation-audit.json", "locations.json"} if bundle else {"source.json"})
+    allowed = INPUTS | (OUTPUTS | {"translation-audit.json", "locations.json", "evidence.json"} if bundle else {"source.json"})
 
     def walk(directory):
         for file in sorted(directory.iterdir()):
@@ -154,6 +154,7 @@ def validate(data):
     result = dict(source, manifest=manifest, run=decode(data, "run.json"),
                   witnesses=decode(data, "witnesses.jsonl"), diagnostics=decode(data, "diagnostics.json"))
     schema_check(Draft202012Validator(SCHEMA, format_checker=FormatChecker()), result)
+    require(("evidenceVersion" in manifest) == ("evidence.json" in data), "반례 근거 파일 불일치")
     require(hashes(data) == manifest["files"], "파일 목록 또는 해시 불일치")
     require(manifest["irOrigin"] == "parser" and not manifest["missing"], "파생 IR 또는 파일 누락")
     require(manifest["sourceId"] == source["progress"]["sourceId"], "원본 식별값 불일치")

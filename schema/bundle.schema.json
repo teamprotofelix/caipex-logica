@@ -92,6 +92,7 @@
         "requested": {
           "$ref": "#/$defs/pages"
         },
+        "evidenceVersion": {"const": "P28"},
         "toolVersion": {
           "type": "string",
           "pattern": "\\S"
