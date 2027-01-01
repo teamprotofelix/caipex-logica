@@ -91,6 +91,11 @@ def review(root, data):
     edition = data["edition"]
     require(data["sourceId"] == progress["sourceId"] and models and
             all(m["edition"] == edition for m in models.values()), "판본 불일치")
+    return inspect_terms(data, units, facts)
+
+
+def inspect_terms(data, units, facts):
+    """Use either a verified translation dictionary or typed IR facts."""
     sources = unique(units, "unitId")
     dictionary = unique(facts, "factId")
     names = defaultdict(list)
@@ -117,7 +122,7 @@ def review(root, data):
         anchors[uid] = {k: sources[uid][k] for k in ("pages", "section", "location", "quote")}
     findings, pending = inspect_graph(terms, relations)
     homonyms = {k: v for k, v in names.items() if len(v) > 1}
-    return dict(sourceId=progress["sourceId"], edition=edition, mapSha256=digest, concepts=terms, relations=relations,
+    return dict(sourceId=data["sourceId"], edition=data["edition"], mapSha256=data["mapSha256"], concepts=terms, relations=relations,
                 anchors=anchors, homonyms=homonyms, pending=pending, findings=findings,
                 status="REVIEW" if findings or pending or homonyms else "CHECKED")
 

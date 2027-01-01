@@ -248,6 +248,10 @@ def typed_snapshot(root, bundle=False):
     names = {p.name for p in root.iterdir()}
     needed = TYPED_INPUTS | TYPED_OUTPUTS if bundle else TYPED_INPUTS
     optional = {"evidence.json"} if bundle else set()
+    if "context.json" in names:
+        needed = needed | {"context.json"}
+        if bundle:
+            needed = needed | {"context-review.json"}
     require(needed <= names <= needed | optional, "0.4 묶음 파일 목록 오류")
     data = {}
     for name in sorted(names):
@@ -265,7 +269,7 @@ def typed_inputs(data):
         from source_map import validate_schema
     meta = decode(data, "typed.json")
     schema_check(TYPED_SCHEMA, meta)
-    require(meta["inputs"] == hashes({k: data[k] for k in TYPED_INPUTS - {"typed.json"}}),
+    require(meta["inputs"] == hashes({k: v for k, v in data.items() if k != "typed.json"}),
             "0.4 입력 해시 불일치")
     units = decode(data, "source-map.jsonl")
     validate_schema(units, "unit")

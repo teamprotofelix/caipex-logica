@@ -49,7 +49,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P39 소규모 실측 | test/field-pilot | [PR #39](https://github.com/teamprotofelix/caipex-logica/pull/39) 병합 완료 | [개발 점검](../BENCHMARK.md) · 진단관 실측 NOT_RUN |
 | P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 병합 완료 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
 | P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 병합 완료 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
-| P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 검토 중 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
+| P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 병합 완료 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
+| P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 검토 중 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
 
 ## P01
 
@@ -437,3 +438,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 최초 종결 경로를 재생하고 처리한 사건과 거부된 전이 후보를 구별했다. 기존 단일 모델 형식은 유지한다. 참조 누락과 포인터 변경을 거부했다. 합성 사례에서 선행 누락·교착·정상 종결·깊이 한도, 조건 미상과 다른 출구가 있는 거부를 대조했다. 유한 순환은 무한 반복 증명이 아니다.
 - 비공개 KR7 801쪽(인쇄 8301) P39 A03의 재통지 재량을 고정하고 가상 절차를 모델링했다. 최초통지와 재통지 기록은 COMPLETED, 최초통지만 있으면 OPEN, 재통지만 있으면 REJECTED, 깊이 3 탐색 NORMAL, 깊이 1은 NOT_FOUND_WITHIN_LIMIT다. 재통지완료는 이 발췌 모델의 종료점이다. 실제 사건 이력이나 독립 법률 검토가 아니다. P43은 개념·근거·개정 영향 연결 단계다.
 - 전체 438개(신규 5개), 별도 Z3 확장 3개, 빌드·재빌드 및 소켓 차단 A10 통과. 추출 키트에서 비공개 5건을 --trusted 재생했다. complete 2건과 partial 3건이 재현됐다. 최종 CI는 PR 본문을 참조한다.
+- [PR #42 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53156759319) 및 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53157011363) 성공. 병합 c702738acd7880cceab8e79fa0806af0d736d0959b9633a295ba0da034b09cb7. 공개 5개 HTTP 200·재빌드 일치, 다운로드 키트 A10 통과. ZIP SHA-256 fceaa4e7efa138beab59b6cd9465a914dc0dbeacc2e05e10e376eaabded2264e.
+
+## P43
+
+- 공개 main c702738에서 분기했다. [묶음 0.4의 선택 입력](../REVIEW.md) context.json에 판본·해석·사건·모델·대응표를 연결했다. 세 보조 검사를 기존 엔진으로 재계산하고 context-review.json 및 보고서에 진단별 직접 인용과 참고 인용, 반례별 판본 선택 사유를 구분한다.
+- 자체 검토에서 양태의 방향·대상·시점이 등록 자료에 없을 때 CHECK_MODAL_CONTEXT를 남기고 보류하도록 수정했다. 미확정 판본, 동명 용어·미승인 동의어, 이동·삭제 조문, 시행 전후·경과규정, 출처 누락, 다른 모델과 저장 결과 혼입을 합성 자료로 시험했다.
+- 비공개 P42의 KR7 801쪽 재통지 모델 3건에 개념 2개와 지침 인용 2건을 연결했다. 정상 종결·순서 거부·깊이 한도 각각의 IR·실행·진단·반례 파일은 P42와 일치했다. 인용은 전문가 미확인이라 전부 partial이다. 구판 및 법령 효력 실측은 미실시다. 다음 P44는 대형 모델의 검증 범위 확대다.
+- 전체 448개(신규 10개), Z3 확장 3개, 빌드·재빌드 일치 및 소켓 차단 A10 통과. 추출 키트에서 KR7 3건과 합성 1건을 --trusted 재생했다. 최종 CI는 PR 본문 참조.

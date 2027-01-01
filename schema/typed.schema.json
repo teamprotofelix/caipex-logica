@@ -21,6 +21,7 @@
       "properties": {
         "source-map.jsonl": {"$ref": "#/$defs/hash"},
         "case.json": {"$ref": "#/$defs/hash"},
+        "context.json": {"$ref": "#/$defs/hash"},
         "model.egl": {"$ref": "#/$defs/hash"}
       }
     }

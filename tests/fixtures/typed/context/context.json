@@ -1,0 +1,132 @@
+{
+  "concepts": {
+    "concepts": [
+      {
+        "id": "C1",
+        "name": "흠결",
+        "scope": "신청",
+        "definition": "신청에 흠결이 있다",
+        "unitId": "S11",
+        "factId": "흠결"
+      },
+      {
+        "id": "C2",
+        "name": "흠결",
+        "scope": "긴급",
+        "definition": "긴급 사건의 흠결",
+        "unitId": "S12"
+      },
+      {
+        "id": "C3",
+        "name": "하자",
+        "scope": "신청",
+        "definition": "흠결과의 동일성 검토",
+        "unitId": "S11"
+      }
+    ],
+    "relations": [
+      {
+        "id": "E1",
+        "kind": "candidate",
+        "from": "C1",
+        "to": "C3",
+        "unitId": "S11"
+      }
+    ]
+  },
+  "revision": {
+    "beforeModel": "EGL 0.2 가상_구판\n# 구간 B001\n사실 접수일 : 날짜 신청 접수일\n사실 판단일 : 날짜 심사 기준일\n사실 흠결 신청에 흠결이 있다\n사실 긴급 긴급 처리가 필요하다\n규칙 R1 사건 담당자 | 흠결 | - | 의무 보완요청 | S01 구판 제1조\n규칙 R2 사건 담당자 | NOT(흠결) | - | 의무 등록 | S02 구판 제2조\n규칙 R3 사건 담당자 | 긴급 | - | 의무 별도기록 | S03 구판 제3조\n",
+    "policy": {
+      "before": {
+        "edition": "가상_구판",
+        "sha256": "e114cd5fa9ab711300056f945841173c7aec2e33507adac84ef7cf7f8ec8b2e9"
+      },
+      "after": {
+        "edition": "가상_신판",
+        "sha256": "1347f8d90231a8fffa42c2f7957f7bc8f0d291fa22ee49cb84a8bc96b9fdcfcb"
+      },
+      "amended": "2026-03-01",
+      "effective": "2026-04-01",
+      "dateFact": "판단일",
+      "source": "S20 가상 부칙 제1조",
+      "transition": {
+        "filedFact": "접수일",
+        "before": "2026-04-01",
+        "source": "S21 시행일 전 접수 사건은 종전 규정 적용"
+      }
+    }
+  },
+  "authorities": {
+    "authorities": [
+      {
+        "id": "L1",
+        "kind": "법령",
+        "edition": "가상2판",
+        "title": "가상 심사법",
+        "article": "제1조",
+        "status": "moved",
+        "scope": "사건",
+        "actor": "담당자",
+        "action": "대면심사",
+        "mode": "의무",
+        "facts": "흠결 또는 긴급",
+        "source": "가상 개정표",
+        "movedTo": "L3"
+      },
+      {
+        "id": "L2",
+        "kind": "법령",
+        "edition": "가상2판",
+        "title": "가상 심사법",
+        "article": "제2조",
+        "status": "deleted",
+        "scope": "사건",
+        "actor": "담당자",
+        "action": "대면심사",
+        "mode": "의무",
+        "facts": "흠결 또는 긴급",
+        "source": "가상 개정표"
+      },
+      {
+        "id": "L3",
+        "kind": "법령",
+        "edition": "가상2판",
+        "title": "가상 심사법",
+        "article": "제3조",
+        "status": "active",
+        "scope": "사건",
+        "actor": "담당자",
+        "action": "대면심사",
+        "mode": "의무",
+        "facts": "흠결 또는 긴급",
+        "source": "가상 개정표"
+      }
+    ],
+    "links": [
+      {
+        "ruleId": "R1",
+        "authorityId": "L1",
+        "article": "제1조",
+        "edition": "가상2판",
+        "expert": "pending"
+      },
+      {
+        "ruleId": "R2",
+        "authorityId": "L2",
+        "article": "제2조",
+        "edition": "가상2판",
+        "expert": "pending"
+      }
+    ]
+  },
+  "binding": {
+    "edition": "가상_신판",
+    "interpretationId": "A",
+    "caseId": "시행일",
+    "inputs": {
+      "case.json": "98ccf051afe5c9092b21d7b2dcf0bb3f2db0ac094cfcf4f609b1f743d84e996b",
+      "model.egl": "1347f8d90231a8fffa42c2f7957f7bc8f0d291fa22ee49cb84a8bc96b9fdcfcb",
+      "source-map.jsonl": "1351b9ab00d38ae410b858f41ac411734edc76f1eb716a80f4cf15ec0404ed4d"
+    }
+  }
+}

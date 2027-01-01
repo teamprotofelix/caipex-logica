@@ -99,7 +99,7 @@ python3 tools/logica.py replay --bundle private/result
 
 한 폴더는 한 판본, 한 해석, 한 지정 사건을 담는다. [청구항과 정수·열거형](../tests/fixtures/typed/claims/typed.json), [집합](../tests/fixtures/typed/sets/typed.json), [날짜·달력·기한](../tests/fixtures/typed/deadlines/typed.json)이 각각 IR 2.1, 2.2, 2.3 예제다. 동일 모델의 다른 사건은 별도 폴더로 보존한다. 실문서의 원본과 판독은 [원본 대장](SOURCE.md)과 [판독 작업표](../templates/translation.md)에서 먼저 확인한다.
 
-입력 폴더에는 다음 네 파일만 둔다.
+기본 입력은 다음 네 파일이다. P43 보조 검사를 실행할 때만 context.json을 추가한다.
 
 - model.egl은 출처에 원문 S번호를 붙인 확장 모델이다. 입력 IR은 받지 않는다.
 - case.json은 선언한 이름을 키로 쓰는 사건 입력이다. 전문가 판단에는 값과 근거가 필요하다.
@@ -146,3 +146,25 @@ python3 tools/logica.py replay --bundle private/search42 --trusted tests/fixture
 첫 두 명령의 정상 기록은 종료 0이다. 뒤 두 명령은 선행 누락과 교착을 발견하고도 순환 경로에서 깊이 한도에 이르므로 partial(종료 3)이다. 종료 2는 입력·검증 오류다.
 
 trace.json의 caseStatus는 규칙의 제약 적합성이다. procedure.status는 기록 또는 탐색 결과다. RECORD에는 입력한 사건의 경로, SEARCH에는 재생한 반례와 최초 종결 예시가 들어간다. paths의 pointers를 순서대로 declarations에서 조회하면 원문 S번호와 행·열을 확인할 수 있다. 거부된 전이 후보와 교착 상태의 출구도 근거에 포함되므로 실제 통과한 전이는 run.json의 steps 또는 witnesses.jsonl에서 확인한다. checksByUnit은 질문 ID를 연결한다. 미도달 질문과 탐색 한도는 unexercised, reasons로 보고한다.
+
+## P43 · 개념·인용·개정 검토
+
+[합성 입력](../tests/fixtures/typed/context/context.json)의 자료 구조를 참고한다. 기본 0.4 입력에 context.json을 추가하면 review·validate·replay·pack에서 보조 검사를 재계산한다. 예제는 동명 용어, 미승인 동의어, 삭제·이동 조문이 있어 종료 3이다.
+
+~~~sh
+python3 tools/logica.py review --input tests/fixtures/typed/context --out private/demo43 --evidence
+python3 tools/logica.py replay --bundle private/demo43 --trusted tests/fixtures/typed/context
+python3 tools/logica.py pack --bundle private/demo43 --trusted tests/fixtures/typed/context --out private/demo43.zip
+~~~
+
+1. binding은 typed.json의 edition, interpretationId, caseId와 inputs를 복사한다. 이때 inputs에는 model.egl, source-map.jsonl, case.json의 SHA-256만 넣는다. context.json을 저장한 뒤 그 해시를 typed.json의 inputs에 추가한다.
+2. 아래 세 항목 중 자료가 있는 것만 추가한다. 생략한 검사는 notRun에 남는다. 이전에 저장한 context-review.json 전체를 expected에 선택적으로 넣으면 재계산 결과와 다를 때 종료 2로 거부한다. 원자료는 항상 필요하다.
+3. 신뢰한 입력 폴더와 결과 묶음을 따로 보관한다. --trusted를 생략하면 원문과 모델을 통째로 교체해 다시 생성한 결과를 원본과 구분할 수 없다.
+
+| 항목 | 입력과 적용 범위 |
+|---|---|
+| concepts | [개념 사전](CONCEPTS.md)의 concepts와 relations를 넣는다. factId를 쓸 때는 EGL 사실명 또는 전체 필드 경로, 정의와 S번호가 일치해야 한다. 미승인 관계는 사실을 통합하지 않는다. |
+| authorities | [인용 대장](AUTHORITIES.md)의 authorities와 links를 넣는다. 삭제·이동과 전문가 상태는 등록값이다. 작위·부작위, 대상, 시점을 대조할 정보가 없으면 CHECK_MODAL_CONTEXT로 보류한다. |
+| revision | beforeModel에 구판 EGL 텍스트, policy에 [개정 계획](REVISION.md)에서 cases를 뺀 객체를 넣는다. 신판은 현재 model.egl이고 두 판의 해시와 판본을 확인한다. 지정 사건은 case.json에서 읽는다. 절차 모델의 전후 효과 비교는 지원하지 않는다. |
+
+context-review.json의 diagnostics는 diagnostics.json의 0부터 시작하는 index와 witnessId로 연결한다. citations는 규칙 ID로 연결한 인용이다. sharedUnitCitations는 원문 단위를 공유하는 참고 자료다. 각 반례의 판본은 그 반례의 날짜로 선택한다. 구판이 선택되거나 적용판이 미정이면 신판 결과의 적용을 보류한다. 보조 검토가 남으면 묶음은 partial이다. CHECKED는 입력된 자료의 점검 상태이며 법적 효력이나 공식 출처의 진위를 보증하지 않는다.
