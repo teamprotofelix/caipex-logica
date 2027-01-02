@@ -1,0 +1,37 @@
+{
+  "commit": "28c93b90e7e826f754a98333459b03c2810e0699fd779262b9f22ba0f29adbdd",
+  "channel": "candidate",
+  "stable": false,
+  "gates": {
+    "site": "MATCH",
+    "ci": "PASS",
+    "field": "PARTIAL",
+    "recovery": "LOCAL_PASS",
+    "criticalReview": "PENDING",
+    "expertApproval": "PENDING",
+    "releaseApproval": "PENDING",
+    "A10": "PASS",
+    "independentAcceptance": "NOT_RUN"
+  },
+  "independentTotals": {
+    "PASS": 0,
+    "FAIL": 0,
+    "PARTIAL": 0,
+    "NOT_RUN": 39
+  },
+  "evidence": {
+    "releaseSha256": "15c55516641f85f1252c03a09f64f8fe8e45b884661d008a0f81c15893268029",
+    "kitSha256": "e446016ead449309fba87fff96c10e0acb0fb7a0b06fe9dea5b8f8f83d99ee2a",
+    "actionsRun": 53289347696,
+    "A10Sha256": "6070f44ca3483f101cef7bb7e220a928672702224f8184d28e8ad90c98866a23",
+    "restoreLogSha256": "6070f44ca3483f101cef7bb7e220a928672702224f8184d28e8ad90c98866a23"
+  },
+  "blockers": [
+    "field",
+    "criticalReview",
+    "expertApproval",
+    "releaseApproval",
+    "independentAcceptance"
+  ],
+  "decision": "BLOCKED"
+}

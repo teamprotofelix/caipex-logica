@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED
 
@@ -199,10 +200,101 @@ def verify_site(folder, commit):
     return verify(folder)
 
 
+def readiness(root, commit, pin):
+    """Review a pinned candidate without rebuilding it from a later checkout or promoting it."""
+    if not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", commit):
+        raise ValueError("대상 커밋 오류")
+
+    def snapshot(folder):
+        if sha((folder / "release.json").read_bytes()) != pin:
+            raise ValueError("고정한 배포 명세와 불일치")
+        release = verify(folder)
+        if release["commit"] != commit or release["channel"] != "candidate" or release["gates"]["stable"] is not False:
+            raise ValueError("대상 후보판 불일치")
+        return release
+
+    site = root / "site"
+    release = snapshot(site)
+    kit = release["files"]["LOGICA-kit.zip"]
+    gates = dict(site="MATCH", ci="NOT_RUN", field="NOT_RUN", recovery="NOT_RUN",
+                 criticalReview="PENDING", expertApproval="PENDING", releaseApproval="PENDING")
+    evidence = dict(releaseSha256=pin, kitSha256=kit)
+    ci_path = root / "ci.json"
+    if ci_path.exists():
+        ci = json.loads(ci_path.read_bytes())
+        if (ci["headSha"] != commit or ci["headBranch"] != "main" or ci["event"] != "push"
+                or type(ci["databaseId"]) is not int or ci["databaseId"] <= 0):
+            raise ValueError("main 배포 실행 불일치")
+        jobs = ci["jobs"]
+        passed = (ci["conclusion"] == "success" and len(jobs) == 3
+                  and {j["name"] for j in jobs} == {"verify", "solver", "deploy"}
+                  and all(j["conclusion"] == "success" for j in jobs))
+        gates["ci"] = "PASS" if passed else "FAILED"
+        evidence["actionsRun"] = ci["databaseId"]
+
+    # Recompute P48 from original records. Never import or execute files in the evidence folder.
+    folder = root / "evidence"
+    totals = None
+    gates.update(A10="NOT_RUN", independentAcceptance="NOT_RUN")
+    if folder.exists():
+        audit = subprocess.run([sys.executable, str(ROOT / "tests/e2e/independent.py"), "audit", str(folder),
+                                "--site", str(site), "--revision", commit, "--release-sha256", pin],
+                               capture_output=True)
+        if audit.returncode not in (0, 3):
+            raise ValueError("독립 인수 원본 증거 대조 실패")
+        result = json.loads(audit.stdout)
+        totals = result["totals"]
+        gates["A10"] = result["A10"]
+        evidence["A10Sha256"] = result["A10Sha256"]
+        gates["independentAcceptance"] = ("PASS" if totals["PASS"] == 39 else
+                                          "NOT_RUN" if totals["NOT_RUN"] == 39 else "INCOMPLETE")
+
+    receipt = root / "field.json"
+    measurement = root / "field/measurement.json"
+    if receipt.exists() or measurement.exists():
+        raw = measurement.read_bytes()
+        if json.loads(receipt.read_bytes()) != dict(commit=commit, kitSha256=kit, measurementSha256=sha(raw)):
+            raise ValueError("실측 기록과 대상 키트 불일치")
+        summary = json.loads(raw)["summary"]
+        if summary["status"] != "PARTIAL":
+            raise ValueError("지원하지 않는 전권 판정")
+        gates["field"] = "FAILED" if summary["failed"] or summary["pilotFailed"] else "PARTIAL"
+        # Keep private sample counts, source data and reviewer identities outside the public report.
+
+    restored = root / "restored"
+    log = root / "restore.log"
+    if restored.exists() or log.exists():
+        snapshot(restored)
+        raw = log.read_bytes()
+        expected = ["A10 socket denied (EPERM)", f"LOGICA 0.2 {commit} offline OK"]
+        gates["recovery"] = "LOCAL_PASS" if raw.decode("utf8").splitlines() == expected else "FAILED"
+        evidence["restoreLogSha256"] = sha(raw)
+
+    # A local restore establishes recoverability of files only. No approval is inferred.
+    blockers = [k for k, state in gates.items() if state not in ("PASS", "MATCH", "LOCAL_PASS")]
+    return dict(commit=commit, channel="candidate", stable=False, gates=gates, independentTotals=totals,
+                evidence=evidence, blockers=blockers, decision="BLOCKED" if blockers else "REVIEW_REQUIRED")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify-site", type=Path, help="대조할 공개 파일 5개가 담긴 폴더")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify-site", type=Path, help="대조할 공개 파일 5개가 담긴 폴더")
+    modes.add_argument("--readiness", type=Path, help="고정한 후보판 증거 폴더")
+    parser.add_argument("--revision")
+    parser.add_argument("--release-sha256")
     args = parser.parse_args()
+    if args.readiness:
+        if not args.revision or not args.release_sha256:
+            parser.error("--revision 및 --release-sha256 필요")
+        try:
+            report = readiness(args.readiness, args.revision, args.release_sha256)
+        except (ValueError, OSError, KeyError, TypeError, BadZipFile) as error:
+            parser.error(str(error))
+        print(json.dumps(report, indent=2))
+        raise SystemExit(3 if report["blockers"] else 0)
+    if args.revision or args.release_sha256:
+        parser.error("고정 판본 인수는 --readiness 전용")
     if args.verify_site:
         try:
             result = verify_site(args.verify_site, revision())

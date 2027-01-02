@@ -44,24 +44,41 @@ python3 -S tools/logica.py replay --bundle private/demo34
 
 ## 공개 근거와 복구
 
-| 관문 | 확인할 증거 | 현재 판정 |
-|---|---|---|
-| 기술 검증 | [커밋별 CI](https://github.com/teamprotofelix/caipex-logica/actions), 호환 예제 컴파일, 저장 IR과 묶음 재생, A10 소켓 차단 | 해당 커밋에서 개별 확인 |
-| 공개 파일 | release.json의 파일 해시와 KIT.json의 내부 파일 해시, 각 commit | 배포 후 별도 대조 |
-| 독립 인수 | [실측 기록](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/BENCHMARK.md)과 [채점 기준](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/ACCEPTANCE.md) | URL·TXT·ZIP 각 13행 미실시 |
-| 실문서와 전문가 확인 | KR7 전권 실측, 독립 표본 100단위와 경로별 300사건, 제3자 재생 | 미확인, 합격률 산출 불가 |
-| 정식 공개 | 미설명 판단 차이·근거 없는 생성 규칙·재생 실패·비공개 자료 유출·필수 미실시 각각 0건 확인과 별도 승인 | 보류 |
+### P50 재판정 · 0.2 후보판 유지
 
-직전 배포 4988c59의 [main 검사와 Pages](https://github.com/teamprotofelix/caipex-logica/actions/runs/53120038318)에서 verify, solver, deploy가 통과했다. 공개 파일 다섯 개가 로컬 빌드와 일치했고 공개 ZIP의 A10을 확인했다. 이 기록은 해당 커밋에 한정한다. 후속 배포는 [개발 기록](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/plan/STATUS.md)과 PR의 최종 검사 링크를 확인한다.
+[PR #49 병합 커밋](https://github.com/teamprotofelix/caipex-logica/commit/28c93b90e7e826f754a98333459b03c2810e0699fd779262b9f22ba0f29adbdd)을 대상으로 판정했다. [기계 판정표](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/plan/P50/readiness.json)의 BLOCKED는 1.0 정식 공개에 적용된다. 이후 배포에는 새 증거가 필요하다.
+
+| 관문 | 확인 결과 | 다음 조치 |
+|---|---|---|
+| 기술 검증 | [main 검사와 Pages](https://github.com/teamprotofelix/caipex-logica/actions/runs/53289347696)의 verify·solver·deploy 통과. 공개 파일 5개 일치, ZIP의 A10 통과 | 배포 커밋이 바뀌면 재빌드와 A10을 반복한다. |
+| 복구 | 보관한 파일 5개를 새 경로로 복원해 재빌드와 대조하고 다시 추출한 키트의 A10 통과 | 실제 Pages 롤백은 미실시다. 장애 시 아래 절차를 따른다. |
+| KR7 | 공개 키트로 비공개 발췌 재실행. 전권 실측은 부분 처리다. | 독립 원문 목록을 확정하고 미실행 구간, 판독 보류와 한도에 걸린 검사를 처리한다. |
+| 독립 인수 | URL·TXT·ZIP 각 13행 미실시. A11 품질과 독립 재생률 미산출 | [평가 절차](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/ACCEPTANCE.md)에 따라 개발자가 보지 않은 100단위와 300사건을 봉인하고 세 경로를 분리 실행한다. |
+| 중대 결함과 전문가 검토 | 미설명 판단 차이, 근거 없는 규칙, 누락 은폐, 양태 역전, 재생 실패 및 자료 유출이 모두 0인지 미확인 | 전문가가 원문과 해석 차이, 반례, 공개 파일을 대조하고 결함 수정 후 새 표본으로 독립 재시험한다. |
+| 공개 승인 | 미승인 | 필수 증거가 모두 충족된 뒤 정식 공개 및 태그 발행 승인을 별도로 받는다. |
+
+#### 증거 재검사
+
+저장소에서 아래 명령을 실행한다. 평가 폴더는 같은 배포의 site, [P48 원본 평가 폴더](https://github.com/teamprotofelix/caipex-logica/blob/main/docs/ACCEPTANCE.md) evidence, main Actions 실행 정보 ci.json, 복원본 restored와 restore.log, 실측 기록 field/measurement.json 및 field.json을 사용한다. 보관본의 고정값은 다음과 같다.
+
+~~~sh
+python3 tools/build.py --readiness private/live49 --revision 28c93b90e7e826f754a98333459b03c2810e0699fd779262b9f22ba0f29adbdd --release-sha256 15c55516641f85f1252c03a09f64f8fe8e45b884661d008a0f81c15893268029
+~~~
+
+ci.json에는 headSha, headBranch, event, databaseId, conclusion과 각 작업의 name·conclusion을 담은 jobs가 필요하다. field.json은 작업자가 실행 시 고정한 commit, kitSha256, measurementSha256을 담는다. 배포 명세 해시는 신뢰한 체크아웃의 재빌드로 먼저 확인한다. 복원 시험은 새 폴더에 보관본을 복사하고 ZIP을 다시 추출해 A10을 실행한다. 로그 내용이 같을 수 있어 실행 경위도 별도로 보관한다.
+
+종료 2는 증거 오류, 3은 정식 공개 보류다. 도구는 기존 평가를 다시 계산하고 파일 일치 여부를 확인한다. 제출자의 신원과 기록의 진위는 담당자가 독립 보관한 원본과 대조한다. 현 실측기는 PARTIAL만 지원하고 전문가·중대 결함·공개 승인 관문은 수동 검토 대기로 고정한다. 임의의 완료 표시로 승격할 수 없다. 공개 판정표에는 개별 사건과 비공개 실측 수치를 싣지 않는다.
+
+#### 배포 대조와 장애 대응
 
 배포 담당자는 신뢰한 저장소에서 배포 커밋을 체크아웃하고 새 폴더에 공개 파일만 저장한다. 같은 빌드 환경에서 아래 명령으로 대조한다. ZIP 압축 환경이 다르면 바이트가 달라질 수 있으므로 불일치 시 환경과 내부 해시를 함께 확인한다.
 
 ~~~sh
-mkdir -p private/site34
+mkdir -p private/site-check
 for file in index.html CHATGPT.md LOGICA.txt LOGICA-kit.zip release.json; do
-  curl -fsSL "https://logica.moip.ai.kr/$file" -o "private/site34/$file" || exit 1
+  curl -fsSL "https://logica.moip.ai.kr/$file" -o "private/site-check/$file" || exit 1
 done
-python3 tools/build.py --verify-site private/site34
+python3 tools/build.py --verify-site private/site-check
 ~~~
 
 검증 실패 시 새 배포본 사용을 중단하고 이전에 검증한 커밋의 키트와 release.json을 함께 보존한다. 변경을 되돌리는 별도 PR에서 전체 시험과 A10을 다시 실행한다. 승인 후 병합해 Pages를 다시 배포하고 새 커밋으로 다섯 파일을 대조한다. 장애 원인과 복구 커밋, 확인한 해시를 개발 기록에 남긴다. 빌드 성공만으로 정식판으로 전환하지 않는다.
