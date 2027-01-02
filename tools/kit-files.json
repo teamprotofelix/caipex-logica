@@ -224,6 +224,7 @@
   "tools/egl_parser.py": null,
   "tools/evidence.py": null,
   "tools/field_pilot.py": null,
+  "tools/kr7_measure.py": null,
   "tools/impact.py": null,
   "tools/intake.py": null,
   "tools/logica.py": null,

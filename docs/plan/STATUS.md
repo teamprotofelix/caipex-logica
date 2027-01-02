@@ -53,7 +53,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 병합 완료 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
 | P44 질문별 검증 범위 | feat/verification-scope | [PR #44](https://github.com/teamprotofelix/caipex-logica/pull/44) 병합 완료 | [동시 발동 검사](../SOLVER.md) · 논리·유한 정수 |
 | P45 확장 구간 처리 | feat/typed-corpus | [PR #45](https://github.com/teamprotofelix/caipex-logica/pull/45) 병합 완료 | [구간별 중단·재개](../BATCHING.md) · 묶음 0.4 |
-| P46 통합 진단보고서 | feat/diagnostic-delivery | [PR #46](https://github.com/teamprotofelix/caipex-logica/pull/46) 검토 중 | [진단별 검토와 재검사](../OUTPUT_CONTRACT.md) |
+| P46 통합 진단보고서 | feat/diagnostic-delivery | [PR #46](https://github.com/teamprotofelix/caipex-logica/pull/46) 병합 완료 | [진단별 검토와 재검사](../OUTPUT_CONTRACT.md) |
+| P47 KR7 비공개 실측 | test/kr7-corpus | [PR #47](https://github.com/teamprotofelix/caipex-logica/pull/47) 검토 중 | [구간별 부분 실측](../BENCHMARK.md) |
 
 ## P01
 
@@ -473,3 +474,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토 중 중복 제목과 시험의 절대 경로 사용을 수정했다. 가상 context에서 예외 추가 시 진단 1→0, 보류 유지. 후보를 법적 결론으로 채택하지 않았다. 보고서·JSON·반례·수정안 변조, 빈 인용과 판본 변경을 검사했다.
 - KR7 원본 해시 일치 확인 후 기존 801쪽 비공개 발췌에서 재통지만 기록한 가상 사건 1건(REJECTED), 순서대로 기록한 사건 0건. 양쪽 모두 인용 검토 대기로 partial. review·신뢰 입력 replay·pack의 실행 ID가 사건별로 일치했다. PDF 재판독과 전권 검증은 미실시다. 승인 병합과 공개본 확인 후 P47에서 발췌 및 인접 구간부터 측정한다.
 - 전체 464개(신규 6개), Z3 확장 4개, 빌드·재빌드 대조, 추출 키트 소켓 차단 A10과 가상 수정안 ZIP 재생 통과. 최종 CI는 PR 본문 참조.
+- [PR #46 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53247622442)와 승인 병합 후 main f888250cbac0adf325e0d9fe3a8ef3d199460598bb9edd8475955c9b62cf6a33 [검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53248517206) 성공. 공개 5개 파일 HTTP 200, 바이트 일치, 재빌드 MATCH, 공개 키트 SHA-256 dc0f5c98b643c028650606eba80d7e23550f89a2496d82c413a7fab92c13018d, 추출 A10 통과.
+
+## P47
+
+- main f888250에서 분기했다. P36 원본 및 발췌 대장을 재확인하고 P39 네 범위와 인접 발췌를 실행했다. 기존 구간 처리와 실행 대상 대조, 854쪽·112구간 배정 확인. 부분 실측이며 실측 수치·인용·사건은 비공개로 보관했다.
+- 자체 검토에서 S번호와 위치가 같은 인용 변경 및 보류 단위 재연결을 거부하도록 보강했다. 탐색 한도에 걸린 질문은 별도 깊이 대조로 재실행했다. 보조 검토와 독립 판단은 남아 있다.
+- 이어서 같은 작업공간의 private/p47 계획과 입력, private/p47kit/measurement.json을 확인한다. 첫 미실행 구간부터 독립 원문 목록과 예상 사건을 확보해 새 경로에서 재측정한다. 비공개 자료가 없으면 재실행 미확인으로 둔다. 승인 병합과 공개 배포 확인 후 P48에서 독립 평가 증거를 점검한다.
+- 전체 472개(신규 8개), Z3 확장 4개, 빌드·재빌드 MATCH, 추출 키트 소켓 차단 A10 통과. 추출 키트에서 비공개 PDF를 사용한 부분 실측과 모델 재생 확인. CI 링크는 PR 본문 참조.
