@@ -313,6 +313,10 @@ def main(argv=None):
     parser.add_argument("--inventory", help="independent source unit list for per-batch coverage")
     parser.add_argument("--audit", action="store_true", help="print recovery and impact evidence")
     parser.add_argument("--resume")
+    parser.add_argument("--typed", help="0.4 input directories named by batch ID")
+    parser.add_argument("--links", help="external S numbers by typed batch")
+    parser.add_argument("--limit", type=int, help="maximum new typed batches")
+    parser.add_argument("--trusted-integrity", help="separately retained typed checkpoint digest")
     parser.add_argument("--batch", action="append", default=[])
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
@@ -328,31 +332,48 @@ def main(argv=None):
         require(args.resume is None or previous is not None, "빈 진행표")
         inventory = read(args.inventory) if args.inventory else None
         require(args.inventory is None or isinstance(inventory, dict), "원문 목록 객체 필요")
-        state, rows = _advance(plan, digest, [read(file) for file in args.batch], previous, inventory)
-        report = audit(previous, state) if args.audit else None
-        if inventory is not None:
-            summary = coverage(state, inventory, rows, dataset(digest), LIMIT)
-            if args.audit:
-                report["coverage"] = summary
+        if args.typed is not None:
+            require(not args.batch, "0.1과 0.4 구간 혼합 불가")
+            if __package__:
+                from .typed_corpus import advance_typed
             else:
-                report = summary
+                from typed_corpus import advance_typed
+            spans = check_plan(plan, digest)
+            root = checked_path(args.typed)
+            require(not checked_path(args.out).is_relative_to(root), "입력 폴더 밖에 진행표 저장 필요")
+            state, report = advance_typed(plan, spans, root, read(args.links) if args.links else {},
+                                          inventory, previous, args.limit, args.trusted_integrity)
+        else:
+            require(args.links is None and args.limit is None and args.trusted_integrity is None,
+                    "확장 구간 옵션은 --typed 필요")
+            state, rows = _advance(plan, digest, [read(file) for file in args.batch], previous, inventory)
+            report = audit(previous, state) if args.audit else None
+            if inventory is not None:
+                summary = coverage(state, inventory, rows, dataset(digest), LIMIT)
+                if args.audit:
+                    report["coverage"] = summary
+                else:
+                    report = summary
         dest = checked_path(args.out)
         require(not dest.exists(), "새 진행표 경로 필요")
         dest.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as temp:
-            temp.write((json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode())
+            temp.write((json.dumps(state, ensure_ascii=False, indent=2, sort_keys=args.typed is not None) + "\n").encode())
         staging = Path(temp.name)
         try:
             dest.hardlink_to(staging)
         finally:
             staging.unlink()
+        if args.typed is not None:
+            print(json.dumps(report if args.audit else report["summary"], ensure_ascii=False))
+            return 0 if state["summary"]["status"] == "complete" else 3
         info = state["integration"]
         print(json.dumps(report or dict(next=state["next"], reopened=state["reopened"],
                               scope=info["scope"], status=info["status"], wholeDocument=info["wholeDocument"],
                               pendingBatches=info.get("pendingBatches", []), problems=info["problems"]),
                          ensure_ascii=False))
         return 0 if info["scope"] == "all" and info["status"] == "ENUMERATED" else 3
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RecursionError) as error:
         print(str(error), file=sys.stderr)
         return 2
 
