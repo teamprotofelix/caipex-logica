@@ -32,12 +32,14 @@ class Independent(unittest.TestCase):
     def save(self, name, data):
         (self.root / name).write_text(json.dumps(data), encoding="utf8")
 
-    def prepare(self):
+    def prepare(self, second_tester=False):
         (self.root / "source.bin").write_bytes(b"synthetic")
         self.save("answers.json", dict(examiner="examiner", edition="demo", units=self.units))
         gate.seal(self.root)
         captures = {k: dict(session=k, operator="tester", environment="env1", response="연습")
                     for k in gate.KEYS}
+        if second_tester:
+            captures["URL-A01"]["operator"] = "tester2"
         self.save("first.json", dict(revision=REV, rows=captures))
         gate.freeze(self.root)
         self.review = dict(revision=REV, frozen=gate.fingerprint(self.root / "frozen.json"), rows={})
@@ -169,3 +171,75 @@ class Independent(unittest.TestCase):
         self.save("first.json", dict(revision=REV, rows={"TXT-A01": row, "ZIP-A01": row}))
         with self.assertRaises(ValueError):
             gate.captures(self.root)
+
+    def deployment(self):
+        self.site = self.root / "site"
+        self.site.mkdir()
+        for name in gate.SITE_FILES:
+            (self.site / name).write_text(name)
+        self.manifest = self.site / "release.json"
+        files = {name: gate.fingerprint(self.site / name) for name in gate.SITE_FILES}
+        self.manifest.write_text(json.dumps(dict(commit=REV, files=files)))
+        self.pin = gate.fingerprint(self.manifest)
+
+    def audit(self):
+        return gate.audit(self.root, REV, self.site, self.pin)
+
+    def test_deployment_only(self):
+        self.deployment()
+        self.machine()
+        result = self.audit()
+        self.assertEqual(result["totals"], dict(PASS=0, FAIL=0, PARTIAL=0, NOT_RUN=39))
+        self.assertEqual(result["A11"], dict.fromkeys(gate.ROUTES, "NOT_RUN"))
+        self.assertEqual(result["releaseGate"], "BLOCKED")
+        self.assertEqual(result["A10"], "PASS")
+        self.assertEqual(len(result["pending"]), 39)
+
+    def test_wrong_download_or_pin(self):
+        self.deployment()
+        with self.assertRaisesRegex(ValueError, "커밋"):
+            gate.audit(self.root, "c"*64, self.site, self.pin)
+        (self.site / "LOGICA.txt").write_text("stale")
+        with self.assertRaisesRegex(ValueError, "배포 파일"):
+            self.audit()
+        self.manifest.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "명세 해시"):
+            self.audit()
+
+    def test_audit_privacy_and_incomplete(self):
+        self.deployment()
+        self.machine()
+        self.prepare()
+        result = self.audit()
+        self.assertTrue(result["complete"])
+        self.assertEqual(result["releaseGate"], "REVIEW_REQUIRED")
+        self.assertNotIn("examiner", json.dumps(result))
+        self.assertNotIn("연습", json.dumps(result, ensure_ascii=False))
+        (self.root / "URL-A11.log").unlink()
+        del self.review["rows"]["TXT-A05"]
+        self.review["rows"]["ZIP-A02"]["result"] = "PARTIAL"
+        self.review["rows"]["ZIP-A03"]["result"] = "FAIL"
+        self.save("review.json", self.review)
+        result = self.audit()
+        self.assertEqual(result["pending"], {"URL-A11": "NO_LOG", "TXT-A05": "NO_REVIEW"})
+        self.assertEqual(result["totals"], dict(PASS=35, PARTIAL=1, FAIL=1, NOT_RUN=2))
+
+    def test_role_switch_between_rows(self):
+        self.deployment()
+        self.prepare(second_tester=True)
+        (self.root / "URL-A01.log").unlink()
+        path = self.root / "TXT-A05.log"
+        self.save(path.name, dict(gate.read(path), operator="tester2"))
+        self.review["rows"]["TXT-A05"]["replay"].update(operator="tester2", logSha256=gate.fingerprint(path))
+        self.save("review.json", self.review)
+        # A separate capture without a replay must still reserve its tester role.
+        with self.assertRaisesRegex(ValueError, "역할 중복"):
+            self.audit()
+
+    def test_joined_logs(self):
+        self.deployment()
+        self.machine()
+        path = self.root / "A10.log"
+        path.write_bytes(path.read_bytes()*2)
+        with self.assertRaisesRegex(ValueError, "단일 A10"):
+            self.audit()
