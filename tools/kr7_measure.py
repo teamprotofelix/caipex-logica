@@ -56,13 +56,15 @@ def measure(row, stage, function, *args):
 
 
 def sample(folder, out, spec, row, pages, held, locked):
+    planned = spec["units"]
+    row["unverified"] = sorted(planned)
     stage = "preparation"
     try:
         inputs = typed_snapshot(folder)
         meta, units, case = typed_inputs(inputs)
         require(meta["edition"] == "KR7_20260312", "판본 불일치")
-        planned = spec["units"]
         row["missing"] = sorted(planned.keys()-units.keys())
+        row["unverified"] = sorted(planned.keys() & units.keys())
         require(units.keys() <= planned.keys(), "계획 밖 원문")
         for uid, u in units.items():
             n = planned[uid]
@@ -70,15 +72,18 @@ def sample(folder, out, spec, row, pages, held, locked):
                     "표본 위치 불일치")
             if uid in locked:
                 require(all(u[k] == locked[uid][k] for k in ("quote", "item")), "기존 인용 변경")
+                require("exclude" not in locked[uid] or u["excludedReason"], "제외 원문 모델 연결")
             require(uid not in held or u["excludedReason"], "보류 원문 모델 연결")
         if "expected" in spec:
-            require(len(units) == 1 and json.dumps(spec["facts"], sort_keys=True) == json.dumps(case, sort_keys=True)
+            require(len(planned) == len(units) == 1, "새 사건은 계획한 원문 한 단위 필요")
+            require(json.dumps(spec["facts"], sort_keys=True) == json.dumps(case, sort_keys=True)
                     and isinstance(spec["expected"], list) and all(isinstance(x, str) for x in spec["expected"]), "가상 사건 변경")
             unit = next(iter(units.values()))
             require(all(unit[k] == spec[k] for k in ("quote", "printed", "item")), "인용 변경")
-        row.update(held=sorted(held.intersection(units)),
-                   excluded=sorted(k for k, v in units.items() if v["excludedReason"] and k not in held),
-                   linked=sorted(k for k, v in units.items() if not v["excludedReason"]))
+        # Publish coverage and comparison together only after the stored bundle replays.
+        verified = dict(held=sorted(held.intersection(units)),
+                        excluded=sorted(k for k, v in units.items() if v["excludedReason"] and k not in held),
+                        linked=sorted(k for k, v in units.items() if not v["excludedReason"]))
         stage = "execution"
         manifest, data = measure(row, stage, typed_bundle.generate, inputs, False, True)
         run = decode(data, "run.json")
@@ -92,14 +97,14 @@ def sample(folder, out, spec, row, pages, held, locked):
             result = run["caseResult"]
             actual = sorted(result["outputs"])
             row["actual"] = actual
-            row["comparison"] = ("UNKNOWN" if result["status"] != "COMPATIBLE" or
-                                 None in result["activation"].values() else
-                                 "MATCH" if actual == sorted(spec["expected"]) else "MISMATCH")
+            unknown = result["status"] != "COMPATIBLE" or None in result["activation"].values()
+            verified["comparison"] = ("UNKNOWN" if unknown else
+                                      "MATCH" if actual == sorted(spec["expected"]) else "MISMATCH")
         write_tree(out, data)
         stage = "replay"
         _, regenerated = measure(row, stage, typed_bundle.verify, out, folder)
         require(regenerated == data, "재생 시 입력 또는 결과 변경")
-        row.update(replay="MATCH", replayed=row["witnesses"])
+        row.update(replay="MATCH", replayed=row["witnesses"], unverified=[], **verified)
     except field_pilot.ERRORS as error:
         row.update(failedStage=stage, error=str(error))
         row[stage] = "FAILED"
@@ -123,7 +128,11 @@ def run(pdf, excerpt, pilot, root, digest, out):
         lock = field_pilot.read(pilot / code / "lock.json", scope["lockSha256"])
         for unit in lock["units"]:
             require(unit["unitId"] not in locked, "범위 간 S번호 중복")
-            locked[unit["unitId"]] = unit
+            uid = unit["unitId"]
+            locked[uid] = {k: unit[k] for k in ("quote", "item")}
+            entry = scope["inventory"].get(uid, {})
+            if "exclude" in entry:
+                locked[uid]["exclude"] = entry["exclude"]
     held = {uid for scope in old["ranges"].values() for uid, u in scope["inventory"].items() if "hold" in u}
     ledger = measure(stats, "intake", intake.inspect, source, layout)
     require(ledger["scope"] == "MATCH", "전체 원본 판독 실패")
@@ -143,12 +152,13 @@ def run(pdf, excerpt, pilot, root, digest, out):
                  imageChecks=sum(len(r["checkImage"]) for r in rows.values()),
                  planned=sum(r["planned"] for r in rows.values()),
                  sampleCounts={key: sum(len(r[key]) for r in rows.values() if r.get(key) is not None)
-                               for key in ("linked", "excluded", "held", "missing")},
+                               for key in ("linked", "excluded", "held", "missing", "unverified")},
                  comparisons=dict(Counter(r["comparison"] for r in rows.values() if "comparison" in r)),
                  witnesses=sum(r.get("witnesses", 0) for r in rows.values()),
                  replayed=sum(r.get("replayed", 0) for r in rows.values()),
                  failed=[b for b, r in rows.items() if "failedStage" in r],
                  pilotFailed=[k for k, r in baseline["ranges"].items() if r["replay"] != "MATCH"])
+    require(sum(stats["sampleCounts"].values()) == stats["planned"], "표본 집계 불일치")
     with (out / "measurement.json").open("xb") as stream:
         stream.write(encode(dict(summary=stats, batches=rows)))
     return stats
