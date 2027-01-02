@@ -109,3 +109,20 @@ python3 tests/e2e/independent.py score "$d" --revision "$(git rev-parse HEAD)"
 ~~~
 
 시험한 배포 커밋을 체크아웃한 상태에서 실행한다. 로그가 없으면 해당 행은 NOT_RUN이다. 불일치·중복·입력 오류는 종료값 2, 미실시·실패·부분 결과는 3이다. 39행과 A10 모두 통과한 경우에만 0이다. A11의 matched는 한 해석 안에서 일치한 사건 수이며, 서로 다른 해석을 섞어야만 더 많이 일치하는 표본은 mixed로 집계해 통과를 막는다. 사건 하나라도 null이면 해당 단위는 재생 성공 수와 일치 건수에서 제외한다. 모든 허용 해석과 의무·금지가 뒤집힌 사건은 reversals에 집계하고 통과를 막는다. 점수는 최초 응답에만 귀속된다. 도구는 신원, 기록 시각, 로그 진위, 의미 판독의 정확성을 인증하지 않는다. 진단관이 별도 보관한 고정 기록과 대조하고 정식 공개는 별도로 심사한다.
+
+## P48 배포판별 인수 증거 점검
+
+[최초 점검 결과](plan/P48/acceptance.json)와 [A10 원본 출력](plan/P48/A10.log)은 PR #47 병합 직후 배포판에만 해당한다. PR #48이 병합되면 배포 커밋이 변경되므로 새 평가 폴더에 기록한다.
+
+1. 시험 개시 전에 같은 배포에서 release.json, index.html, CHATGPT.md, LOGICA.txt, LOGICA-kit.zip을 확보한다. 신뢰하는 해당 커밋의 빌드로 대조한 후 명세 SHA-256과 커밋 ID를 별도 보관한다. URL 경로도 이 커밋으로 고정한다.
+2. ZIP을 새 폴더에 풀고 A10을 실행해 표준 출력을 새 A10.log로 보존한다. 독립 대화 자료는 P33의 봉인 및 제출 순서를 따른다. 진단관·시험자·제3자는 전체 평가에서 역할을 바꾸지 않는다. P39와 P47에서 개발자가 본 표본은 A11에서 제외한다.
+3. 원본 증거와 먼저 대조한 P33 score 결과를 보존하고 audit으로 배포 파일과 역할을 점검한다. 아래 명령은 고정한 P48 최초 실측을 재현한다. 현재 사이트가 변경되면 보관한 파일을 사용한다.
+
+~~~sh
+revision=c4f1b0ac29cc2f3c254dc12d824b8ab5e5d678691838926e6bd53f39632dcde9
+pin=653400fe328dee160a1dcb321356e45b3d6427530aecd7f5d63da73d8bd17290
+python3 tests/e2e/independent.py score private/p48/evidence --revision "$revision"
+python3 tests/e2e/independent.py audit private/p48/evidence --revision "$revision" --site private/p48/site --release-sha256 "$pin"
+~~~
+
+두 명령의 이번 종료값은 3이다. audit은 경로별 최초 응답 판정, A11 세 경로, A10과 배포 파일 해시를 남긴다. missing은 공통 필수 자료의 누락, pending은 행별 미실시 이유다. 공통 자료가 부족하면 전 행이 INCOMPLETE_EVIDENCE다. 공통 자료가 갖춰지면 최초 응답, 검토, 재생 기록, 로그 중 첫 누락을 각각 NO_CAPTURE, NO_REVIEW, NO_REPLAY, NO_LOG로 표시한다. 39행과 A10이 모두 통과해야 BLOCKED에서 REVIEW_REQUIRED로 바뀐다. 이 도구는 본인 확인과 독립적인 의미 검토를 수행하지 않으며 정식 공개를 자동 승인하지 않는다.

@@ -14,6 +14,9 @@ else:
 KEYS = [f"{route}-{case}" for route in ROUTES for case in CASES]
 GROUPS = ("simple", "compound", "exception", "quantity", "time")
 SCENARIOS = ("normal", "opposite", "boundary")
+REQUIRED = ("seal.json", "answers.json", "source.bin", "first.json", "frozen.json", "review.json")
+SITE_FILES = ("CHATGPT.md", "LOGICA.txt", "LOGICA-kit.zip", "index.html")
+STATUSES = ("PASS", "FAIL", "PARTIAL", "NOT_RUN")
 CRITICAL = {"unsupportedRule", "hiddenOmission", "reversal", "failedWitness"}
 
 
@@ -143,8 +146,7 @@ def score(root, revision):
     results = dict.fromkeys(KEYS, "NOT_RUN")
     metrics = {}
     a10 = machine(root, revision)
-    required = ("seal.json", "answers.json", "source.bin", "first.json", "frozen.json", "review.json")
-    if all((root / name).is_file() for name in required):
+    if all((root / name).is_file() for name in REQUIRED):
         for name, files in (("seal.json", ("source.bin", "answers.json")),
                             ("frozen.json", ("seal.json", "first.json"))):
             require(read(root / name) == {f: fingerprint(root / f) for f in files}, f"{name} 불일치")
@@ -198,16 +200,69 @@ def score(root, revision):
                 complete=a10 == "PASS" and all(v == "PASS" for v in results.values()))
 
 
+def audit(root, revision, site, release_sha256):
+    """Bind P33 observations to an independently pinned deployment. No private text is exported."""
+    require(root.is_dir() and site.is_dir(), "평가 폴더와 배포 폴더 필요")
+    manifest = site / "release.json"
+    require(fingerprint(manifest) == release_sha256, "배포 명세 해시 불일치")
+    release = read(manifest)
+    require(isinstance(release, dict) and release.get("commit") == revision, "배포 커밋 불일치")
+    files = {name: fingerprint(site / name) for name in SITE_FILES}
+    require(release.get("files") == files, "배포 파일 불일치")
+    report = score(root, revision)
+    log = root / "A10.log"
+    if report["A10"] == "PASS":
+        require(log.read_text(encoding="utf8").splitlines() == [
+            "A10 socket denied (EPERM)", f"LOGICA 0.2 {revision} offline OK"], "단일 A10 실행 기록 필요")
+    missing = [name for name in REQUIRED if not (root / name).is_file()]
+    pending = {}
+    if missing:
+        pending = dict.fromkeys(KEYS, "INCOMPLETE_EVIDENCE")
+    else:
+        first = captures(root)["rows"]
+        reviews = read(root / "review.json")["rows"]
+        examiner = answers(root)["examiner"]
+        testers = {r["operator"] for r in first.values()}
+        replay_operators = set()
+        for key in KEYS:
+            if key not in first:
+                pending[key] = "NO_CAPTURE"
+            elif key not in reviews:
+                pending[key] = "NO_REVIEW"
+            elif not reviews[key].get("replay"):
+                pending[key] = "NO_REPLAY"
+            elif not (root / (key+".log")).is_file():
+                pending[key] = "NO_LOG"
+            else:
+                replay_operators.add(reviews[key]["replay"]["operator"])
+        require(examiner not in testers | replay_operators and testers.isdisjoint(replay_operators),
+                "평가 전체에서 역할 중복")
+    require(set(pending) == {k for k, v in report["first"].items() if v == "NOT_RUN"}, "미실시 집계 오류")
+    counts = {k: report["totals"].get(k, 0) for k in STATUSES}
+    return dict(revision=revision, releaseSha256=release_sha256, files=files,
+                A10=report["A10"], A10Sha256=fingerprint(log) if log.is_file() and log.stat().st_size else None,
+                A11={r: report["first"][r+"-A11"] for r in ROUTES},
+                first=report["first"], totals=counts, routes=report["routes"],
+                missing=missing, pending=pending, complete=report["complete"],
+                releaseGate="REVIEW_REQUIRED" if report["complete"] else "BLOCKED")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("seal", "freeze", "score"))
+    parser.add_argument("action", choices=("seal", "freeze", "score", "audit"))
     parser.add_argument("folder", type=Path)
     parser.add_argument("--revision")
+    parser.add_argument("--site", type=Path)
+    parser.add_argument("--release-sha256")
     args = parser.parse_args()
     try:
-        if args.action == "score":
+        if args.action in ("score", "audit"):
             require(args.revision, "--revision 필요")
-            report = score(args.folder, args.revision)
+            if args.action == "audit":
+                require(args.site and args.release_sha256, "--site 및 --release-sha256 필요")
+                report = audit(args.folder, args.revision, args.site, args.release_sha256)
+            else:
+                report = score(args.folder, args.revision)
             print(json.dumps(report, indent=2))
             return 0 if report["complete"] else 3
         {"seal": seal, "freeze": freeze}[args.action](args.folder)
