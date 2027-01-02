@@ -256,5 +256,9 @@
   "tools/typed_bundle.py": null,
   "tools/typed_corpus.py": null,
   "tools/validate_bundle.py": null,
-  "tools/witness.py": null
+  "tools/witness.py": null,
+  "examples/layout/layout.json": "b210db61c8b324c26cc5d9597fc2314839bc28c8dafcb3d73db6b2b55987a1ce",
+  "examples/layout/ledger.json": "ff68ae6f79aa6e411a636ccb11dbb83eb0dba7a8562f47f591f1f21ae14a3f78",
+  "examples/layout/progress.json": "b210db61c8b324c26cc5d9597fc2314839bc28c8dafcb3d73db6b2b55987a1ce",
+  "examples/layout/source-map.jsonl": "b41ad308e82f9b38426e66fa40b7d4f38a63ad2e3892403f8a6eddad6d87a070"
 }

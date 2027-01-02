@@ -1,0 +1,295 @@
+{
+  "sourceId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "done": [
+    {
+      "start": 1,
+      "end": 2
+    }
+  ],
+  "pending": [],
+  "blocked": [],
+  "partial": [],
+  "previous": null,
+  "following": null,
+  "unresolved": [],
+  "next": null,
+  "dictionaryVersion": "1",
+  "units": {
+    "S01": "done",
+    "S02": "done",
+    "S03": "done",
+    "S04": "done",
+    "S05": "done",
+    "S06": "done",
+    "S07": "done",
+    "S08": "done",
+    "S09": "done",
+    "S10": "done",
+    "S11": "done"
+  },
+  "inventory": [
+    {
+      "unitId": "S01",
+      "kind": "header",
+      "layout": {
+        "type": "header",
+        "method": "합성",
+        "quote": "구분",
+        "reviewer": "가상 검토자",
+        "refs": [],
+        "cell": {
+          "table": "T",
+          "row": 1,
+          "column": 1,
+          "rowSpan": 1,
+          "colSpan": 1
+        }
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S01 위치",
+      "cell": {
+        "table": "T",
+        "row": 1,
+        "column": 1
+      }
+    },
+    {
+      "unitId": "S02",
+      "kind": "header",
+      "layout": {
+        "type": "header",
+        "method": "합성",
+        "quote": "처리",
+        "reviewer": "가상 검토자",
+        "refs": [],
+        "cell": {
+          "table": "T",
+          "row": 1,
+          "column": 2,
+          "rowSpan": 1,
+          "colSpan": 2
+        }
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S02 위치",
+      "cell": {
+        "table": "T",
+        "row": 1,
+        "column": 2
+      }
+    },
+    {
+      "unitId": "S03",
+      "kind": "rowHeader",
+      "layout": {
+        "type": "rowHeader",
+        "method": "합성",
+        "quote": "접수",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S01"
+        ],
+        "cell": {
+          "table": "T",
+          "row": 2,
+          "column": 1,
+          "rowSpan": 2,
+          "colSpan": 1
+        }
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S03 위치",
+      "cell": {
+        "table": "T",
+        "row": 2,
+        "column": 1
+      }
+    },
+    {
+      "unitId": "S04",
+      "kind": "cell",
+      "layout": {
+        "type": "cell",
+        "method": "합성",
+        "quote": "기록",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S02",
+          "S03"
+        ],
+        "cell": {
+          "table": "T",
+          "row": 2,
+          "column": 2,
+          "rowSpan": 1,
+          "colSpan": 2
+        }
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S04 위치",
+      "cell": {
+        "table": "T",
+        "row": 2,
+        "column": 2
+      }
+    },
+    {
+      "unitId": "S05",
+      "kind": "cell",
+      "layout": {
+        "type": "cell",
+        "method": "합성",
+        "quote": "확인",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S02",
+          "S03"
+        ],
+        "cell": {
+          "table": "T",
+          "row": 3,
+          "column": 2,
+          "rowSpan": 1,
+          "colSpan": 2
+        }
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S05 위치",
+      "cell": {
+        "table": "T",
+        "row": 3,
+        "column": 2
+      }
+    },
+    {
+      "unitId": "S06",
+      "kind": "note",
+      "layout": {
+        "type": "note",
+        "method": "합성",
+        "quote": "단 철회 시 제외",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S04"
+        ]
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S06 위치",
+      "parentId": "S04"
+    },
+    {
+      "unitId": "S07",
+      "kind": "node",
+      "layout": {
+        "type": "node",
+        "method": "합성",
+        "quote": "시작",
+        "reviewer": "가상 검토자",
+        "refs": []
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S07 위치"
+    },
+    {
+      "unitId": "S08",
+      "kind": "node",
+      "layout": {
+        "type": "node",
+        "method": "합성",
+        "quote": "완료",
+        "reviewer": "가상 검토자",
+        "refs": []
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S08 위치"
+    },
+    {
+      "unitId": "S09",
+      "kind": "arrow",
+      "layout": {
+        "type": "arrow",
+        "method": "합성",
+        "quote": "확인 시",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S07",
+          "S08"
+        ]
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S09 위치"
+    },
+    {
+      "unitId": "S10",
+      "kind": "body",
+      "layout": {
+        "type": "body",
+        "method": "합성",
+        "quote": "단, 보완을",
+        "reviewer": "가상 검토자",
+        "refs": []
+      },
+      "pages": {
+        "start": 1,
+        "end": 1
+      },
+      "printed": "1",
+      "location": "S10 위치"
+    },
+    {
+      "unitId": "S11",
+      "kind": "continuation",
+      "layout": {
+        "type": "continuation",
+        "method": "합성",
+        "quote": "요구한 경우 제외한다.",
+        "reviewer": "가상 검토자",
+        "refs": [
+          "S10"
+        ]
+      },
+      "pages": {
+        "start": 2,
+        "end": 2
+      },
+      "printed": "2",
+      "location": "S11 위치"
+    }
+  ]
+}

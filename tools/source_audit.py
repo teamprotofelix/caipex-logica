@@ -29,6 +29,36 @@ def uncovered_pages(progress, rows):
     return gaps
 
 
+def blocked_layout_units(progress):
+    """Propagate holds to dependents, including a parent qualified by a later note."""
+    dependents = defaultdict(set)
+    blocked = set()
+    for row in progress.get("inventory", []):
+        if "layout" not in row:
+            continue
+        uid, layout = row["unitId"], row["layout"]
+        if "holdReason" in row or progress["units"].get(uid) != "done":
+            blocked.add(uid)
+        for ref in layout["refs"]:
+            dependents[ref].add(uid)
+            if layout["type"] in ("note", "continuation"):
+                dependents[uid].add(ref)
+    queue = list(blocked)
+    while queue:
+        for uid in dependents[queue.pop()] - blocked:
+            blocked.add(uid)
+            queue.append(uid)
+    return sorted(blocked)
+
+
+def covers(intervals, start, stop):
+    cursor = start
+    for left, right in sorted(intervals):
+        if left <= cursor:
+            cursor = max(cursor, right)
+    return cursor >= stop
+
+
 def layout_problems(units, progress):
     """Compare independent inventory and transcription before accepting rule links."""
     issues = defaultdict(list)
@@ -40,12 +70,15 @@ def layout_problems(units, progress):
     positions = set()
     if layouts and len(rows) != len(progress["inventory"]):
         raise ValueError("판독 대장 S번호 중복")
+    for uid in blocked_layout_units(progress):
+        if uid in mapped and mapped[uid]["ruleIds"]:
+            issues[uid].append("미판독 근거의 규칙 생성 금지 (연결 포함)")
     for uid, unit in mapped.items():
         row = rows.get(uid, {})
         if unit.get("layout") != row.get("layout"):
             issues[uid].append("판독 대장과 대응표 불일치")
         is_evidence = row.get("cell") or "layout" in row or unit["kind"] in ("표셀", "표행", "판단표")
-        if is_evidence and unit["ruleIds"] and (
+        if is_evidence and uid not in layouts and unit["ruleIds"] and (
                 "holdReason" in row or progress["units"].get(uid) != "done"):
             issues[uid].append("미판독 근거의 규칙 생성 금지")
 
@@ -64,10 +97,7 @@ def layout_problems(units, progress):
         if any(k not in layouts or k == uid for k in refs):
             issues[uid].append("연결 대상 누락 또는 자기 참조")
             continue
-        if unit and unit["ruleIds"] and any("holdReason" in rows[k] or
-                                           progress["units"].get(k) != "done" for k in refs):
-            issues[uid].append("미확인 연결 근거")
-        if kind in ("header", "cell"):
+        if kind in ("header", "rowHeader", "cell"):
             cell = layout.get("cell")
             if not cell or row.get("cell") != {k: cell[k] for k in ("table", "row", "column")}:
                 issues[uid].append("표 좌표 불일치")
@@ -91,28 +121,32 @@ def layout_problems(units, progress):
                 issues[uid].append("쪽 경계 중복")
             else:
                 boundaries.add(refs[0])
-        elif kind != "cell" and refs:
+        elif kind not in ("rowHeader", "cell") and refs:
             issues[uid].append("불필요한 연결")
 
     for cells in tables.values():
+        has_rows = any(layouts[c[0]]["type"] == "rowHeader" for c in cells)
         for uid, top, bottom, left, right in cells:
-            headers = set()
-            intervals = []
+            headers, columns, bands = set(), [], []
             for other, y, end, x, stop in cells:
-                if uid == other or x >= right or stop <= left:
+                if uid == other:
                     continue
-                if y < bottom and top < end:
+                across = x < right and left < stop
+                down = y < bottom and top < end
+                if across and down:
                     issues[uid].append("병합 영역 중복")
-                if end <= top and layouts[other]["type"] == "header":
+                if across and end <= top and layouts[other]["type"] == "header":
                     headers.add(other)
-                    intervals.append((x, stop))
-            if layouts[uid]["type"] == "cell":
-                cursor = left
-                for start, stop in sorted(intervals):
-                    if start <= cursor:
-                        cursor = max(cursor, stop)
-                if cursor < right or set(layouts[uid]["refs"]) != headers:
-                    issues[uid].append("머리글 누락 또는 열 불일치")
+                    columns.append((x, stop))
+                if down and stop <= left and layouts[other]["type"] == "rowHeader":
+                    headers.add(other)
+                    bands.append((y, end))
+            kind = layouts[uid]["type"]
+            if kind in ("cell", "rowHeader"):
+                if not covers(columns, left, right) or set(layouts[uid]["refs"]) != headers:
+                    issues[uid].append("머리글 누락 또는 행·열 불일치")
+                if kind == "cell" and has_rows and not covers(bands, top, bottom):
+                    issues[uid].append("행 머리글 범위 누락")
     return dict(issues)
 
 

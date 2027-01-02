@@ -58,7 +58,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 병합 완료 | [39행 미실시 · A10 통과](P48/acceptance.json) |
 | P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 병합 완료 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
 | P50 공개 가능성 재판정 | release/readiness-review | [PR #50](https://github.com/teamprotofelix/caipex-logica/pull/50) 병합 완료 | [0.2 후보판 유지](P50/main-readiness.json) |
-| P51 번역 전 원문 목록 | feat/source-inventory | [PR #51](https://github.com/teamprotofelix/caipex-logica/pull/51) 검토 | [목록 대조](../INVENTORY.md) · [EGL 실습](../EGL_GUIDE.md) |
+| P51 번역 전 원문 목록 | feat/source-inventory | [PR #51](https://github.com/teamprotofelix/caipex-logica/pull/51) 병합 완료 | [목록 대조](../INVENTORY.md) · [EGL 실습](../EGL_GUIDE.md) |
+| P52 표·도식·각주 | feat/layout-review | [PR #52](https://github.com/teamprotofelix/caipex-logica/pull/52) 검토 | [판독 절차](../../templates/translation.md) |
 
 ## P01
 
@@ -522,4 +523,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - feat/source-inventory에서 freeze/check, 스키마, 합성 정상·누락 예제, 오프라인 키트와 한국어 EGL 안내서를 추가했다. 기존 P32 시험을 유지하고 tests/test_source_inventory.py에 회귀시험을 분리했다.
 - 자동시험 499개와 Z3 4개, 빌드·사이트 검증, 소켓 차단 A10 통과. 합성 3단위 중 연결 2·제외 1, S01 삭제 시 누락 1. 자체 검토에서 해석명 단독 연결과 내보낸 구간 목록 변경을 거부하도록 했다.
 - KR7 전권 대장의 854쪽과 112구간 배정 대조. B001 1–8쪽, 목차 17쪽, B007 47쪽과 B048 368쪽의 일부를 비공개 초안으로 실행했다. 368쪽 표 재판독 보류, 독립 검토 미실시로 종료 3, 전권 누락 수 미확정. 실제 인수·정식판 판정은 보류한다.
-- 최종 CI·병합·공개 검증은 PR #51 본문과 Actions를 확인한다. 다음 기록 갱신 시 해당 결과를 옮기고 P52 표·도식·각주 판독으로 이어간다.
+- c0398fb 병합. [main Actions](https://github.com/teamprotofelix/caipex-logica/actions/runs/53293974658) 성공, 공개 5개 일치, 공개 및 로컬 복원 키트 A10 통과. 정식판 보류.
+
+## P52 · 표·도식·각주 판독
+
+- 행 머리글과 병합 범위 검사, 판독본 SHA-256 대조, 연결된 미판독 근거의 규칙 차단을 구현했다. 합성 examples/layout 11단위와 키트 재현 명령은 templates/translation.md에 있다.
+- KR7 368쪽 표와 391쪽 도식의 이미지를 다시 확인했다. P37 전사를 보완한 33단위(47–48쪽 연결 포함)를 단독 검토한 뒤 기준 사본을 고정했다. 셀 삭제, 화살표 반전, 주석 삭제, 다음 쪽 연결 삭제를 두 작업 사본에 동시에 적용해 모두 해당 ID와 종료 2를 확인했다.
+- 등록 범위는 partial(3)이다. 점선·심판·소송 경로와 독립 판독, 의미 검토는 미실시다. PDF와 실제 전사는 비공개로 유지한다.
+- 자동시험 508개, Z3 4개, 빌드와 사이트 검증 및 네트워크 차단 A10 통과. 최종 CI·병합·배포는 PR #52 본문과 Actions에서 확인하고 다음 P53 기록에 반영한다.
