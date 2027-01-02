@@ -248,6 +248,9 @@ def typed_snapshot(root, bundle=False):
     names = {p.name for p in root.iterdir()}
     needed = TYPED_INPUTS | TYPED_OUTPUTS if bundle else TYPED_INPUTS
     optional = {"evidence.json"} if bundle else set()
+    if bundle and "delivery.json" in names:
+        needed = needed | {"delivery.json"}
+        optional.add("candidate.egl")
     if "context.json" in names:
         needed = needed | {"context.json"}
         if bundle:

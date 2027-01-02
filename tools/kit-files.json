@@ -241,6 +241,7 @@
   "tools/source_map.py": null,
   "tools/translation_audit.py": null,
   "tools/translation_cases.py": null,
+  "tools/delivery.py": null,
   "tools/typed_bundle.py": null,
   "tools/typed_corpus.py": null,
   "tools/validate_bundle.py": null,

@@ -80,3 +80,18 @@ python3 -m unittest discover -s tests -p test_contract.py -v
 - P27의 [경로 탐색](TEMPORAL.md)은 IR 2.7과 egl-analysis-1을 사용한다. case.json의 temporal에 검사 범위를 지정하며 witnesses.jsonl의 input은 P26 사건 기록으로 재생할 수 있다.
 
 - review --evidence는 [P28 근거 파일](EVIDENCE.md) evidence.json과 manifest.json의 evidenceVersion을 추가한다. 원본 반례의 입력과 기존 묶음의 기본 형식을 유지한다.
+
+## P46 · 0.4 통합 진단보고서
+
+준비한 발췌 폴더 하나에 적용한다. 다음 합성 예는 개념 검토가 남아 세 명령 모두 종료 코드 3을 반환한다.
+
+```sh
+python3 tools/logica.py review --input tests/fixtures/typed/context --delivery --evidence --out private/cards
+python3 tools/logica.py replay --bundle private/cards --trusted tests/fixtures/typed/context
+python3 tools/logica.py pack --bundle private/cards --trusted tests/fixtures/typed/context --out private/cards.zip
+```
+
+- 기존 기본 출력은 유지한다. --delivery는 report.md 앞에 요약과 진단별 검토 질문을 추가하고 delivery.json을 생성한다. count는 diagnostics.json의 행 수이며 서로 다른 쟁점 수나 원문 오류 수와 다를 수 있다. complete도 검사 실행 범위에만 해당한다.
+- D번호는 해당 실행 안에서만 유효하다. delivery.json의 diagnostics에서 id로 찾고 finding과 witnessId로 진단 및 witnesses.jsonl 입력을 확인한다. case는 case.json의 지정 기록이다. 구조상 미연결 상태 등은 경로 반례와 구분한다. declarations의 line과 pointer는 model.egl과 ir.json을, unitIds는 source-map.jsonl의 인용을 가리킨다. 절차 기록은 미도달 대안도 함께 표시한다.
+- 별도 가설을 시험할 때 review에 --candidate private/fix.egl을 추가한다. 예를 들어 가상 context 모델의 R2에서 긴급 조건의 예외를 흠결로 바꾸면 같은 사건의 의무와 금지 충돌이 사라진다. 원문에 없는 예외이므로 채택 근거가 되지 않는다. 같은 판본·타입·선언 위치(IR 포인터)·이름·인용을 유지한다. 같은 검사 설정으로 다시 실행하고 기존 각 입력을 별도로 비교한다. before와 after의 제약 적합성, 기한과 절차 상태를 함께 확인한다. 변경 후 건수는 새 탐색 결과이며 개별 진단의 해소 여부와 다르다.
+- 원본의 보조 검토는 수정안에 승계하지 않는다. --trusted는 최초 입력만 대조한다. 수정안의 출처는 독립 보관한 candidate.egl 해시로 별도 확인한다. 재생 시 저장된 모델들로 보고서와 JSON을 재생성하고 불일치를 거부한다. 원문 의미, PDF와 인용의 일치, 수정의 정당성은 사람이 확인한다. 구간 간 통합 판단은 지원하지 않는다.

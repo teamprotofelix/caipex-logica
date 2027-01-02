@@ -52,7 +52,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 병합 완료 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
 | P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 병합 완료 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
 | P44 질문별 검증 범위 | feat/verification-scope | [PR #44](https://github.com/teamprotofelix/caipex-logica/pull/44) 병합 완료 | [동시 발동 검사](../SOLVER.md) · 논리·유한 정수 |
-| P45 확장 구간 처리 | feat/typed-corpus | [PR #45](https://github.com/teamprotofelix/caipex-logica/pull/45) 검토 중 | [구간별 중단·재개](../BATCHING.md) · 묶음 0.4 |
+| P45 확장 구간 처리 | feat/typed-corpus | [PR #45](https://github.com/teamprotofelix/caipex-logica/pull/45) 병합 완료 | [구간별 중단·재개](../BATCHING.md) · 묶음 0.4 |
+| P46 통합 진단보고서 | feat/diagnostic-delivery | [PR #46](https://github.com/teamprotofelix/caipex-logica/pull/46) 검토 중 | [진단별 검토와 재검사](../OUTPUT_CONTRACT.md) |
 
 ## P01
 
@@ -464,3 +465,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 합성 112구간을 추출 키트에서 1·56·111구간 뒤에 중단하고 재개했다. 세 진행표 모두 일괄 실행과 바이트 일치(진단 112, 반례 112, 미실행 0). 자체 검토 중 참조 수정이 이전 진행표에도 반영되는 객체 공유 문제를 수정했다. B112→S001 참조 삭제, 전이적 영향, 사전 불일치, 미등록 형식 혼합과 진행표 변경도 대조했다.
 - 비공개 KR7 원문 해시를 확인하고 201쪽 B026의 P41 복수 인용 사건부터 시작해 추출 키트에서 801쪽 B105의 P43 재통지 사건을 추가했다. 일괄 결과와 바이트 일치. 발췌 12단위 중 제외 3개, B105 인용 검토 대기, 미실행 110구간이다. 독립 전권 목록 미제공으로 누락 수는 미확정이다. 다음은 P46 사용자용 통합 진단보고서다.
 - 전체 458개(신규 5개), 별도 Z3 확장 4개, 빌드·재빌드 대조, 소켓 차단 A10 통과. 최종 CI는 PR 본문 참조.
+- [PR #45 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53245804671) 후 승인 병합. main 4d84e966241ffac5cd4703a2146a021f597ed3147658eef3fb6aabe6b21f0122 [검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53247127531) 성공. logica.moip.ai.kr 공개 파일 5개 HTTP 200, 로컬 빌드와 일치, 재빌드 MATCH, 공개 ZIP SHA-256 c05a074f4c9c98ae268553b9bdefe2e0f77b5897e5b29d6ea77f1d5e2f0c5862, 추출 A10 통과.
+
+## P46
+
+- main 4d84e96에서 분기했다. review --delivery로 묶음 0.4의 진단 ID, 인용과 코드 위치, 사건별 재생 결과, 번역 및 원문 검토 질문을 연결한다. --candidate는 가상 수정안을 재컴파일하고 동일 입력을 대조한다. 기존 보조 검토는 원본에만 귀속한다.
+- 자체 검토 중 중복 제목과 시험의 절대 경로 사용을 수정했다. 가상 context에서 예외 추가 시 진단 1→0, 보류 유지. 후보를 법적 결론으로 채택하지 않았다. 보고서·JSON·반례·수정안 변조, 빈 인용과 판본 변경을 검사했다.
+- KR7 원본 해시 일치 확인 후 기존 801쪽 비공개 발췌에서 재통지만 기록한 가상 사건 1건(REJECTED), 순서대로 기록한 사건 0건. 양쪽 모두 인용 검토 대기로 partial. review·신뢰 입력 replay·pack의 실행 ID가 사건별로 일치했다. PDF 재판독과 전권 검증은 미실시다. 승인 병합과 공개본 확인 후 P47에서 발췌 및 인접 구간부터 측정한다.
+- 전체 464개(신규 6개), Z3 확장 4개, 빌드·재빌드 대조, 추출 키트 소켓 차단 A10과 가상 수정안 ZIP 재생 통과. 최종 CI는 PR 본문 참조.

@@ -139,7 +139,9 @@ def review_files(files, source, models, manifest):
     return checked, output
 
 
-def review(root, out, case=None, with_evidence=False):
+def review(root, out, case=None, with_evidence=False, delivery=False, candidate=None):
+    require(candidate is None or delivery, "--candidate에는 --delivery 필요")
+    require(not delivery or (root / "typed.json").is_file(), "--delivery는 0.4 전용")
     require(not out.exists() and not out.is_relative_to(root), "새 출력 폴더를 입력 밖에 지정하세요")
     if root.is_file():
         require(root.suffix == ".egl", "단일 모델은 .egl 필요")
@@ -147,7 +149,8 @@ def review(root, out, case=None, with_evidence=False):
                                                 model_bundle.regular(case) if case else None, with_evidence)
     elif (root / "typed.json").is_file():
         require(case is None, "0.4 사건은 폴더의 case.json 사용")
-        checked, output = typed_bundle.generate(typed_snapshot(root), with_evidence)
+        checked, output = typed_bundle.generate(typed_snapshot(root), with_evidence, delivery,
+                                                model_bundle.regular(candidate) if candidate else None)
     else:
         require(case is None, "--case는 단일 모델 전용")
         files = snapshot(root)
@@ -187,6 +190,8 @@ def main(argv=None):
         if name in ("validate", "replay", "pack"):
             sub.add_argument("--trusted", help="0.4 원본 입력 폴더 대조")
         if name == "review":
+            sub.add_argument("--delivery", action="store_true", help="0.4 통합 진단보고서")
+            sub.add_argument("--candidate", help="재검사할 가상 수정 EGL")
             sub.add_argument("--evidence", action="store_true", help="반례 축소와 근거 추적")
             sub.add_argument("--case", help="JSON facts for a single EGL 0.2 model")
         if name in ("review", "pack", "migrate"):
@@ -199,7 +204,8 @@ def main(argv=None):
             return 0
         if args.cmd == "review":
             manifest = review(checked_path(args.input), checked_path(args.out),
-                              checked_path(args.case) if args.case else None, args.evidence)
+                              checked_path(args.case) if args.case else None, args.evidence, args.delivery,
+                              checked_path(args.candidate) if args.candidate else None)
         else:
             root = checked_path(args.bundle)
             manifest, data = verify(root, args.cmd != "validate",

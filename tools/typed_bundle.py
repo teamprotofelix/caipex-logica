@@ -48,7 +48,7 @@ def render(meta, units, index):
     return ("\n".join(lines)+"\n").encode()
 
 
-def generate(inputs, with_evidence=False):
+def generate(inputs, with_evidence=False, delivery=False, candidate=None):
     meta, units, case = typed_inputs(inputs)
     original, data = model_bundle.generate(inputs["model.egl"], inputs["case.json"], with_evidence,
                                            include_terminal=True)
@@ -85,6 +85,27 @@ def generate(inputs, with_evidence=False):
         version = "LOGICA P43"
         if review["status"] == "REVIEW":
             original["status"] = "partial"
+    if delivery:
+        if __package__:
+            from .delivery import attach
+        else:
+            from delivery import attach
+        alternate = None
+        if candidate is not None:
+            changed = dict(inputs)
+            changed["model.egl"] = candidate
+            metadata = decode(inputs, "typed.json")
+            metadata["inputs"]["model.egl"] = digest(candidate)
+            # P43 bindings authenticate only the original model.
+            changed.pop("context.json", None)
+            metadata["inputs"].pop("context.json", None)
+            changed["typed.json"] = encode(metadata)
+            check, artifacts = generate(changed)
+            alternate = (decode(artifacts, "ir.json"), decode(artifacts, "trace.json"),
+                         check["status"], len(decode(artifacts, "diagnostics.json")))
+            data["candidate.egl"] = candidate
+        attach(data, units, ir, index, original, alternate)
+        version = "LOGICA P46"
     files = hashes(data)
     manifest = dict(original, formatVersion="0.4", toolVersion=version, files=files,
                     runId=digest(canonical(files)), interpretationId=meta["interpretationId"],
@@ -98,7 +119,8 @@ def verify(root, trusted=None):
     inputs = {k: data[k] for k in TYPED_INPUTS | ({"context.json"} & data.keys())}
     if trusted is not None:
         require(inputs == typed_snapshot(trusted), "신뢰한 0.4 입력과 불일치")
-    manifest, expected = generate(inputs, "evidence.json" in data)
+    manifest, expected = generate(inputs, "evidence.json" in data,
+                                  "delivery.json" in data, data.get("candidate.egl"))
     for key, value in expected.items():
         require(data[key] == value, f"0.4 재생 불일치 {key}")
     return manifest, data

@@ -186,7 +186,7 @@ def check():
             src = Path("tests/fixtures/typed") / example
             dest = out.parent / ("typed-" + example)
             code = 3 if example in ("deadlines", "derived", "temporal", "context") else 0
-            execute("tools/logica.py", "review", "--input", src, "--out", dest, expected=code)
+            execute("tools/logica.py", "review", "--input", src, "--out", dest, "--delivery", expected=code)
             execute("tools/logica.py", "replay", "--bundle", dest, "--trusted", src, expected=code)
             if not json.loads((dest / "trace.json").read_bytes())["byUnit"]:
                 raise ValueError("원문 연결 누락")
