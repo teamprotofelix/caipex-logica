@@ -68,3 +68,11 @@ class Extended(unittest.TestCase):
         record = solve.run(src.encode(), ["R1"], {})
         self.assertEqual(record["status"], "SAT", record)
         self.assertEqual(len(record["witness"]), 30)
+
+    def test_auto_fallback(self):
+        facts = "".join(f"사실 값{i} 조건\n" for i in range(20))
+        guard = "ALL(" + ",".join(f"값{i}" for i in range(20)) + ")"
+        src = f"EGL 0.2 가상\n{facts}규칙 R 사건 갑 | {guard} | - | 의무 통지 | S01\n"
+        record = solve.run(src.encode(), ["R"], {}, strategy="auto")
+        self.assertEqual((record["route"], record["status"]), ("z3", "SAT"))
+        self.assertTrue(record["replay"]["activation"]["R"])

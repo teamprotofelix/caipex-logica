@@ -50,7 +50,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P40 확장 번역 묶음 | feat/typed-translation | [PR #40](https://github.com/teamprotofelix/caipex-logica/pull/40) 병합 완료 | [묶음 0.4](../REVIEW.md) · IR 2.1~2.3 |
 | P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 병합 완료 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
 | P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 병합 완료 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
-| P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 검토 중 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
+| P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 병합 완료 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
+| P44 질문별 검증 범위 | feat/verification-scope | [PR #44](https://github.com/teamprotofelix/caipex-logica/pull/44) 검토 중 | [동시 발동 검사](../SOLVER.md) · 논리·유한 정수 |
 
 ## P01
 
@@ -446,3 +447,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 양태의 방향·대상·시점이 등록 자료에 없을 때 CHECK_MODAL_CONTEXT를 남기고 보류하도록 수정했다. 미확정 판본, 동명 용어·미승인 동의어, 이동·삭제 조문, 시행 전후·경과규정, 출처 누락, 다른 모델과 저장 결과 혼입을 합성 자료로 시험했다.
 - 비공개 P42의 KR7 801쪽 재통지 모델 3건에 개념 2개와 지침 인용 2건을 연결했다. 정상 종결·순서 거부·깊이 한도 각각의 IR·실행·진단·반례 파일은 P42와 일치했다. 인용은 전문가 미확인이라 전부 partial이다. 구판 및 법령 효력 실측은 미실시다. 다음 P44는 대형 모델의 검증 범위 확대다.
 - 전체 448개(신규 10개), Z3 확장 3개, 빌드·재빌드 일치 및 소켓 차단 A10 통과. 추출 키트에서 KR7 3건과 합성 1건을 --trusted 재생했다. 최종 CI는 PR 본문 참조.
+- [PR #43 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53205769768) 및 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53208911705) 성공. 병합 68491fe900b8fd71887898904e56b74539e17b77459cfdfc63cdfe94aed180fc. 공개 5개 HTTP 200·재빌드 일치, 다운로드 키트 A10 통과. ZIP SHA-256 11110bff38b4bb3703dc445f34d680757b610c6fdf1b2a0596d34746a9ec7255.
+
+## P44
+
+- 공개 main 68491fe에서 분기했다. [질문별 검증](../SOLVER.md)에서 --strategy auto로 대표값 전수·독립 분할·선택 Z3·보류 경로를 기록한다. 기존 Z3 전용 기본값은 유지했다. 기존 domain_scaling의 연결 성분과 표준 실행기·검증기 프로세스를 재사용했다.
+- P39의 비공개 KR7 A02·A03·A05 해석 A를 합친 17개 논리 사실 모델은 기존 전수 한도 14개를 넘었다. N3 질문은 131,072개 전체 조합에서 관련 5개 사실의 32개 조합으로 줄었다. 여섯 규칙 동시 발동은 분할 상한 536개 중 530개를 방문했다. 9개 질문에서 분할과 Z3 판정이 모두 SAT로 일치했고 원본에서 재생했다. 임의 결합한 개발 표본이며 실제 사건과 전권 검증은 미실시다.
+- 자체 검토에서 질문과 분리된 제약도 검사하고 재생 시 모든 제약이 참인지 확인했다. 결합 제약, 빈 배경, 시간 초과, 검증기 부재, 미확정 도출과 재예외를 대조했다. 시드 4401 독립 열거 128건(SAT 34, UNSAT 61, OUTSIDE 33)에서 full·partition·auto 모두 차이 0건, SAT 102회 재생 실패 0건이다. 날짜·집합·절차 등 지원 밖 질문은 보류한다.
+- 전체 453개(신규 5개), Z3 확장 4개(신규 자동 전환 포함), 빌드·재빌드 대조, 소켓 차단 A10 통과. 추출 키트의 N3 출력도 작업 트리와 일치했다. 최종 CI는 PR 본문 참조. 승인 후 배포를 확인하고 P45에서 구간별 중단·재개를 다룬다.

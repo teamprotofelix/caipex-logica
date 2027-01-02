@@ -57,6 +57,10 @@ def check():
     if (scoped["verification"] != full["verification"] or scoped["reusedRules"] != ["R2"]
             or scoped["replayed"] != ["LOG-001 사건/담당자/통지"]):
         raise ValueError("개정 영향 재검사 불일치")
+    bounded = execute("tools/solve.py", "examples/compiler/exists.egl", "--exists", "R1", "R2",
+                      "--bounds", '{"일수":[0,30]}', "--strategy", "auto")
+    if bounded["status"] != "SAT" or bounded["witness"]["일수"] != 7 or not bounded["replay"]["conflicts"]:
+        raise ValueError("유한 질문과 원본 재생 불일치")
     limited = execute("tools/solve.py", "examples/compiler/receipt.egl", "--exists", "R1", expected=3)
     if limited["status"] != "NOT_RUN" or not limited["reason"]:
         raise ValueError("오프라인 검증기 부재 표시 오류")

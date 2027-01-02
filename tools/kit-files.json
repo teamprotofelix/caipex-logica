@@ -230,6 +230,7 @@
   "tools/model_bundle.py": null,
   "tools/pilot.py": null,
   "tools/report.py": null,
+  "tools/query_scope.py": null,
   "tools/review.py": null,
   "tools/review_context.py": null,
   "tools/revision.py": null,
