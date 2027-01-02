@@ -56,7 +56,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P46 통합 진단보고서 | feat/diagnostic-delivery | [PR #46](https://github.com/teamprotofelix/caipex-logica/pull/46) 병합 완료 | [진단별 검토와 재검사](../OUTPUT_CONTRACT.md) |
 | P47 KR7 비공개 실측 | test/kr7-corpus | [PR #47](https://github.com/teamprotofelix/caipex-logica/pull/47) 병합 완료 | [구간별 부분 실측](../BENCHMARK.md) |
 | P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 병합 완료 | [39행 미실시 · A10 통과](P48/acceptance.json) |
-| P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 검토 중 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
+| P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 병합 완료 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
+| P50 공개 가능성 재판정 | release/readiness-review | [PR #50](https://github.com/teamprotofelix/caipex-logica/pull/50) 검토 중 | [0.2 후보판 유지](P50/readiness.json) |
 
 ## P01
 
@@ -500,3 +501,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 기존 비공개 표본을 private/p49kit에 재실행했다. 원본과 별도 보관하며 개발자가 확인한 자료를 독립 표본으로 사용하지 않는다. 보류 조건과 모델 해석 차이는 현 상태를 유지한다. 독립 재시험은 미실시다.
 - 승인 병합 후 새 배포판의 A10과 인수 증거를 다시 확인하고 P50 공개 가능성 재판정을 진행한다. 미실시 상태에서 정식 공개와 1.0 태그 발행은 차단한다.
 - 전체 483개(신규 6개), Z3 확장 4개, 빌드·재빌드 MATCH, 추출 키트 A10 통과. 이전 공개 키트와 수정 키트에서 같은 시험 14개를 실행해 실패 4→0 확인. 별도 사본의 규칙 역참조 및 제외 원문 연결 오류도 차단했다. CI는 PR 본문 참조.
+- [PR #49 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53288286100) 후 승인 병합. main 28c93b90e7e826f754a98333459b03c2810e0699fd779262b9f22ba0f29adbdd의 [검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53289347696) 성공. 공개 파일 5개 HTTP 200, 바이트 일치 및 재빌드 MATCH. 공개 ZIP SHA-256 e446016ead449309fba87fff96c10e0acb0fb7a0b06fe9dea5b8f8f83d99ee2a. 공개 ZIP 추출 A10 통과.
+
+## P50
+
+- main 28c93b9에서 분기했다. [판정표](P50/readiness.json)와 [증거 재검사 절차](../CANDIDATE.md)를 기록했다. 공개 파일 백업을 새 폴더에 복원해 재빌드 대조 및 별도 A10 통과. 실제 Pages 롤백은 미실시다.
+- private/live49에 같은 배포본의 main CI, 공개 파일, P48 평가 증거, 복원 기록과 P49 실측을 분리 보관했다. 배포 키트로 재실행한 비공개 발췌 산출물이 기존과 일치했다. 전권 실측은 부분이며 독립 대화 39행 미실시, 중대 결함 검토·전문가 확인·정식 공개 승인 대기다. 공개 차단 및 후보판 유지. 새 판본에는 이 점수를 승계하지 않는다.
+- 자체 검토에서 배포 명세 해시, CI 대상 커밋과 배포 작업, 실측 파일 변경, 전권 완료 주장 및 다른 판본의 복구 로그를 대조했다. P50은 공개 여부 재판정 단계다. 사용자 승인 후 병합과 새 배포를 검증하고 다음 세션에 새 증거를 인계한다. 미실행 구간의 원문 목록 확정과 독립 진단관의 비공개 신규 표본 준비가 남았다. 1.0 태그는 별도 승인 대상이다.
+- 전체 490개(신규 7개), 저장 IR·notice 512건 대조, Z3 확장 4개, 빌드·재빌드 MATCH와 추출 키트 A10 통과. 비공개 보관 ZIP에서 판정표 재현 일치. CI는 PR 본문 참조.
