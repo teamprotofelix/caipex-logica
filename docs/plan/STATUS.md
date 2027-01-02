@@ -51,7 +51,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P41 도출·예외·양태 | feat/rule-provenance | [PR #41](https://github.com/teamprotofelix/caipex-logica/pull/41) 병합 완료 | [지정 사건 원인 추적](../REVIEW.md) · IR 2.4~2.6 |
 | P42 절차 검증 | feat/procedure-coverage | [PR #42](https://github.com/teamprotofelix/caipex-logica/pull/42) 병합 완료 | [절차 적용 범위](../DIAGNOSTICS.md) · IR 2.7 |
 | P43 개념·인용·개정 | feat/review-context | [PR #43](https://github.com/teamprotofelix/caipex-logica/pull/43) 병합 완료 | [선택 입력과 재계산](../REVIEW.md) · 묶음 0.4 |
-| P44 질문별 검증 범위 | feat/verification-scope | [PR #44](https://github.com/teamprotofelix/caipex-logica/pull/44) 검토 중 | [동시 발동 검사](../SOLVER.md) · 논리·유한 정수 |
+| P44 질문별 검증 범위 | feat/verification-scope | [PR #44](https://github.com/teamprotofelix/caipex-logica/pull/44) 병합 완료 | [동시 발동 검사](../SOLVER.md) · 논리·유한 정수 |
+| P45 확장 구간 처리 | feat/typed-corpus | [PR #45](https://github.com/teamprotofelix/caipex-logica/pull/45) 검토 중 | [구간별 중단·재개](../BATCHING.md) · 묶음 0.4 |
 
 ## P01
 
@@ -455,3 +456,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - P39의 비공개 KR7 A02·A03·A05 해석 A를 합친 17개 논리 사실 모델은 기존 전수 한도 14개를 넘었다. N3 질문은 131,072개 전체 조합에서 관련 5개 사실의 32개 조합으로 줄었다. 여섯 규칙 동시 발동은 분할 상한 536개 중 530개를 방문했다. 9개 질문에서 분할과 Z3 판정이 모두 SAT로 일치했고 원본에서 재생했다. 임의 결합한 개발 표본이며 실제 사건과 전권 검증은 미실시다.
 - 자체 검토에서 질문과 분리된 제약도 검사하고 재생 시 모든 제약이 참인지 확인했다. 결합 제약, 빈 배경, 시간 초과, 검증기 부재, 미확정 도출과 재예외를 대조했다. 시드 4401 독립 열거 128건(SAT 34, UNSAT 61, OUTSIDE 33)에서 full·partition·auto 모두 차이 0건, SAT 102회 재생 실패 0건이다. 날짜·집합·절차 등 지원 밖 질문은 보류한다.
 - 전체 453개(신규 5개), Z3 확장 4개(신규 자동 전환 포함), 빌드·재빌드 대조, 소켓 차단 A10 통과. 추출 키트의 N3 출력도 작업 트리와 일치했다. 최종 CI는 PR 본문 참조. 승인 후 배포를 확인하고 P45에서 구간별 중단·재개를 다룬다.
+- [PR #44 CI](https://github.com/teamprotofelix/caipex-logica/actions/runs/53209484832) 및 [main 검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53245218276) 성공. 병합 ba0f500a530eebc75fba88ed13e19a8ad577441e9968b6d9d425b544e0bde8c2. 공개 5개 HTTP 200·재빌드 일치, 다운로드 키트 A10 통과. ZIP SHA-256 de8b2fd9e99c428b323f1d518fd0b29f5910c4c77d4d0c68c853c66598a9275e.
+
+## P45
+
+- 공개 main ba0f500에서 분기했다. [확장 구간 처리](../BATCHING.md)는 --typed로 묶음 0.4를 처리하고 EGL 0.1 --batch와 분리한다. 원문·사전·참조·범위·진단·반례·미실행 수를 집계한다. 별도 보관한 integrity가 없거나 엔진이 달라지면 이전 구간을 재실행한다. 구간 간 논리 통합과 전권 검증은 미실시다.
+- 합성 112구간을 추출 키트에서 1·56·111구간 뒤에 중단하고 재개했다. 세 진행표 모두 일괄 실행과 바이트 일치(진단 112, 반례 112, 미실행 0). 자체 검토 중 참조 수정이 이전 진행표에도 반영되는 객체 공유 문제를 수정했다. B112→S001 참조 삭제, 전이적 영향, 사전 불일치, 미등록 형식 혼합과 진행표 변경도 대조했다.
+- 비공개 KR7 원문 해시를 확인하고 201쪽 B026의 P41 복수 인용 사건부터 시작해 추출 키트에서 801쪽 B105의 P43 재통지 사건을 추가했다. 일괄 결과와 바이트 일치. 발췌 12단위 중 제외 3개, B105 인용 검토 대기, 미실행 110구간이다. 독립 전권 목록 미제공으로 누락 수는 미확정이다. 다음은 P46 사용자용 통합 진단보고서다.
+- 전체 458개(신규 5개), 별도 Z3 확장 4개, 빌드·재빌드 대조, 소켓 차단 A10 통과. 최종 CI는 PR 본문 참조.

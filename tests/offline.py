@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+from shutil import copytree
 import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
@@ -169,6 +170,18 @@ def check():
                 or resumed["crossBatchConflicts"][0]["batches"] != ["B001", "B003"]
                 or (out.parent / "after").read_bytes() != (out.parent / "once").read_bytes()):
             raise ValueError("장 간 재검사 또는 중단 복구 오류")
+        typed = out.parent / "segments"
+        copytree("tests/fixtures/typed/procedure", typed / "B001")
+        plan = out.parent / "segments.json"
+        plan.write_text(json.dumps(dict(sourceSha256=hashlib.sha256((d / "source.txt").read_bytes()).hexdigest(),
+                                        edition="가상_통지절차", dictionaryVersion="1", interpretationId="A",
+                                        pageCount=1, batches=[dict(id="B001", section="가상", start=1, end=1)])))
+        cmd = ["tools/batches.py", "--source", d / "source.txt", "--plan", plan, "--typed", typed, "--audit"]
+        first = execute(*cmd, "--out", out.parent / "typed-cut", expected=3)
+        resumed = execute(*cmd, "--resume", out.parent / "typed-cut", "--trusted-integrity", first["integrity"],
+                          "--out", out.parent / "typed-after", expected=3)
+        if resumed["reused"] != ["B001"] or resumed["integrity"] != first["integrity"]:
+            raise ValueError("확장 구간 복구 실패")
         for example in ("claims", "sets", "deadlines", "derived", "exceptions", "modalities", "procedure", "temporal", "context"):
             src = Path("tests/fixtures/typed") / example
             dest = out.parent / ("typed-" + example)

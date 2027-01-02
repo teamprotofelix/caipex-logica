@@ -117,3 +117,28 @@ cmp private/coverage32.json private/full32.json
 - missing은 목록에 있으나 미제출된 S번호다. done으로 제출했어도 누락이 있으면 status를 partial로 낮춘다. blocked 구간은 unreadable에 판독 보류 S번호를 적고 해당 문장에 excludedReason을 둔다. 일부만 못 읽었으면 partial과 unreadable을 사용한다. 판독을 마치면 목록은 유지하고 구간 파일을 다시 제출한다.
 - checked는 통합 모델이 열거한 규칙의 연결 문장, excluded는 판독 보류를 제외한 명시적 제외다. notRun은 두 집합에 속하지 않는 전체 문장이다. missing, unreadable, limited는 notRun의 세부 사유로 중복 합산하지 않는다. limited는 통합 사실 수가 14개를 초과해 열거하지 못한 규칙 연결 문장이다. 다른 미실행 사유는 problems를 확인한다. 입력 문장별 집계이므로 별도 예시 대조와 번역 정확성은 포함하지 않는다.
 - PUBLIC_SYNTHETIC은 공개 가상 발췌본의 해시, PRIVATE_KR7은 자료 카드의 원본 해시, PRIVATE_UNVERIFIED는 그 외 원문에 해당한다. 구간 계획과 원문 동일성만으로 실제 판독이나 검증을 선언하지 않는다. 원문과 제출 자료, 결과를 비공개로 관리한다. 목록 없는 기존 실행은 제출된 범위만 집계한다.
+
+## P45 · EGL 0.2 구간별 검증과 재개
+
+[번역 묶음 0.4](REVIEW.md)의 입력 폴더를 계획 ID에 맞춰 B001, B002 등으로 저장한다. --typed 아래에는 해당 폴더만 둔다. 한 구간은 독립적으로 컴파일 가능한 모델과 지정 사건 하나를 담는다. IR 2.1~2.7의 서로 다른 묶음을 함께 처리할 수 있다. EGL 0.1은 기존 --batch 절차로 별도 실행한다.
+
+- --source의 SHA-256과 계획의 판본·해석·사전 버전 및 쪽 범위를 확인한다. KR7은 대조된 원문으로 실행하고 --plan을 생략한다. S번호는 구간 전체에서 유일해야 한다. 다른 구간의 원문을 중복 등록하지 않는다.
+- --inventory는 P32 독립 목록과 같은 형식이다. 목록이 없으면 missingUnits는 null이고 결과는 partial이다. 독립 목록에 없는 단위, 쪽 범위 오류, 판본 혼합은 실패로 처리한다.
+- --links는 선택 입력이다. 예를 들어 {"B112":["S001"]}는 마지막 구간이 S001을 참조한다는 뜻이다. 원문 단위가 아직 처리되지 않았거나 제외됐다면 unresolved에 남긴다. 외부 참조는 변경 영향 추적용이다. 다른 구간의 규칙을 자동으로 삽입하지 않는다.
+
+~~~sh
+python3 tools/batches.py --source private/source.pdf --plan private/plan.json \
+  --typed private/segments --inventory private/inventory.json --links private/links.json \
+  --limit 56 --out private/cut.json --audit
+python3 tools/batches.py --source private/source.pdf --plan private/plan.json \
+  --typed private/segments --inventory private/inventory.json --links private/links.json \
+  --resume private/cut.json --out private/after.json --audit
+~~~
+
+--limit은 추가로 실행할 새 구간 수다. 기본값은 제출된 구간 전체다. 첫 실행의 --audit 출력에서 integrity 값을 따로 보관했다면 두 번째 명령에 --trusted-integrity와 그 값을 추가할 수 있다. 진행표에서 방금 읽은 해시를 신뢰 근거로 삼지 않는다. 값이 없으면 이전 구간도 다시 실행한다. 계획·목록 변경 또는 진행표 무결성 오류가 있으면 기존 진행표 사용을 중지한다.
+
+신뢰한 진행표도 실행 코드·스키마가 달라지면 다시 계산한다. 구간 입력이 바뀌면 변경 전후의 외부 참조와 공유 사실명·개념명으로 연결된 사용자까지 다시 검사한다. 구간 입력을 삭제한 경우 새 진행표로 시작한다. --audit의 recomputed, reused, reviewTargets는 실행별 기록이며 비교 대상 진행표에는 포함하지 않는다.
+
+- entries에는 구간별 실행 범위, 진단·반례와 선택한 보조 검사 결과가 있다. 동일한 반례 ID는 구간 ID와 함께 읽는다. sources, dictionary, concepts에는 원문·사실·개념을 구간별로 보존한다. 같은 이름의 정의가 다르면 합치지 않고 검토 대상으로 남긴다.
+- summary.notRun은 미실행 구간 수다. partial은 실행했으나 보류가 남은 구간 목록이다. scopes는 검사 상태별 구간 수다. 미실행 구간, 누락 단위, 미해결 참조, 용어 불일치 또는 보류가 남으면 종료 3이다. 잘못된 입력은 종료 2다.
+- complete와 종료 0은 제출한 독립 목록 및 구간별 실행 범위에 한정한다. 진단이 발견되어도 검사가 끝날 수 있다. wholeDocument는 false로 유지한다. 구간 간 조건 결합이나 전권의 논리적 일관성은 별도 검증이 필요하다.
