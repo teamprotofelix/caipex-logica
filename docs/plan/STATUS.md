@@ -57,7 +57,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P47 KR7 비공개 실측 | test/kr7-corpus | [PR #47](https://github.com/teamprotofelix/caipex-logica/pull/47) 병합 완료 | [구간별 부분 실측](../BENCHMARK.md) |
 | P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 병합 완료 | [39행 미실시 · A10 통과](P48/acceptance.json) |
 | P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 병합 완료 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
-| P50 공개 가능성 재판정 | release/readiness-review | [PR #50](https://github.com/teamprotofelix/caipex-logica/pull/50) 검토 중 | [0.2 후보판 유지](P50/readiness.json) |
+| P50 공개 가능성 재판정 | release/readiness-review | [PR #50](https://github.com/teamprotofelix/caipex-logica/pull/50) 병합 완료 | [0.2 후보판 유지](P50/main-readiness.json) |
+| P51 번역 전 원문 목록 | feat/source-inventory | 계획 · 구현 미착수 | [P51–P72](CAIPEX_LOGICA_P51-P72.md) |
 
 ## P01
 
@@ -509,3 +510,10 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - private/live49에 같은 배포본의 main CI, 공개 파일, P48 평가 증거, 복원 기록과 P49 실측을 분리 보관했다. 배포 키트로 재실행한 비공개 발췌 산출물이 기존과 일치했다. 전권 실측은 부분이며 독립 대화 39행 미실시, 중대 결함 검토·전문가 확인·정식 공개 승인 대기다. 공개 차단 및 후보판 유지. 새 판본에는 이 점수를 승계하지 않는다.
 - 자체 검토에서 배포 명세 해시, CI 대상 커밋과 배포 작업, 실측 파일 변경, 전권 완료 주장 및 다른 판본의 복구 로그를 대조했다. P50은 공개 여부 재판정 단계다. 사용자 승인 후 병합과 새 배포를 검증하고 다음 세션에 새 증거를 인계한다. 미실행 구간의 원문 목록 확정과 독립 진단관의 비공개 신규 표본 준비가 남았다. 1.0 태그는 별도 승인 대상이다.
 - 전체 490개(신규 7개), 저장 IR·notice 512건 대조, Z3 확장 4개, 빌드·재빌드 MATCH와 추출 키트 A10 통과. 비공개 보관 ZIP에서 판정표 재현 일치. CI는 PR 본문 참조.
+- [PR #50 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53289882493) 후 main 21fc1643e30417ebbeaea1d0bb12de9bb4ed7d040441dd63553d5422eb601428로 승인 병합했다. [main 검사 및 배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53291604954) 성공. 공개 파일 5개 HTTP 200 및 재빌드 MATCH. ZIP SHA-256 e5755d778ece7ab15cf4f0b2f433c8e3de47bc03bcf35fd3c2396660c35d4ee1. 새 키트와 백업 복원본에서 A10 각각 통과했다. Pages 롤백은 미실시다.
+- private/live50의 동일 배포 키트로 KR7 부분 실측과 [공개 판정](P50/main-readiness.json)을 재실행했다. 독립 대화 39행 미실시, 중대 결함·전문가 검토 및 공개 승인 대기로 BLOCKED다. [병합 전 대상](P50/readiness.json)의 증거는 보존했다.
+
+## P51–P72 후속 계획
+
+- [개발계획서](CAIPEX_LOGICA_P51-P72.md)와 [단계별 관리표](CAIPEX_LOGICA_P51-P72.csv)를 feat/source-inventory에 준비했다. 계획 수립 시 기준판 자동시험 490개, Z3 4개, 빌드 및 공개 파일 대조를 확인했다. P51 기능 구현과 PR 생성은 미착수다.
+- 다음 세션은 브랜치와 원격 main을 비교한 뒤 P51의 번역 전 원문 목록 고정·대조 기능부터 시작한다. 계획 문서와 실제 구현을 첫 PR에서 함께 검토한다. 계획 번호와 실제 PR 번호를 구분한다.
