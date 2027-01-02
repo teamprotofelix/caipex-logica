@@ -1305,6 +1305,7 @@
         "type": {
           "enum": [
             "header",
+            "rowHeader",
             "cell",
             "note",
             "body",

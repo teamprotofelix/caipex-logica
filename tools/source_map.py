@@ -1,5 +1,6 @@
 """Check P02 translation links. Run from the repository with python3 -m tools.source_map."""
 import argparse
+from hashlib import sha256
 import json
 import sys
 from pathlib import Path
@@ -12,12 +13,12 @@ else:
 if __package__:
     from .egl import unique_keys
     from .compiler.migration import mapped
-    from .source_audit import anchors, audit, layout_problems, uncovered_pages
+    from .source_audit import anchors, audit, blocked_layout_units, layout_problems, uncovered_pages
     from .translation_audit import inspect_translation
 else:
     from egl import unique_keys
     from compiler.migration import mapped
-    from source_audit import anchors, audit, layout_problems, uncovered_pages
+    from source_audit import anchors, audit, blocked_layout_units, layout_problems, uncovered_pages
     from translation_audit import inspect_translation
 
 
@@ -139,6 +140,28 @@ def validate(units, facts, progress, models):
             "rules": len(links), "semanticReview": "NOT_RUN"}
 
 
+def compare_reference(progress, raw, pin):
+    """The pin belongs to an earlier transcription stored outside the working pair."""
+    require(sha256(raw).hexdigest() == pin, "판독 기준 해시 불일치")
+    baseline = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_keys)
+    validate_schema([baseline, progress], "progress")
+    expected = unique(baseline.get("inventory", []), "unitId")
+    actual = unique(progress.get("inventory", []), "unitId")
+    require(expected and all("layout" in r for r in expected.values()), "판독 기준 단위 필요")
+    require(baseline["sourceId"] == progress["sourceId"], "판독 기준 원본 불일치")
+    require(expected.keys() == actual.keys() == baseline["units"].keys() == progress["units"].keys(),
+            f"판독 기준 ID 불일치 {sorted(expected.keys() ^ actual.keys())}")
+    for uid, row in expected.items():
+        if row["layout"]["type"] == "arrow":
+            require(row["layout"]["refs"] == actual[uid].get("layout", {}).get("refs"),
+                    f"{uid} 화살표 방향 불일치")
+        require(row == actual[uid] and baseline["units"][uid] == progress["units"][uid],
+                f"{uid} 판독 기준 위치·연결·상태 불일치")
+    for key in ("done", "partial", "blocked", "pending", "unresolved", "next"):
+        require(baseline[key] == progress[key], f"판독 기준 범위·진행 불일치 {key}")
+    return pin
+
+
 def check_layout(units, progress, ledger):
     """Pre-translation check against a trusted P36 ledger, without requiring EGL."""
     validate_schema(units, "unit")
@@ -167,7 +190,7 @@ def check_layout(units, progress, ledger):
     gaps = uncovered_pages(progress, inventory.values())
     partial = gaps or held or any(progress[k] for k in ("partial", "pending", "blocked", "unresolved", "next"))
     return dict(status="partial" if partial else "complete", held=held, uncoveredPages=gaps,
-                layoutUnits=len(index),
+                layoutUnits=len(index), blockedRuleUnits=blocked_layout_units(progress),
                 sourceSha256=progress["sourceId"], semanticReview="NOT_RUN", inventory=list(inventory.values()))
 
 
@@ -178,14 +201,30 @@ def main(argv=None):
     mode.add_argument("--layout", type=Path, help="P36 대장으로 판독 구조만 대조")
     mode.add_argument("--translation", action="store_true", help="원문 해석과 규칙 대조")
     mode.add_argument("--audit", action="store_true", help="변환 전 원문 목록 대조")
+    parser.add_argument("--reference", type=Path, help="P52 원문에서 별도 고정한 layout.json")
+    parser.add_argument("--sha256", help="외부에 보존한 판독 기준 SHA-256")
     args = parser.parse_args(argv)
+    if (args.reference is None) != (args.sha256 is None):
+        parser.error("--reference와 --sha256을 함께 지정하세요")
     try:
+        if args.reference:
+            if __package__:
+                from .validate_bundle import checked_path
+                from .model_bundle import regular
+            else:
+                from validate_bundle import checked_path
+                from model_bundle import regular
+            reference = regular(checked_path(args.reference))
         if args.layout:
-            result = check_layout(read_units(args.directory), read_json(args.directory / "progress.json"),
-                                  read_json(args.layout))
+            progress = read_json(args.directory / "progress.json")
+            result = check_layout(read_units(args.directory), progress, read_json(args.layout))
+            if args.reference:
+                result["referenceSha256"] = compare_reference(progress, reference, args.sha256)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 3 if result["status"] == "partial" else 0
         units, facts, progress, models = read_translation(args.directory)
+        if args.reference:
+            compare_reference(progress, reference, args.sha256)
         if args.audit or args.translation:
             validate_schema(units, "unit")
             validate_schema([progress], "progress")
@@ -200,6 +239,8 @@ def main(argv=None):
     except (ValueError, OSError, RecursionError, KeyError, TypeError) as error:
         print(error, file=sys.stderr)
         return 2
+    if args.reference:
+        result["referenceSha256"] = args.sha256
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 3 if (args.audit or args.translation) and result["status"] != "complete" else 0
 

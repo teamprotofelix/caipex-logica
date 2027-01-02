@@ -17,6 +17,11 @@ def execute(*args, expected=0):
 
 
 def check():
+    layout = execute("tools/source_map.py", "examples/layout", "--layout", "examples/layout/ledger.json",
+                     "--reference", "examples/layout/layout.json", "--sha256",
+                     "b210db61c8b324c26cc5d9597fc2314839bc28c8dafcb3d73db6b2b55987a1ce")
+    if layout["layoutUnits"] != 11 or layout["blockedRuleUnits"] or layout["status"] != "complete":
+        raise ValueError("판독 기준 대조 오류")
     rev = "examples/compiler/revision"
     comparison = execute("tools/revision.py", rev+"-before.egl", rev+"-after.egl", rev+".json", expected=3)
     if comparison["pending"] != ["접수일미상", "흠결미상"] or comparison["cases"]["경과규정"]["selected"] != "before":

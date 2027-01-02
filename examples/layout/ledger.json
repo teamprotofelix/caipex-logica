@@ -1,0 +1,14 @@
+{
+  "scope": "MATCH",
+  "sourceSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "pages": [
+    {
+      "original": 1,
+      "printed": "1"
+    },
+    {
+      "original": 2,
+      "printed": "2"
+    }
+  ]
+}
