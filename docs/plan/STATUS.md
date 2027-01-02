@@ -58,7 +58,7 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 병합 완료 | [39행 미실시 · A10 통과](P48/acceptance.json) |
 | P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 병합 완료 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
 | P50 공개 가능성 재판정 | release/readiness-review | [PR #50](https://github.com/teamprotofelix/caipex-logica/pull/50) 병합 완료 | [0.2 후보판 유지](P50/main-readiness.json) |
-| P51 번역 전 원문 목록 | feat/source-inventory | 계획 · 구현 미착수 | [P51–P72](CAIPEX_LOGICA_P51-P72.md) |
+| P51 번역 전 원문 목록 | feat/source-inventory | [PR #51](https://github.com/teamprotofelix/caipex-logica/pull/51) 검토 | [목록 대조](../INVENTORY.md) · [EGL 실습](../EGL_GUIDE.md) |
 
 ## P01
 
@@ -515,5 +515,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 
 ## P51–P72 후속 계획
 
-- [개발계획서](CAIPEX_LOGICA_P51-P72.md)와 [단계별 관리표](CAIPEX_LOGICA_P51-P72.csv)를 feat/source-inventory에 준비했다. 계획 수립 시 기준판 자동시험 490개, Z3 4개, 빌드 및 공개 파일 대조를 확인했다. P51 기능 구현과 PR 생성은 미착수다.
-- 다음 세션은 브랜치와 원격 main을 비교한 뒤 P51의 번역 전 원문 목록 고정·대조 기능부터 시작한다. 계획 문서와 실제 구현을 첫 PR에서 함께 검토한다. 계획 번호와 실제 PR 번호를 구분한다.
+- [개발계획서](CAIPEX_LOGICA_P51-P72.md)와 [단계별 관리표](CAIPEX_LOGICA_P51-P72.csv)를 feat/source-inventory에 준비했다. 계획 수립 시 기준판 자동시험 490개, Z3 4개, 빌드 및 공개 파일 대조를 확인했다.
+
+## P51 · 원문 목록 고정과 대조
+
+- feat/source-inventory에서 freeze/check, 스키마, 합성 정상·누락 예제, 오프라인 키트와 한국어 EGL 안내서를 추가했다. 기존 P32 시험을 유지하고 tests/test_source_inventory.py에 회귀시험을 분리했다.
+- 자동시험 499개와 Z3 4개, 빌드·사이트 검증, 소켓 차단 A10 통과. 합성 3단위 중 연결 2·제외 1, S01 삭제 시 누락 1. 자체 검토에서 해석명 단독 연결과 내보낸 구간 목록 변경을 거부하도록 했다.
+- KR7 전권 대장의 854쪽과 112구간 배정 대조. B001 1–8쪽, 목차 17쪽, B007 47쪽과 B048 368쪽의 일부를 비공개 초안으로 실행했다. 368쪽 표 재판독 보류, 독립 검토 미실시로 종료 3, 전권 누락 수 미확정. 실제 인수·정식판 판정은 보류한다.
+- 최종 CI·병합·공개 검증은 PR #51 본문과 Actions를 확인한다. 다음 기록 갱신 시 해당 결과를 옮기고 P52 표·도식·각주 판독으로 이어간다.

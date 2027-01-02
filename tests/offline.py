@@ -38,6 +38,17 @@ def check():
         if run["status"] != status or run["structurallyUnreachable"] != ["미연결"]:
             raise ValueError("절차 재생 오류")
     with TemporaryDirectory(dir=".") as temp:
+        folder = Path(temp).resolve().relative_to(Path.cwd())
+        sample = Path("examples/inventory")
+        frozen = execute("tools/inventory.py", "freeze", "--ledger", sample/"ledger.json",
+                         "--plan", sample/"plan.json", "--units", sample/"units.jsonl",
+                         "--review", sample/"review.json", "--out", folder/"lock")
+        for name, expected in (("source-map", 0), ("missing", 3)):
+            audit51 = execute("tools/inventory.py", "check", "--inventory", folder/"lock",
+                              "--sha256", frozen["sha256"], "--map", sample/(name+".jsonl"),
+                              "--out", folder/name, expected=expected)
+            if audit51["missing"] != (["S01"] if expected else []) or not audit51["exportable"]:
+                raise ValueError("원문 목록 대조 오류")
         bundle = Path(temp).resolve().relative_to(Path.cwd()) / "procedure"
         execute("tools/logica.py", "review", "--input", proc+".egl", "--case", proc+".case.json",
                 "--out", bundle)
