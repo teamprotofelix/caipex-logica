@@ -1,0 +1,18 @@
+{
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "edition": "가상_1",
+  "pageCount": 2,
+  "scope": "MATCH",
+  "pages": [
+    {
+      "original": 1,
+      "printed": "1",
+      "batch": "B001"
+    },
+    {
+      "original": 2,
+      "printed": "2",
+      "batch": "B002"
+    }
+  ]
+}

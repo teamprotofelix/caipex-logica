@@ -1,0 +1,21 @@
+{
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "edition": "가상_1",
+  "pageCount": 2,
+  "dictionaryVersion": "1",
+  "interpretationId": "A",
+  "batches": [
+    {
+      "id": "B001",
+      "start": 1,
+      "end": 1,
+      "section": "예시"
+    },
+    {
+      "id": "B002",
+      "start": 2,
+      "end": 2,
+      "section": "예시"
+    }
+  ]
+}

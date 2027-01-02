@@ -1,0 +1,3 @@
+{"unitId": "S01", "kind": "규범", "quote": "접수하면 기록한다.", "locations": [{"page": 1, "printed": "1", "location": "1행"}, {"page": 2, "printed": "2", "location": "첫 행"}], "holdReason": null, "excludedReason": null, "previousIds": []}
+{"unitId": "S02", "kind": "단서", "quote": "철회하면 기록하지 않는다.", "locations": [{"page": 2, "printed": "2", "location": "2행"}], "holdReason": null, "excludedReason": null, "previousIds": []}
+{"unitId": "S03", "kind": "쪽번호", "quote": "2", "locations": [{"page": 2, "printed": "2", "location": "하단"}], "holdReason": null, "excludedReason": "인쇄 쪽번호", "previousIds": []}

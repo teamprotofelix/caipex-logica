@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "P51 source inventory unit",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^S[0-9]+$"},
+    "text": {"type": "string", "pattern": "\\S"},
+    "optional": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["page", "printed", "location"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "printed": {"$ref": "#/$defs/optional"},
+        "location": {"$ref": "#/$defs/text"}
+      }
+    }
+  },
+  "type": "object", "additionalProperties": false,
+  "required": ["unitId", "kind", "quote", "locations", "holdReason", "excludedReason", "previousIds"],
+  "properties": {
+    "unitId": {"$ref": "#/$defs/id"},
+    "kind": {"$ref": "#/$defs/text"},
+    "quote": {"$ref": "#/$defs/text"},
+    "locations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/anchor"}},
+    "holdReason": {"$ref": "#/$defs/optional"},
+    "excludedReason": {"$ref": "#/$defs/optional"},
+    "previousIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+  }
+}
