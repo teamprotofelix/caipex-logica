@@ -55,7 +55,8 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 | P45 확장 구간 처리 | feat/typed-corpus | [PR #45](https://github.com/teamprotofelix/caipex-logica/pull/45) 병합 완료 | [구간별 중단·재개](../BATCHING.md) · 묶음 0.4 |
 | P46 통합 진단보고서 | feat/diagnostic-delivery | [PR #46](https://github.com/teamprotofelix/caipex-logica/pull/46) 병합 완료 | [진단별 검토와 재검사](../OUTPUT_CONTRACT.md) |
 | P47 KR7 비공개 실측 | test/kr7-corpus | [PR #47](https://github.com/teamprotofelix/caipex-logica/pull/47) 병합 완료 | [구간별 부분 실측](../BENCHMARK.md) |
-| P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 검토 중 | [39행 미실시 · A10 통과](P48/acceptance.json) |
+| P48 독립 인수 증거 점검 | test/independent-trial | [PR #48](https://github.com/teamprotofelix/caipex-logica/pull/48) 병합 완료 | [39행 미실시 · A10 통과](P48/acceptance.json) |
+| P49 실측 집계 회귀시험 | fix/field-regressions | [PR #49](https://github.com/teamprotofelix/caipex-logica/pull/49) 검토 중 | [집계 수정 · 독립 재시험 미실시](../BENCHMARK.md) |
 
 ## P01
 
@@ -491,3 +492,11 @@ Pages 배포, https://logica.moip.ai.kr/ 및 LOGICA.txt 본문을 확인하고 �
 - 자체 검토에서 여러 실행을 이어 붙인 A10 로그와 행 간 역할 교차를 거부하도록 보강했다. 독립 진단관·시험자·재생자의 원자료가 없어 최초 대화 39행과 그 안의 A11 세 경로는 미실시다. 개발용 입력을 독립 증거로 재사용하지 않았다. 정식 공개 차단 유지.
 - 승인 병합 후 새 배포본을 별도로 확인한다. P49는 P39·P47·P48의 결함 후보를 검토해 재현 가능한 결함만 수정한다. 증거가 없는 독립 재시험은 미실시로 두고 새 판본에 이전 점수를 승계하지 않는다.
 - 전체 477개(신규 5개), Z3 확장 4개, 빌드·재빌드 MATCH 및 추출 키트 A10 통과. 비공개 보관본을 새 폴더에서 재점검해 판정표 바이트 일치 확인. 최종 CI는 PR 본문 참조.
+- [PR #48 검사](https://github.com/teamprotofelix/caipex-logica/actions/runs/53285573747) 후 main 9719ba33e8bdbb7b929b9e3a1ca0f09d5c190dbfce887a3392145451e89babbd에 병합했다. [검사·배포](https://github.com/teamprotofelix/caipex-logica/actions/runs/53287790099) 성공. 공개 5개 파일 HTTP 200과 바이트 일치, 재빌드 MATCH. ZIP SHA-256 7e15df9a8bb9d77c74750096fa0e3e7ff157e35beaa89109258365df9b6a2258. private/live48에서 새 A10 통과, audit 결과 39행 미실시 및 BLOCKED.
+
+## P49
+
+- main 9719ba3에서 분기했다. [합성 반례와 재현 명령](../BENCHMARK.md)을 기록했다. P39 제외 단위와 신규 표본 누락을 검사하고 P47 집계 시 재생 실패의 연결과 일치 판정을 제거했다. 확인 불가 단위는 별도 집계하고 계획 총수와 대조한다.
+- 기존 비공개 표본을 private/p49kit에 재실행했다. 원본과 별도 보관하며 개발자가 확인한 자료를 독립 표본으로 사용하지 않는다. 보류 조건과 모델 해석 차이는 현 상태를 유지한다. 독립 재시험은 미실시다.
+- 승인 병합 후 새 배포판의 A10과 인수 증거를 다시 확인하고 P50 공개 가능성 재판정을 진행한다. 미실시 상태에서 정식 공개와 1.0 태그 발행은 차단한다.
+- 전체 483개(신규 6개), Z3 확장 4개, 빌드·재빌드 MATCH, 추출 키트 A10 통과. 이전 공개 키트와 수정 키트에서 같은 시험 14개를 실행해 실패 4→0 확인. 별도 사본의 규칙 역참조 및 제외 원문 연결 오류도 차단했다. CI는 PR 본문 참조.
